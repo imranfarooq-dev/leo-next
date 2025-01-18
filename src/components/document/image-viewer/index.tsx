@@ -1,0 +1,44 @@
+import { FunctionComponent, PropsWithChildren, useMemo, useRef } from "react";
+import classNames from "classnames";
+import { ControlPanel } from "@/components/document/image-viewer/control-panel";
+import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { Viewer } from "openseadragon";
+import dynamic from "next/dynamic";
+
+/* Dynamically import the ViewerComponent and disable server-side rendering (SSR)
+ Explanation: Since the OpenSeaDragon library relies on browser-specific objects like `document` and `window`,
+ we need to ensure that this component is only rendered on the client-side.
+ By setting `ssr: false`, we prevent this component from being rendered during server-side rendering,
+ thus avoiding any "document is not defined" errors.*/
+
+const OpenseaViewer = dynamic(
+  () => import("@/components/document/image-viewer/opensea-viewer"),
+  {
+    ssr: false,
+  },
+);
+
+type Props = {};
+
+export const ImageViewer: FunctionComponent<PropsWithChildren<Props>> = () => {
+  const {
+    state: { selectedImage },
+  } = useDocumentContext();
+  const viewerRef = useRef<Viewer | null>(null);
+
+  const imageUrl: string = useMemo(
+    () => (selectedImage ? selectedImage.image_url : ""),
+    [selectedImage],
+  );
+
+  return (
+    <div className={classNames("flex flex-1 flex-col bg-muted-accent")}>
+      <ControlPanel viewerRef={viewerRef} />
+      <div className={classNames("flex flex-1")}>
+        {imageUrl && (
+          <OpenseaViewer viewerRef={viewerRef} tileSource={imageUrl} />
+        )}
+      </div>
+    </div>
+  );
+};

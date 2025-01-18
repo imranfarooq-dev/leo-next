@@ -1,0 +1,160 @@
+import { FunctionComponent, PropsWithChildren } from "react";
+import classNames from "classnames";
+import Image from "next/image";
+import LogoText from "@/assets/logo-text.svg";
+import ChevronLeft from "@/assets/icon/chevron-left.svg";
+import VerticalMove from "@/assets/icon/vertical-move.svg";
+import { DocumentProvider } from "@/contexts/useDocumentContext";
+import { AddDocumentButton } from "@/layouts/dashboard-layout/AddDocumentButton";
+import { DashboardLayoutPage, LocalStorageKey } from "@/shared/constants";
+import Link from "next/link";
+import { ROUTES } from "@/shared/routes";
+import { TableProvider } from "@/contexts/useTableContext";
+import { EditorProvider } from "@/contexts/useEditorContext";
+import { ListProvider } from "@/contexts/useListContext";
+import { ListSection } from "@/components/dashboard/list-section";
+import { CustomUserButton } from "@/components/common/custom-user-button";
+import { AllDocumentButton } from "@/layouts/dashboard-layout/AllDocumentButton";
+import { SearchInput } from "@/layouts/dashboard-layout/search";
+import { SubscriptionProvider } from "@/contexts/useSubscriptionContext";
+import { DashboardModal } from "@/layouts/dashboard-layout/modal";
+import { SearchProvider } from "@/contexts/useSearchContext";
+import { useResizable } from "@/hooks/useResizable";
+import { useAuth } from "@clerk/nextjs";
+import { Loader } from "@/components/ui/loader";
+
+type Props = {
+  page: DashboardLayoutPage;
+  position?: "left" | "right";
+};
+
+export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
+  children,
+  page,
+  position = "left",
+}) => {
+  const { resizableRef, dimensions, handleMouseDown } = useResizable({
+    horizontalDragDirection: position,
+    size: {
+      minWidth: 258,
+      maxWidth: 480,
+      initialWidth: 258,
+    },
+    panelKey: LocalStorageKey.DashboardSidebar,
+  });
+
+  const { isLoaded } = useAuth();
+
+  if (!isLoaded) {
+    return (
+      <div className={classNames("flex h-screen items-center justify-center")}>
+        <Loader />
+      </div>
+    );
+  }
+
+  return (
+    <SubscriptionProvider>
+      <SearchProvider>
+        <DocumentProvider>
+          <TableProvider>
+            <EditorProvider>
+              <ListProvider>
+                <div className={classNames("flex h-screen")}>
+                  {page === DashboardLayoutPage.Dashboard && (
+                    <div
+                      ref={resizableRef}
+                      style={{
+                        width: `${dimensions.width}px`,
+                      }}
+                      className={classNames(
+                        "flex border-r bg-light-accent  px-2 py-6",
+                      )}
+                    >
+                      <aside
+                        className={classNames("flex flex-1 flex-col gap-10")}
+                      >
+                        <Link href={ROUTES.landingPage}>
+                          <Image
+                            src={LogoText}
+                            alt={"logo-text"}
+                            width={124}
+                            height={40}
+                            className={classNames("cursor-pointer px-2")}
+                          />
+                        </Link>
+                        <AllDocumentButton />
+                        <ListSection />
+                      </aside>
+                      <div
+                        className={classNames("w-5 cursor-col-resize")}
+                        onMouseDown={handleMouseDown}
+                      >
+                        <div
+                          className={classNames(
+                            "flex h-full items-center justify-center",
+                          )}
+                        >
+                          <Image
+                            src={VerticalMove}
+                            alt="vertical-move-icon"
+                            className={classNames("rotate-180")}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div className={classNames("flex flex-1 flex-col")}>
+                    <nav
+                      className={classNames("flex items-center border-b p-6")}
+                    >
+                      <div
+                        className={classNames("mr-40", {
+                          hidden: page === DashboardLayoutPage.Dashboard,
+                          "!mr-3": page === DashboardLayoutPage.Transcription,
+                        })}
+                      >
+                        <Link
+                          href={ROUTES.dashboard}
+                          className={classNames(
+                            "flex items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
+                          )}
+                        >
+                          <Image src={ChevronLeft} alt={"chevron-left"} />
+                          <p
+                            className={classNames(
+                              "text-sm font-bold text-primary",
+                            )}
+                          >
+                            Back
+                          </p>
+                        </Link>
+                      </div>
+                      <div
+                        className={classNames(
+                          "flex flex-1 items-center justify-between gap-4",
+                        )}
+                      >
+                        <SearchInput />
+                        <div
+                          className={classNames(
+                            "flex w-fit items-center gap-4",
+                          )}
+                        >
+                          <AddDocumentButton />
+                          <CustomUserButton />
+                        </div>
+                      </div>
+                    </nav>
+                    {children}
+                    <DashboardModal />
+                  </div>
+                </div>
+              </ListProvider>
+            </EditorProvider>
+          </TableProvider>
+        </DocumentProvider>
+      </SearchProvider>
+    </SubscriptionProvider>
+  );
+};
