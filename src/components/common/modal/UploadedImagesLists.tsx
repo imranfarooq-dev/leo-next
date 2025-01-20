@@ -59,26 +59,6 @@ export const UploadedImagesList: FunctionComponent<
 
   return (
     <div className={classNames("flex flex-col gap-5")}>
-      <p
-        className={classNames(
-          "flex items-center text-left text-sm font-normal text-muted-secondary",
-        )}
-      >
-        Drag and drop images below or{" "}
-        <label
-          className={classNames("mx-1 cursor-pointer font-bold text-primary")}
-        >
-          <span>browse</span>
-          <input
-            multiple
-            type="file"
-            accept="image/jpeg,image/jpg,image/png"
-            style={{ display: "none" }}
-            onChange={handleInputFileChange}
-          />
-        </label>{" "}
-        for files to upload
-      </p>
       <div className={classNames("flex flex-col gap-2")}>
         {/*Selected Counter*/}
         <div className={classNames("flex items-center gap-3 px-2")}>
@@ -91,10 +71,10 @@ export const UploadedImagesList: FunctionComponent<
               "flex-1 text-left text-sm font-semibold text-muted-secondary",
             )}
           >
-            Apply automated transcription to all.
+            Apply automated transcription
           </p>
           <p className={classNames("text-sm font-normal text-muted")}>
-            {`${data.selectedImages.size} Selected`}
+            {`${data.selectedImages.size} selected`}
           </p>
         </div>
         <div
@@ -118,6 +98,26 @@ export const UploadedImagesList: FunctionComponent<
           ))}
         </div>
       </div>
+      <p
+        className={classNames(
+          "flex items-center text-left text-sm font-normal text-muted-secondary",
+        )}
+      >
+        To add more images, drag and drop or{" "}
+        <label
+          className={classNames("mx-1 cursor-pointer font-bold text-primary")}
+        >
+          <span>browse</span>
+          <input
+            multiple
+            type="file"
+            accept="image/jpeg,image/jpg,image/png"
+            style={{ display: "none" }}
+            onChange={handleInputFileChange}
+          />
+        </label>{" "}
+        for files to upload
+      </p>
     </div>
   );
 };

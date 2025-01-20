@@ -26,7 +26,7 @@ export const addDocument = async (
     }
 
     const responseData = response.data;
-    toast.success("Document created successfully");
+    toast.success("Created document");
 
     return {
       ...responseData.data.document,
@@ -44,7 +44,7 @@ export const fetchDocuments = async (
   params: { page: number; limit: number },
   signal?: AbortSignal,
 ): Promise<DocumentPagination | undefined> => {
-  toast.loading("Fetching documents...", {
+  toast.loading("Fetching items...", {
     dismissible: true,
   });
   try {
@@ -55,11 +55,11 @@ export const fetchDocuments = async (
     });
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(response.data?.message || "Failed to fetch documents");
+      throw new Error(response.data?.message || "Failed to fetch items");
     }
 
     const responseData = response.data;
-    toast.success(responseData.message || "Documents fetched successfully!");
+    toast.success(responseData.message || "Fetched items");
 
     return responseData.data;
   } catch (error) {
@@ -74,7 +74,7 @@ export const fetchDocumentById = async (
   documentId: string | number,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
-  toast.loading("Fetching document...", {
+  toast.loading("Fetching item...", {
     dismissible: true,
   });
   try {
@@ -91,7 +91,7 @@ export const fetchDocumentById = async (
     }
 
     const responseData = response.data;
-    toast.success(responseData.message || "Document fetched successfully!");
+    toast.success(responseData.message || "Fetched document");
 
     return responseData.data;
   } catch (error) {
@@ -123,7 +123,7 @@ export const updateDocument = async (
     }
 
     const { data } = response;
-    toast.success(data.message || "Document updated successfully!");
+    toast.success(data.message || "Updated document");
 
     return data.data;
   } catch (error) {
@@ -153,7 +153,7 @@ export const deleteDocument = async (
     }
 
     const { data } = response;
-    toast.success(data.message || "Document deleted successfully!");
+    toast.success(data.message || "Deleted document");
 
     return data.data.document;
   } catch (error) {

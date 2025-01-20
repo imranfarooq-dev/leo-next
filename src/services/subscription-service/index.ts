@@ -12,7 +12,7 @@ export const fetchCheckoutSession = async (
   signal?: AbortSignal,
 ): Promise<StripeCheckoutSession | undefined> => {
   try {
-    toast.loading("Fetching Checkout Session...");
+    toast.loading("Fetching checkout session...");
     const response: AxiosResponse = await axios.post(
       APIS.subscription.createCheckoutSession,
       data,
@@ -23,11 +23,13 @@ export const fetchCheckoutSession = async (
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error(response.data?.message || "Failed to create checkout");
+      throw new Error(
+        response.data?.message || "Failed to fetch checkout session",
+      );
     }
 
     const responseData = response.data;
-    toast.success("Checkout created successfully");
+    toast.success("Fetched checkout session");
 
     return responseData.sessionToken;
   } catch (error: unknown) {
@@ -92,7 +94,7 @@ export const fetchPaymentMethods = async (
   signal?: AbortSignal,
 ): Promise<PaymentMethod[] | undefined> => {
   try {
-    toast.loading("Fetching Payment Methods...");
+    toast.loading("Fetching payment methods...");
     const response: AxiosResponse = await axios.get(
       APIS.subscription.fetchPaymentMethod,
       {
@@ -110,7 +112,7 @@ export const fetchPaymentMethods = async (
     }
 
     const responseData = response.data;
-    toast.success("Payment Fetched successfully");
+    toast.success("Fetched payment methods");
 
     return responseData.paymentMethods;
   } catch (error: unknown) {
@@ -125,7 +127,7 @@ export const fetchInvoices = async (
   signal?: AbortSignal,
 ): Promise<Invoice[] | undefined> => {
   try {
-    toast.loading("Fetching Invoices...");
+    toast.loading("Fetching invoices...");
     const response: AxiosResponse = await axios.get(
       APIS.subscription.fetchInvoiceList,
       {
@@ -141,7 +143,7 @@ export const fetchInvoices = async (
     }
 
     const responseData = response.data;
-    toast.success("Invoices Fetched successfully");
+    toast.success("Fetched invoices");
 
     return responseData.invoices;
   } catch (error: unknown) {
@@ -156,7 +158,7 @@ export const cancelSubscription = async (
   signal?: AbortSignal,
 ): Promise<StripeCheckoutSession | undefined> => {
   try {
-    toast.loading("Cancelling Subscription...");
+    toast.loading("Cancelling subscription...");
     const response: AxiosResponse = await axios.post(
       APIS.subscription.cancelSubscription,
       undefined,
@@ -173,7 +175,7 @@ export const cancelSubscription = async (
     }
 
     const responseData = response.data;
-    toast.success("Subscription cancelled successfully");
+    toast.success("Cancelled subscription");
 
     return responseData.sessionToken;
   } catch (error: unknown) {
@@ -189,7 +191,7 @@ export const changeSubscriptionPlan = async (
   signal?: AbortSignal,
 ) => {
   try {
-    toast.loading("Updating Subscription...");
+    toast.loading("Updating subscription...");
     const response: AxiosResponse = await axios.post(
       APIS.subscription.changeSubscriptionPlan,
       data,
@@ -206,7 +208,7 @@ export const changeSubscriptionPlan = async (
     }
 
     const responseData = response.data;
-    toast.success("Subscription update subscription successfully");
+    toast.success("Updated subscription");
 
     return responseData.changePlan;
   } catch (error: unknown) {
@@ -221,7 +223,7 @@ export const selectFreeSubscriptionPlan = async (
   signal?: AbortSignal,
 ) => {
   try {
-    toast.loading("Updating Subscription...");
+    toast.loading("Updating subscription...");
     const response: AxiosResponse = await axios.post(
       APIS.subscription.selectFreePlan,
       undefined,
@@ -238,7 +240,7 @@ export const selectFreeSubscriptionPlan = async (
     }
 
     const responseData = response.data;
-    toast.success("Subscription update subscription successfully");
+    toast.success("Updated subscription");
 
     return responseData.freePlan;
   } catch (error: unknown) {

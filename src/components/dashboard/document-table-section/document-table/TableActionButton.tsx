@@ -202,7 +202,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
         isOpen={openDeleteDocumentModal}
         heading={"Are you sure you want to delete this Document?"}
         description={
-          "Document and all photos contained within this document will also be deleted. This cannot be undone."
+          "Document and all images contained within this document will also be deleted. This cannot be undone."
         }
         primaryButton={{ label: "Delete", onClick: handleDeleteDocument }}
         secondaryButton={{

@@ -132,7 +132,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
               "cursor-default px-2.5 py-0.5 text-sm font-normal text-muted-secondary",
             )}
           >
-            Select List
+            Select list
           </p>
         )}
       </div>

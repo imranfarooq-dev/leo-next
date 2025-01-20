@@ -10,7 +10,7 @@ const Document: NextPageWithLayout = () => {
   return (
     <div className={classNames("flex flex-1")}>
       <Head>
-        <title>Document | LEO</title>
+        <title>Document | Leo</title>
       </Head>
       <DocumentView />;
     </div>

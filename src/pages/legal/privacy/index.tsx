@@ -8,7 +8,7 @@ const PrivacyPolicy: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>Privacy Policy | LEO</title>
+        <title>Privacy Policy | Leo</title>
       </Head>
       <PrivacyPolicyView />;
     </div>

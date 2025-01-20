@@ -88,7 +88,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleIncreaseIndent = useCallback(() => {
     if (!editor || !editor.can().sinkListItem("listItem")) {
       toast.error(
-        "Cannot increase indent: This list item is already at the maximum nesting level.",
+        "Cannot increase indent: This list item is already at the maximum nesting level",
       );
       return;
     }
@@ -98,7 +98,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleDecreaseIndent = useCallback(() => {
     if (!editor || !editor.can().liftListItem("listItem")) {
       toast.error(
-        "Cannot decrease indent: This list item is already at the top-level and cannot be un-nested further.",
+        "Cannot decrease indent: This list item is already at the top-level and cannot be un-nested further",
       );
       return;
     }

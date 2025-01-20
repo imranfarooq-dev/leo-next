@@ -39,7 +39,7 @@ export const ToggleEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         )}
         onClick={() => handleEditorMode(EditorMode.Transcript)}
       >
-        Transcript
+        Transcribe
       </button>
       <button
         className={classNames(
@@ -48,7 +48,7 @@ export const ToggleEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         )}
         onClick={() => handleEditorMode(EditorMode.Note)}
       >
-        Notes
+        Annotate
       </button>
     </div>
   );

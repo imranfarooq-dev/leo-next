@@ -33,7 +33,7 @@ export const DocumentModal: FunctionComponent<
         <div className={classNames("flex items-start justify-between")}>
           {addDocument.modalStage === AddDocumentStage.Confirmation ? (
             <p className={classNames("text-left text-2xl font-bold leading-8")}>
-              Confirm the automated transcription
+              Confirm transcription
             </p>
           ) : (
             <p

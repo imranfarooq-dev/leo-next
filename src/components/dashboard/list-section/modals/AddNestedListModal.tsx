@@ -77,7 +77,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
     <Modal isOpen={isOpen}>
       <div className={classNames("flex flex-col gap-6")}>
         <div className={classNames("flex items-center justify-between")}>
-          <p className={classNames("text-2xl font-bold")}>Add Nested List</p>
+          <p className={classNames("text-2xl font-bold")}>Add sublist</p>
           <Button
             onClick={onClose}
             variant={"icon"}
@@ -92,7 +92,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
           </Button>
         </div>
         <Input
-          placeholder={"Enter Nested List Name"}
+          placeholder={"Enter sublist title"}
           inputStyle={classNames("px-3 py-2 font-normal")}
           onChange={handleInputChange}
         />

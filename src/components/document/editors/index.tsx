@@ -220,7 +220,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       </div>
       {modalStates.alreadyTranscribed && (
         <ConfirmationModal
-          heading={"You have already transcribed this photo"}
+          heading={"You have already transcribed this image"}
           description={
             "Are you sure you want to transcribe it again? All edits will be lost."
           }
@@ -280,7 +280,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
             <div className={classNames("flex flex-col gap-2 font-normal")}>
               <div className={classNames("flex gap-3 font-normal")}>
                 <Image src={Tick} alt={"black-tick"} />
-                <p>Make sure the photo is clear and legible</p>
+                <p>Make sure the image is clear and legible</p>
               </div>
               <div className={classNames("text-normal flex gap-3")}>
                 <Image src={Tick} alt={"black-tick"} />
@@ -288,7 +288,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
               </div>
               <div className={classNames("text-normal flex gap-3")}>
                 <Image src={Tick} alt={"black-tick"} />
-                <p>Try cropping the photo into smaller chunks of text</p>
+                <p>Try cropping the image into smaller chunks of text</p>
               </div>
             </div>
           </div>

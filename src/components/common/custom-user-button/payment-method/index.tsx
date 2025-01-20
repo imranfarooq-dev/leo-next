@@ -39,7 +39,7 @@ export const PaymentMethodContent: FunctionComponent<
 
   return (
     <div className={classNames("flex flex-col gap-4")}>
-      <p className={classNames("text-normal font-semibold")}>Payment Method</p>
+      <p className={classNames("text-normal font-semibold")}>Payment method</p>
       {paymentMethods.map((paymentMethod: PaymentMethod) => (
         <PaymentMethodCard
           key={paymentMethod.id}

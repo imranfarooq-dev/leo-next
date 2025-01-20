@@ -70,7 +70,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
           className={classNames("flex items-center gap-1.5 px-5 py-2 text-sm")}
         >
           <Image src={AI} alt={"ai-icon"} />
-          AI transcribe
+          Transcribe
         </Button>
         <VersionHistory />
       </div>

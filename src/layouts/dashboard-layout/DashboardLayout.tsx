@@ -71,9 +71,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                         "flex border-r bg-light-accent  px-2 py-6",
                       )}
                     >
-                      <aside
-                        className={classNames("flex flex-1 flex-col gap-10")}
-                      >
+                      <aside className={classNames("flex flex-1 flex-col")}>
                         <Link href={ROUTES.landingPage}>
                           <Image
                             src={LogoText}
@@ -83,7 +81,9 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                             className={classNames("cursor-pointer px-2")}
                           />
                         </Link>
-                        <AllDocumentButton />
+                        <div className="mb-4 mt-8">
+                          <AllDocumentButton />
+                        </div>
                         <ListSection />
                       </aside>
                       <div

@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { FunctionComponent, PropsWithChildren } from "react";
-import { InstructionCard } from "@/components/home/how-it-work-section/InstructionCard";
+import { InstructionCard } from "@/components/home/how-it-works-section/InstructionCard";
 import { Instructions } from "@/data/landing-page";
 import { Instruction } from "@/types/landing-page";
 
@@ -11,7 +11,7 @@ export const HowItWorkSection: FunctionComponent<
 > = () => {
   return (
     <div
-      id={"how-it-work"}
+      id={"how-it-works"}
       className={classNames(
         "p-8 lg:px-24 lg:py-20",
         "lg: flex flex-col gap-6 lg:gap-14",
@@ -22,7 +22,7 @@ export const HowItWorkSection: FunctionComponent<
           "mx-auto font-optima text-3xl font-bold lg:text-5xl",
         )}
       >
-        How does it work?
+        How it works
       </p>
       <div
         className={classNames(

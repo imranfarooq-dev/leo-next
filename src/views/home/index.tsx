@@ -1,9 +1,8 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import { HeroSection } from "@/components/home/hero-section";
-import { HowItWorkSection } from "@/components/home/how-it-work-section";
+import { HowItWorkSection } from "@/components/home/how-it-works-section";
 import { FeatureSection } from "@/components/home/feature-section";
-import { HowCanUseSection } from "@/components/home/how-can-use-section";
 import { PricingSection } from "@/components/home/pricing-section";
 import { FAQSection } from "@/components/home/faq-section";
 import { MarketingSection } from "@/components/home/marketing-section";
@@ -16,7 +15,6 @@ export const HomeView: FunctionComponent<PropsWithChildren<Props>> = () => {
       <HeroSection />
       <HowItWorkSection />
       <FeatureSection />
-      <HowCanUseSection />
       <PricingSection />
       <FAQSection />
       <MarketingSection />

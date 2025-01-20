@@ -21,7 +21,7 @@ export const PricingHeader: FunctionComponent<
           "mt-3 md:mt-5",
         )}
       >
-        Flexible pricing for every project
+        Versatile pricing for every project
       </p>
     </div>
   );

@@ -83,11 +83,11 @@ export const MetaData: FunctionComponent<PropsWithChildren<Props>> = () => {
         editField: "rights",
       },
       {
-        title: "Date Added",
+        title: "Date added",
         value: formatDateToCustomString(showDocumentMetadata?.created_at),
       },
       {
-        title: "Date Modified",
+        title: "Date modified",
         value: formatDateToCustomString(showDocumentMetadata?.updated_at) ?? "",
       },
     ],

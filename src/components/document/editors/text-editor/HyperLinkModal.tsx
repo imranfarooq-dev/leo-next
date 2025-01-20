@@ -59,7 +59,7 @@ export const HyperLinkModal: FunctionComponent<PropsWithChildren<Props>> = ({
     <Modal isOpen={isOpen}>
       <div className={classNames("flex flex-col gap-6")}>
         <div className={classNames("flex items-center justify-between")}>
-          <p className={classNames("text-2xl font-bold")}>Add Link</p>
+          <p className={classNames("text-2xl font-bold")}>Add link</p>
           <Button
             onClick={onClose}
             variant={"icon"}
@@ -75,7 +75,7 @@ export const HyperLinkModal: FunctionComponent<PropsWithChildren<Props>> = ({
         </div>
         <Input
           value={url}
-          placeholder={"Enter Nested List Name"}
+          placeholder={"Enter link"}
           inputStyle={classNames("px-3 py-2 font-normal")}
           onChange={handleInputChange}
         />

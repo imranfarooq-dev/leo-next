@@ -3,7 +3,7 @@ import classNames from "classnames";
 import Image from "next/image";
 import { NavBar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/Button";
-import HeroImage from "@/assets/images/landing-page/hero-image.png";
+import HeroImage from "@/assets/images/landing-page/new/hero.png";
 import ChevronRight from "@/assets/icon/chevron-right.svg";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/shared/routes";
@@ -47,7 +47,7 @@ export const HeroSection: FunctionComponent<PropsWithChildren<Props>> = () => {
             )}
           >
             <div className={classNames("flex gap-2")}>
-              <p>Get started for Free</p>
+              <p>Get started for free</p>
               <Image
                 src={ChevronRight}
                 alt={"chevron-right"}
@@ -60,9 +60,7 @@ export const HeroSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         <Image
           src={HeroImage}
           alt={"hero-image"}
-          className={classNames(
-            "mt-10 w-full rounded-xl md:mt-14 md:max-w-5xl",
-          )}
+          className={classNames("mt-10 w-full md:mt-14 md:max-w-5xl")}
         />
       </div>
     </div>

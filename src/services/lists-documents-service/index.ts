@@ -19,7 +19,7 @@ export const fetchDocumentLists = async (
   signal?: AbortSignal,
 ) => {
   try {
-    toast.loading("Fetching Document Lists...");
+    toast.loading("Fetching items...");
 
     const response: AxiosResponse = await axios.get(
       APIS.listsDocuments.fetchDocumentLists,
@@ -27,15 +27,11 @@ export const fetchDocumentLists = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(
-        response.data?.message || "Failed to fetch document lists",
-      );
+      throw new Error(response.data?.message || "Failed to fetch items");
     }
 
     const responseData = response.data;
-    toast.success(
-      responseData.message || "Document Lists fetched successfully!",
-    );
+    toast.success(responseData.message || "Fetched items");
 
     return responseData.lists;
   } catch (error: unknown) {
@@ -51,7 +47,7 @@ export const fetchDocumentByList = async (
   signal: AbortSignal,
 ) => {
   try {
-    toast.loading("Fetching Documents...");
+    toast.loading("Fetching items...");
 
     const response: AxiosResponse = await axios.get(
       APIS.listsDocuments.fetchUserDocumentsByList,
@@ -63,11 +59,11 @@ export const fetchDocumentByList = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(response.data?.message || "Failed to fetch documents");
+      throw new Error(response.data?.message || "Failed to fetch items");
     }
 
     const responseData = response.data;
-    toast.success("Documents Fetched Successfully!");
+    toast.success("Fetched items");
 
     return responseData.data;
   } catch (error: unknown) {
@@ -93,7 +89,7 @@ export const updateDocumentLists = async (
   | undefined
 > => {
   try {
-    toast.loading("Updating Document Lists...");
+    toast.loading("Updating item lists...");
 
     const response: AxiosResponse = await axios.put(
       APIS.listsDocuments.updateDocumentLists,
@@ -102,15 +98,11 @@ export const updateDocumentLists = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(
-        response.data?.message || "Failed to update document lists",
-      );
+      throw new Error(response.data?.message || "Failed to update item lists");
     }
 
     const responseData = response.data;
-    toast.success(
-      responseData.message || "Document Lists updated successfully!",
-    );
+    toast.success(responseData.message || "Updated item lists");
 
     return responseData.link;
   } catch (error: unknown) {

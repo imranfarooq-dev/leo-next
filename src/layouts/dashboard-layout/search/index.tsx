@@ -111,7 +111,7 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
         className={classNames(
           "h-auto w-full overflow-hidden text-ellipsis whitespace-nowrap rounded-lg border px-3 py-2 pl-8 pr-2 text-sm outline-none focus:border-2 focus:border-primary",
         )}
-        placeholder="Search documents and lists"
+        placeholder="Search items, transcripts and notes"
       />
       <div className={classNames("absolute inset-y-0 left-0 m-1 p-2")}>
         <Image

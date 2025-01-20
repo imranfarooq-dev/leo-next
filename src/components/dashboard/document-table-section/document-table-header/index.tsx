@@ -197,7 +197,7 @@ export const DocumentTableHeader: FunctionComponent<
         onClick={tableRef.current?.getToggleAllPageRowsSelectedHandler()}
       />
       <p className={classNames("text-sm text-muted-foreground")}>
-        {`${documents.length} document${documents.length > 1 ? "s" : ""} in this view`}
+        {`${documents.length} item${documents.length > 1 ? "s" : ""} in this view`}
       </p>
       <div className={classNames("flex gap-4")}>
         <Button
@@ -220,7 +220,7 @@ export const DocumentTableHeader: FunctionComponent<
         </Button>
         <ConfirmationModal
           showIcon={true}
-          heading={"We’ve already transcribed some of your images."}
+          heading={"We’ve already transcribed some of your images"}
           description={showAlreadyTranscribedModal!}
           primaryButton={{
             label: "Transcribe",

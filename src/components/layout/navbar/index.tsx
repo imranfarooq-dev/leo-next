@@ -60,7 +60,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                   "hidden px-6 text-white hover:bg-white/10 lg:flex",
                 )}
               >
-                Sign In
+                Sign in
               </Button>
             </SignInButton>
           ) : (
@@ -70,7 +70,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
               )}
               href={ROUTES.dashboard}
             >
-              Sign In
+              Sign in
             </Link>
           )}
           {!isSignedIn ? (
@@ -79,7 +79,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                 type="button"
                 className={classNames("hidden px-6 lg:flex")}
               >
-                Get Started
+                Get started
               </Button>
             </SignUpButton>
           ) : (
@@ -89,7 +89,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
               )}
               href={ROUTES.dashboard}
             >
-              Get Started
+              Get started
             </Link>
           )}
           <Button
@@ -156,7 +156,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                   variant={"outline"}
                   className={classNames("px-6 text-white hover:bg-white/10")}
                 >
-                  Sign In
+                  Sign in
                 </Button>
               ) : (
                 <Link
@@ -165,12 +165,12 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                   )}
                   href={ROUTES.dashboard}
                 >
-                  Sign In
+                  Sign in
                 </Link>
               )}
               {!isSignedIn ? (
                 <SignUpButton>
-                  <Button className={classNames("px-6")}>Get Started</Button>
+                  <Button className={classNames("px-6")}>Get started</Button>
                 </SignUpButton>
               ) : (
                 <Link
@@ -179,7 +179,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                   )}
                   href={ROUTES.dashboard}
                 >
-                  Get Started
+                  Get started
                 </Link>
               )}
             </div>

@@ -8,7 +8,7 @@ const Home: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>LEO - Decipher your archive</title>
+        <title>Leo | Decipher your archive</title>
       </Head>
       <HomeView />
     </div>

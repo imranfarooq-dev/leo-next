@@ -56,7 +56,7 @@ export const ConfirmAutomation: FunctionComponent<
           <p>{`${confirmationInfo.cost} credits`}</p>
         </div>
         <p className={classNames("text-left text-sm font-normal text-muted")}>
-          {`${TRANSCRIBE_COST} credit x ${addDocument.selectedImages.size} photos`}
+          {`${TRANSCRIBE_COST} credit x ${addDocument.selectedImages.size} images`}
         </p>
       </div>
       <div className={classNames("flex flex-col gap-2 p-4 pt-0")}>

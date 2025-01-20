@@ -17,7 +17,7 @@ const Dashboard: NextPageWithLayout<DashboardProps> = ({
   return (
     <div>
       <Head>
-        <title>Dashboard | LEO</title>
+        <title>Dashboard | Leo</title>
       </Head>
       <DashboardView shouldFetchDocument={shouldFetchDocument} />
     </div>

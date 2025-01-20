@@ -10,7 +10,7 @@ export const addListAndNestedList = async (
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
   try {
-    toast.loading("Creating List...");
+    toast.loading("Creating list...");
 
     const response: AxiosResponse = await axios.post(
       APIS.list.createListAndNestedList,
@@ -23,7 +23,7 @@ export const addListAndNestedList = async (
     }
 
     const responseData = response.data;
-    toast.success("List Created Successfully!");
+    toast.success("Created list");
 
     return responseData.list;
   } catch (error: unknown) {
@@ -38,7 +38,7 @@ export const fetchLists = async (
   signal?: AbortSignal,
 ): Promise<ListTree[] | undefined> => {
   try {
-    toast.loading("Fetching List...");
+    toast.loading("Fetching list...");
 
     const response: AxiosResponse = await axios.get(APIS.list.fetchList, {
       headers: { session },
@@ -50,7 +50,7 @@ export const fetchLists = async (
     }
 
     const responseData = response.data;
-    toast.success("List Fetched Successfully!");
+    toast.success("Fetched list");
 
     return responseData.list;
   } catch (error: unknown) {
@@ -67,7 +67,7 @@ export const updateList = async (
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
   try {
-    toast.loading("Updating List...");
+    toast.loading("Updating list...");
 
     const response: AxiosResponse = await axios.put(
       APIS.list.updateList(list_id),
@@ -80,7 +80,7 @@ export const updateList = async (
     }
 
     const responseData = response.data;
-    toast.success("List Updated Successfully!");
+    toast.success("Updated list");
 
     return responseData.list;
   } catch (error: unknown) {
@@ -96,7 +96,7 @@ export const updateListOrder = async (
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
   try {
-    toast.loading("Updating List Order...");
+    toast.loading("Updating list order...");
 
     const response: AxiosResponse = await axios.put(
       APIS.list.updateListOrder,
@@ -109,7 +109,7 @@ export const updateListOrder = async (
     }
 
     const responseData = response.data;
-    toast.success("List Order Updated Successfully!");
+    toast.success("Updated list order");
 
     return responseData.list;
   } catch (error: unknown) {
@@ -125,7 +125,7 @@ export const deleteList = async (
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
   try {
-    toast.loading("Deleting List...");
+    toast.loading("Deleting list...");
 
     const response: AxiosResponse = await axios.delete(
       APIS.list.deleteList(listId),
@@ -140,7 +140,7 @@ export const deleteList = async (
     }
 
     const responseData = response.data;
-    toast.success("List Deleted Successfully!");
+    toast.success("Deleted list");
 
     return responseData.list;
   } catch (error: unknown) {

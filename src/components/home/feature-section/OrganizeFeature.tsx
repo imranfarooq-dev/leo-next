@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import Image from "next/image";
-import OrganiseOnePlace from "@/assets/images/landing-page/organize-one-place.png";
+import AITransription from "@/assets/images/landing-page/new/transcription.png";
 
 type Props = {};
 
@@ -15,25 +15,25 @@ export const OrganizeFeature: FunctionComponent<
         "p-5 md:p-20",
       )}
     >
+      <Image
+        src={AITransription}
+        alt={"organize-image"}
+        className={classNames("w-full rounded-xl ")}
+      />
       <div
         className={classNames("flex flex-col justify-center gap-2 md:gap-6")}
       >
         <p
           className={classNames("font-optima text-3xl md:max-w-md md:text-4xl")}
         >
-          State-of-the-art transcription
+          AI-powered transcription
         </p>
         <p className={classNames("text-muted md:max-w-xl")}>
-          Leo uses cutting-edge technology to transform historical documents
-          into plain text that’s accessible, searchable, and ready for advanced
-          analysis.
+          Leo&apos;s AI-powered transcription system is ready to use right out
+          of the box, preserving strikethroughs, additions, margin notes, and
+          tables with no model training required
         </p>
       </div>
-      <Image
-        src={OrganiseOnePlace}
-        alt={"organize-image"}
-        className={classNames("w-full rounded-xl ")}
-      />
     </div>
   );
 };

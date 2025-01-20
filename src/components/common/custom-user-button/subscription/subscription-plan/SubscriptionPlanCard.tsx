@@ -29,19 +29,19 @@ export const SubscriptionPlanCard: FunctionComponent<
             "flex flex-col gap-1 text-sm font-normal text-muted-secondary",
           )}
         >
-          {plan.feature.lifetimeCredit && (
+          {/* {plan.feature.lifetimeCredit && (
             <p>{`${plan.feature.lifetimeCredit} lifetime credits`}</p>
-          )}
+          )} */}
           {plan.feature.monthlyCredit && (
-            <p>{`${plan.feature.monthlyCredit} monthly credits`}</p>
+            <p>{`Monthly credits: ${plan.feature.monthlyCredit}`}</p>
           )}
           {plan.feature.storageLimit && (
-            <p>{`Storage Limits: ${plan.feature.storageLimit} images`}</p>
+            <p>{`Storage: ${plan.feature.storageLimit} images`}</p>
           )}
         </div>
       </div>
       <p className={classNames("text-xl font-bold")}>
-        {plan.price ? `$${plan.price}` : "Custom Pricing"}
+        {plan.price ? `$${plan.price}` : "Flexible"}
         {plan.interval && (
           <span
             className={classNames("text-sm font-normal text-muted-secondary")}
@@ -65,7 +65,7 @@ export const SubscriptionPlanCard: FunctionComponent<
             "rounded-lg border py-2.5 text-center text-sm font-medium",
           )}
         >
-          {buttonLabel ?? "Contact Us"}
+          {buttonLabel ?? "Contact us"}
         </a>
       )}
     </div>

@@ -22,11 +22,11 @@ export const AddDocumentButton: FunctionComponent<
       variant={"outline"}
       onClick={openAddDocumentModal}
       className={classNames(
-        "flex min-w-40 items-center gap-1.5 text-nowrap rounded-lg text-muted-secondary lg:px-5",
+        "flex items-center gap-1.5 text-nowrap rounded-lg text-muted-secondary lg:px-5",
       )}
     >
       <Image src={Add} alt={"add-icon"} />
-      <p className={classNames("text-sm")}> New Document</p>
+      <p className={classNames("text-sm")}> New item</p>
     </Button>
   );
 };

@@ -34,7 +34,7 @@ export const updateTranscription = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully updated transcription!");
+    toast.success("Updated transcription");
 
     return responseData.data;
   } catch (error: unknown) {
@@ -78,7 +78,7 @@ export const bulkUpdateDocumentTranscription = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully updated transcription!");
+    toast.success("Updated transcription");
 
     return responseData.documents;
   } catch (error: unknown) {

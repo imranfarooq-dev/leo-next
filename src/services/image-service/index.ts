@@ -10,7 +10,7 @@ export const addImageToDocument = async (
   signal?: AbortSignal,
 ): Promise<Image[] | undefined> => {
   try {
-    toast.loading("Attaching image to document...");
+    toast.loading("Adding image to document...");
 
     const response: AxiosResponse = await axios.post(
       APIS.image.addImageToDocument,
@@ -26,7 +26,7 @@ export const addImageToDocument = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully attached image to document!");
+    toast.success("Added image to document");
 
     return responseData.data;
   } catch (error: unknown) {
@@ -58,7 +58,7 @@ export const updateImageOrder = async (
       throw new Error(response.data?.message || "Failed to update image order");
     }
     const responseData = response.data;
-    toast.success(responseData.message || "Image order updated successfully!");
+    toast.success(responseData.message || "Updated image order");
 
     return responseData.data;
   } catch (error: unknown) {
@@ -74,7 +74,7 @@ export const updateImage = async (
   signal?: AbortSignal,
 ) => {
   try {
-    toast.loading("Updating Image...");
+    toast.loading("Updating image...");
 
     const response: AxiosResponse = await axios.put(
       APIS.image.updateImage,
@@ -87,7 +87,7 @@ export const updateImage = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully updated image!");
+    toast.success("Updated image");
 
     return responseData.image;
   } catch (error: unknown) {
@@ -103,7 +103,7 @@ export const deleteImage = async (
   signal?: AbortSignal,
 ): Promise<Image | undefined> => {
   try {
-    toast.loading("Deleting Image from document...");
+    toast.loading("Deleting image from document...");
 
     const response: AxiosResponse = await axios.delete(
       APIS.image.deleteImageFromDocument,
@@ -115,7 +115,7 @@ export const deleteImage = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully deleting Image from document!");
+    toast.success("Deleted image from document");
 
     return responseData.data;
   } catch (error: unknown) {

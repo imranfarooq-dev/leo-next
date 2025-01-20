@@ -20,9 +20,9 @@ export const NoDocument: FunctionComponent<PropsWithChildren<Props>> = () => {
     <div className={classNames("flex flex-col items-center gap-5")}>
       <Image src={Document} alt={"document-icon"} />
       <div className={classNames("mt-1 flex flex-col gap-2 text-center")}>
-        <p className={classNames("font-semibold")}>No documents here yet</p>
+        <p className={classNames("font-semibold")}>No items here yet</p>
         <p className={classNames("text-sm text-muted")}>
-          To get started, you need to add a document.
+          Add one to get started
         </p>
       </div>
       <Button
@@ -38,7 +38,7 @@ export const NoDocument: FunctionComponent<PropsWithChildren<Props>> = () => {
           height={20}
           width={20}
         />
-        New document
+        New item
       </Button>
     </div>
   );

@@ -30,10 +30,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
       >
         <div className={classNames("flex flex-col gap-4 md:col-span-3")}>
           <Image src={TextLogo} alt={"text-logo"} width={98} height={32} />
-          <p className={classNames("mt-2 text-muted")}>
-            Leo: Revolutionizing Document Storage and Transcription with AI and
-            Ease
-          </p>
+          <p className={classNames("mt-2 text-muted")}>Decipher your archive</p>
           <div className={classNames("flex gap-2")}>
             {SocialIcons.map((icon: SocialIcon, index: number) => (
               <Image
@@ -68,7 +65,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
         <div className={classNames("flex flex-col gap-4")}>
           {!isSignedIn ? (
             <SignUpButton>
-              <Button className={classNames("px-6")}>Get Started</Button>
+              <Button className={classNames("px-6")}>Get started</Button>
             </SignUpButton>
           ) : (
             <Link
@@ -77,12 +74,12 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
               )}
               href={ROUTES.dashboard}
             >
-              Get Started
+              Get started
             </Link>
           )}
           {!isSignedIn ? (
             <SignInButton>
-              <Button variant={"outline"}>Log In</Button>
+              <Button variant={"outline"}>Log in</Button>
             </SignInButton>
           ) : (
             <Link
@@ -91,7 +88,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
               )}
               href={ROUTES.dashboard}
             >
-              Log In
+              Log in
             </Link>
           )}
         </div>
@@ -101,7 +98,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
           "flex items-center justify-center pt-5 text-sm text-muted md:pt-10",
         )}
       >
-        <p>© 2024 Leo App Ltd. All rights reserved</p>
+        <p>© 2025 Leo Technologies Limited. All rights reserved</p>
       </div>
     </div>
   );

@@ -52,7 +52,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
     () => [
       {
         icon: AddIcon,
-        label: "Add Nested List",
+        label: "Add sublist",
         onClick: () => toggleModal("addNestedList"),
       },
       {
@@ -140,9 +140,9 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
 
       {modals.delete && (
         <ConfirmationModal
-          heading={"Are you sure you want to delete this List?"}
+          heading={"Are you sure you want to delete this list?"}
           description={
-            "All documents within this List will also be removed from this list.This cannot be undone. "
+            "All items within this list will also be removed from this list. This cannot be undone. "
           }
           isOpen={modals.delete}
           primaryButton={{

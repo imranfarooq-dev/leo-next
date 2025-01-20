@@ -8,7 +8,7 @@ export const handleExportImage = async (
   image_id: number | string,
   signal?: AbortSignal,
 ) => {
-  toast.loading("Exporting Document...", {
+  toast.loading("Exporting document...", {
     dismissible: true,
   });
   try {
@@ -23,7 +23,7 @@ export const handleExportImage = async (
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error("Failed to export Document");
+      throw new Error("Failed to export document");
     }
 
     return response;
@@ -39,12 +39,9 @@ export const handleDocumentExport = async (
   documentIds: Array<string | number>,
   signal?: AbortSignal,
 ) => {
-  toast.loading(
-    "Exporting Documents. This may take a while, please be patient...",
-    {
-      dismissible: true,
-    },
-  );
+  toast.loading("Exporting items...", {
+    dismissible: true,
+  });
   try {
     const response = await axios.post(
       APIS.gotenberg.exportDocuments,

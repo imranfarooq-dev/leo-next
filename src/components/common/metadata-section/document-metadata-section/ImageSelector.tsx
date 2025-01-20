@@ -28,7 +28,7 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
   return (
     <div className={classNames("flex flex-1 flex-row items-center gap-3 py-1")}>
       <p className={classNames("min-w-30 text-sm font-normal text-muted")}>
-        Photo
+        Image
       </p>
       <div
         className={classNames(
@@ -43,7 +43,7 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
               )}
             >
               <p className={classNames("text-sm text-muted")}>
-                {selectedImageInfo?.image_name ?? "Select Image"}
+                {selectedImageInfo?.image_name ?? "Select image"}
               </p>
               <Image
                 src={ChevronDown}

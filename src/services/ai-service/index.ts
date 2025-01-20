@@ -10,7 +10,7 @@ export const transcribeImage = async (
   signal?: AbortSignal,
 ): Promise<Document[]> => {
   try {
-    toast.loading("Transcribing your image...");
+    toast.loading("Transcribing...");
     const response = await axios.post(
       APIS.transcription.transcribeImage,
       data,
@@ -26,7 +26,7 @@ export const transcribeImage = async (
 
     const responseData = response.data.transcription;
     toast.success(
-      `${responseData.transcribedImageCount} / ${responseData.totalImages} images transcribed.`,
+      `${responseData.transcribedImageCount} / ${responseData.totalImages} images transcribed`,
     );
 
     return responseData.documents;

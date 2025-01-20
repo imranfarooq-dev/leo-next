@@ -31,7 +31,7 @@ export const AddImageDocumentModal = () => {
         <div className={classNames("flex flex-col gap-2")}>
           <div className={classNames("flex items-start justify-between")}>
             <p className={classNames("text-left text-2xl font-bold leading-8")}>
-              Add new photos
+              Add new images
             </p>
             <Button
               variant={"text"}
@@ -42,7 +42,7 @@ export const AddImageDocumentModal = () => {
             </Button>
           </div>
           <p className={classNames("text-left text-sm font-normal text-muted")}>
-            {`New photos will be added to the document “${addImageDocument.selectedDocument.document_name}”`}
+            {`New images will be added to the item “${addImageDocument.selectedDocument.document_name}”`}
           </p>
         </div>
         {/*Body*/}

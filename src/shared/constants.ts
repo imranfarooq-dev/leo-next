@@ -3,7 +3,7 @@ import { CardBrand } from "@stripe/stripe-js";
 export const MAX_IMAGE_UPLOAD_LIMIT: number = 1000;
 export const MAX_IMAGE_ZOOM_LIMIT: number = 2;
 export const MIN_IMAGE_ZOOM_LIMIT: number = 0.5;
-export const CONTACT_EMAIL: string = "contact@tryleo.com";
+export const CONTACT_EMAIL: string = "jon@tryleo.ai";
 export const TRANSCRIBE_COST: number = 1;
 
 export const FontSizes = [

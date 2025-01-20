@@ -43,7 +43,7 @@ export const TranscriptionLoader: FunctionComponent<
       <p
         className={classNames("max-w-48 text-center font-normal text-primary")}
       >
-        Please wait a few seconds while AI transcribe your manuscripts
+        Transcribing...
       </p>
       <div className={classNames("flex w-11 gap-1")}>
         {Array.from({ length: MAX_DOT }).map((_, index) => (

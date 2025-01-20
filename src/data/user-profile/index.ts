@@ -1,7 +1,7 @@
 import { SubscriptionPlan } from "@/types/user-profile";
 
 export const FreePlan: SubscriptionPlan = {
-  label: "Free Plan",
+  label: "Free",
   price: "0",
   feature: {
     lifetimeCredit: "10",

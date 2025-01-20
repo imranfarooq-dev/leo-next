@@ -8,7 +8,7 @@ const TermsAndCondition: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>Terms and Conditions | LEO</title>
+        <title>Terms and Conditions | Leo</title>
       </Head>
       <TermsAndConditionView />;
     </div>

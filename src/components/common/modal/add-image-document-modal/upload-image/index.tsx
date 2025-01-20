@@ -23,7 +23,7 @@ export const UploadImageBody: FunctionComponent<
         MAX_IMAGE_UPLOAD_LIMIT
       ) {
         toast.error(
-          `Only ${MAX_IMAGE_UPLOAD_LIMIT} Images can be upload at a time.`,
+          `Only ${MAX_IMAGE_UPLOAD_LIMIT} images can be upload at a time`,
         );
         return;
       }

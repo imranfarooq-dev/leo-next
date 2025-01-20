@@ -111,7 +111,7 @@ export const VersionHistory: FunctionComponent<
             )}
           >
             <p className={classNames("text-bold font-normal")}>
-              Version History
+              Version history
             </p>
             <div className={classNames("flex flex-col")}>
               {showRestore && (
@@ -161,9 +161,9 @@ export const VersionHistory: FunctionComponent<
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
       <ConfirmationModal
-        heading={"Confirm restore original AI transcription"}
+        heading={"Confirm restoration"}
         description={
-          "Please be aware that you will lose all manual changes you've made to this transcription."
+          "This will restore the original AI transcription. Please be aware that you will lose all manual changes you've made to this transcription."
         }
         primaryButton={{
           label: "Confirm",

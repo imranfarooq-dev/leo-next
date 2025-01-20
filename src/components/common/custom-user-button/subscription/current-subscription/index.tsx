@@ -23,10 +23,10 @@ export const CurrentSubscriptionSection: FunctionComponent<
     }
 
     if (subscription.free_plan_status === FreePlanStatus.Subscribed) {
-      return "Free Plan";
+      return "Free plan";
     }
 
-    return "Not Subscribed";
+    return "Not subscribed";
   }, [
     plans,
     subscription.free_plan_status,
@@ -53,7 +53,7 @@ export const CurrentSubscriptionSection: FunctionComponent<
   return (
     <div className={classNames("flex flex-col gap-5")}>
       <p className={classNames("text-base font-semibold text-muted-secondary")}>
-        Current Subscription
+        Current subscription
       </p>
       <div className={classNames("flex flex-col gap-5 rounded-lg border p-4")}>
         <p
@@ -78,7 +78,7 @@ export const CurrentSubscriptionSection: FunctionComponent<
             />
             <SubscriptionList
               item={{
-                label: "Remaining images in storage:",
+                label: "Images in storage:",
                 currentValue: numberOfImages.toString(),
                 value: `/${currentPlanFeatures.storage_limit}`,
               }}

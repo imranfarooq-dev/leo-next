@@ -25,7 +25,7 @@ export const AllDocumentButton: FunctionComponent<
         className={classNames("flex w-full gap-1 text-sm text-muted-secondary")}
       >
         <Image src={File} alt={"file"} width={20} height={20} />
-        All Documents
+        All items
       </Button>
     </div>
   );

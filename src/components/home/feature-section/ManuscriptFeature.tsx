@@ -1,6 +1,6 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
-import TranscribeManually from "@/assets/images/landing-page/transcribe-manually.png";
+import TranscribeManually from "@/assets/images/landing-page/new/organization.png";
 import Image from "next/image";
 
 type Props = {};
@@ -15,11 +15,6 @@ export const ManuscriptFeature: FunctionComponent<
         "p-5 md:p-20",
       )}
     >
-      <Image
-        src={TranscribeManually}
-        alt={"transcribe-manually"}
-        className={classNames("order-2 w-full rounded-xl md:order-1")}
-      />
       <div
         className={classNames(
           "order-1 flex flex-col justify-center gap-2 md:order-1 md:gap-6",
@@ -33,9 +28,14 @@ export const ManuscriptFeature: FunctionComponent<
         <p className={classNames("text-muted md:max-w-xl")}>
           Keep all your primary sources in one place, categorized, and easy to
           find with Leo’s intuitive file structure, advanced search and metadata
-          filtering capabilities.
+          filtering capabilities
         </p>
       </div>
+      <Image
+        src={TranscribeManually}
+        alt={"transcribe-manually"}
+        className={classNames("order-2 w-full rounded-xl md:order-1")}
+      />
     </div>
   );
 };

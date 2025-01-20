@@ -47,11 +47,11 @@ export const ImageMetaDataSection: FunctionComponent<
         },
         { title: "Size", value: imageSize || "Loading..." },
         {
-          title: "Date Added",
+          title: "Date added",
           value: formatDateToCustomString(showDocumentMetadata.created_at),
         },
         {
-          title: "Date Modified",
+          title: "Date modified",
           value: formatDateToCustomString(showDocumentMetadata.updated_at),
         },
       ],

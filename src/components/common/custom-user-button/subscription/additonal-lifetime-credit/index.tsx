@@ -70,8 +70,9 @@ export const AdditionalLifetimeCreditSection: FunctionComponent<
           Additional lifetime credits
         </p>
         <p className={classNames("text-sm font-normal text-muted")}>
-          You can buy more credits if you want, but they are not included in the
-          plans below by default. You can buy them with any subscription.
+          The credits attached to the subscription options last until the end of
+          every monthly billing cycle. You can purchase additional lifetime
+          credits which never expire.
         </p>
       </div>
       <div className={classNames("flex flex-col rounded-lg border p-4")}>
@@ -85,7 +86,7 @@ export const AdditionalLifetimeCreditSection: FunctionComponent<
         <CreditList
           lifetimeCredit={{
             productName: "Custom",
-            price: "Custom",
+            price: "Flexible",
             priceId: "Custom",
           }}
         />

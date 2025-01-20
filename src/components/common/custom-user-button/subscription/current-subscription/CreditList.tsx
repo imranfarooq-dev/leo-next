@@ -40,7 +40,7 @@ export const CreditList: FunctionComponent<PropsWithChildren<Props>> = ({
             "rounded-lg border py-2.5 text-center text-sm font-medium",
           )}
         >
-          Buy credits
+          Contact us
         </a>
       )}
     </div>

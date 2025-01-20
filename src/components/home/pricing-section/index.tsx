@@ -14,9 +14,16 @@ export const PricingSection: FunctionComponent<
 > = () => {
   const router = useRouter();
 
-  const handleGetStartedClick = useCallback(() => {
-    router.push(ROUTES.dashboard);
-  }, [router]);
+  const handleGetStartedClick = useCallback(
+    (buttonText: string) => {
+      if (buttonText === "Contact us") {
+        window.location.href = "mailto:jon@tryleo.ai";
+      } else {
+        router.push(ROUTES.dashboard);
+      }
+    },
+    [router],
+  );
 
   return (
     <div
@@ -38,7 +45,7 @@ export const PricingSection: FunctionComponent<
             priceSection={pricing.priceSection}
             textSection={pricing.textSection}
             buttonText={pricing.buttonText}
-            buttonClick={handleGetStartedClick}
+            buttonClick={() => handleGetStartedClick(pricing.buttonText)}
             features={pricing.features}
           />
         ))}
@@ -51,13 +58,12 @@ export const PricingSection: FunctionComponent<
       >
         <div className={classNames("flex flex-col gap-2 md:gap-6")}>
           <p className={classNames("text-xl font-bold md:text-2xl")}>
-            Purchase additional lifetime credits
+            Additional lifetime credits
           </p>
           <p className={classNames("text-sm text-muted md:text-base")}>
-            The credits attached to our various subscription options last until
-            the end of every monthly billing cycle. However, users with
-            additional needs can purchase extra lifetime credits which never
-            expire.
+            The credits attached to the subscription options last until the end
+            of every monthly billing cycle. Users with additional needs can
+            purchase extra lifetime credits which never expire.
           </p>
         </div>
         <div className={classNames("md:px-8 md:py-6")}>

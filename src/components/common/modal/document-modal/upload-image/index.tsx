@@ -17,7 +17,7 @@ export const UploadImageBody = () => {
     (files: File[]) => {
       if (addDocument?.images.length + files.length >= MAX_IMAGE_UPLOAD_LIMIT) {
         toast.error(
-          `Only ${MAX_IMAGE_UPLOAD_LIMIT} Images can be uploaded at a time`,
+          `Only ${MAX_IMAGE_UPLOAD_LIMIT} images can be uploaded at a time`,
         );
         return;
       }

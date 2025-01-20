@@ -25,8 +25,8 @@ type Props = {
 
 const dropdownItems = [
   { label: "Draft", value: TranscriptionStatus.Draft },
-  { label: "Transcribe", value: TranscriptionStatus.Transcribed },
-  { label: "Finalise", value: TranscriptionStatus.Finalised },
+  { label: "Transcribed", value: TranscriptionStatus.Transcribed },
+  { label: "Finalised", value: TranscriptionStatus.Finalised },
 ];
 
 export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({

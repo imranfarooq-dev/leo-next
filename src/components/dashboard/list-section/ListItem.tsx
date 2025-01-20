@@ -11,7 +11,6 @@ import { useListContext } from "@/contexts/useListContext";
 import classNames from "classnames";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
-import BulletListIcon from "@/assets/icon/bullet-list.svg";
 import DragHandle from "@/assets/icon/move.svg";
 import { ListItemDropDown } from "./ListItemDropDown";
 import { ListTree } from "@/types/dashboard";
@@ -263,15 +262,6 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         >
           <Image src={DragHandle} alt="drag handle" width={16} height={16} />
         </div>
-
-        {isParentList && (
-          <Image
-            src={BulletListIcon}
-            alt="bullet icon"
-            width={20}
-            height={20}
-          />
-        )}
         <p
           style={{
             maxWidth: dimensions?.width

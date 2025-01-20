@@ -205,13 +205,6 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
           <p className={classNames("text-left text-2xl font-bold")}>
             Choose a plan to get started
           </p>
-          <Button
-            variant={"text"}
-            className={classNames("!p-1")}
-            onClick={handleCloseModal}
-          >
-            <Image src={MutedCross} alt={"muted-cross-icon"} />
-          </Button>
         </div>
         <div
           className={classNames(

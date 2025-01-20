@@ -26,22 +26,21 @@ export const MarketingSection: FunctionComponent<
           "text-center font-optima text-3xl text-white md:text-5xl",
         )}
       >
-        Supercharge Your Manuscript Workflow
+        Decipher your archive with Leo
       </p>
       <p
         className={classNames(
           "text-center text-lg leading-7 text-light md:max-w-3xl md:text-xl",
         )}
       >
-        Experience the ease and efficiency of Leo. Simplify your work, speed up
-        your processes, and elevate the quality of your manuscripts
-        effortlessly.
+        Join the professional historians, archivists, and family researchers
+        using Leo to supercharge their manuscript workflow
       </p>
       <Button
         onClick={handleGetStartedClick}
         className={classNames("mt-3 px-6 md:mt-6")}
       >
-        Get Started now
+        Get started now
       </Button>
     </div>
   );

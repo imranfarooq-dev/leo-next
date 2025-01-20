@@ -135,7 +135,7 @@ const columns = [
     ),
   }),
   columnHelper.accessor("images", {
-    header: "Photos",
+    header: "Images",
     cell: (info) => (
       <p
         className={classNames(

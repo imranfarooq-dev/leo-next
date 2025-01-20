@@ -9,7 +9,7 @@ export const Search: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>Search | LEO</title>
+        <title>Search | Leo</title>
       </Head>
       <SearchView />;
     </div>

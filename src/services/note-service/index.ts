@@ -29,7 +29,7 @@ export const updateNote = async (
     }
 
     const responseData = response.data;
-    toast.success("Successfully updated note!");
+    toast.success("Updated note");
 
     return responseData.data;
   } catch (error: unknown) {

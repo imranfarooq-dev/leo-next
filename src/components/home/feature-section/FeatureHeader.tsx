@@ -18,15 +18,15 @@ export const FeatureHeader: FunctionComponent<
           "mx-auto text-center font-optima text-3xl font-bold md:text-5xl",
         )}
       >
-        Enhance Your Workflow with Leo
+        Enhance your workflow with Leo
       </p>
       <p
         className={classNames(
           "text-center text-lg text-muted md:max-w-3xl md:text-xl",
         )}
       >
-        Accelerate your research with Leo’s all-in-one transcription and
-        document management platform.
+        Accelerate your research with Leo’s unique, all-in-one transcription and
+        document management platform
       </p>
     </div>
   );

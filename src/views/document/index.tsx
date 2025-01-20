@@ -51,7 +51,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
           dispatch({ type: DocumentAction.SetSelectedImage, payload: image });
         }
       } else {
-        toast.info("No Images in this Document. Please add one.");
+        toast.info("No images in this document");
       }
     },
     [dispatch, getToken],

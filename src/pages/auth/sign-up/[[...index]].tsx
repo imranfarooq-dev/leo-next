@@ -8,7 +8,7 @@ const SignUp: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>Sign In | LEO</title>
+        <title>Sign In | Leo</title>
       </Head>
       <SignUpView />;
     </div>
