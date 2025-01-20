@@ -33,7 +33,7 @@ export const PricingSection: FunctionComponent<
       <PricingHeader />
       <div
         className={classNames(
-          "md:grid-col-2 mt-6 grid h-full grid-cols-1 gap-5 lg:mx-auto lg:mt-14 lg:grid-cols-3 lg:gap-8 xl:grid-cols-4",
+          "md:grid-col-2 mt-6 grid grid-cols-1 gap-5 lg:mx-auto lg:mt-14 lg:grid-cols-3 lg:gap-8 xl:grid-cols-4",
         )}
       >
         {Pricings.map((pricing: Pricing, index: number) => (

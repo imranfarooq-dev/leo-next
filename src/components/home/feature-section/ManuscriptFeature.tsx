@@ -11,7 +11,7 @@ export const ManuscriptFeature: FunctionComponent<
   return (
     <div
       className={classNames(
-        "grid h-full w-full grid-cols-1 gap-5 rounded-xl md:grid-cols-2 md:gap-10",
+        "grid w-full grid-cols-1 gap-5 rounded-xl md:grid-cols-2 md:gap-10",
         "p-5 md:p-20",
       )}
     >

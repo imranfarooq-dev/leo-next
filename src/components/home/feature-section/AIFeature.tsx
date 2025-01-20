@@ -19,7 +19,7 @@ export const AIFeature: FunctionComponent<PropsWithChildren<Props>> = () => {
   return (
     <div
       className={classNames(
-        "grid h-full w-full grid-cols-1 gap-10 rounded-xl bg-primary md:grid-cols-2 md:gap-10",
+        "grid w-full grid-cols-1 gap-10 rounded-xl bg-primary md:grid-cols-2 md:gap-10",
         "p-5 md:p-20",
       )}
     >

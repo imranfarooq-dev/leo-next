@@ -245,7 +245,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         onClick={handleListClick}
         className={classNames(
           "group line-clamp-1 flex cursor-pointer items-center gap-1 p-2 text-sm font-normal text-muted-secondary",
-          "border-l border-light-tertiary",
+          "w-full border-l border-light-tertiary",
           {
             "font-semibold": isParentList,
             "border-none": isParentList && !isListSelected,
