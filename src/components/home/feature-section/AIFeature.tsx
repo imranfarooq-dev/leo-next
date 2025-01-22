@@ -2,7 +2,7 @@ import { FunctionComponent, PropsWithChildren, useCallback } from "react";
 import classNames from "classnames";
 import { Button } from "@/components/ui/Button";
 // import AITransription from "@/assets/images/landing-page/ai-powered-transcription.png";
-import AITransription from "@/assets/images/landing-page/new/study.png";
+import AITransription from "@/assets/images/landing-page/new/study_1.png";
 import Image from "next/image";
 import { ROUTES } from "@/shared/routes";
 import { useRouter } from "next/router";
@@ -26,7 +26,7 @@ export const AIFeature: FunctionComponent<PropsWithChildren<Props>> = () => {
       <Image
         src={AITransription}
         alt={"ai-transcription"}
-        className={classNames("mx-auto w-1/2 rounded-xl")}
+        className={classNames("mx-auto rounded-xl")}
       />
       <div
         className={classNames("flex flex-col justify-center gap-2 md:gap-6")}
