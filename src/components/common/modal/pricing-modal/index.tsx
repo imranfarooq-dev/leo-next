@@ -69,6 +69,7 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
     if (!updatedPlan) return;
 
     await fetchSubscriptionStatusInfo();
+    dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
   }, [fetchSubscriptionStatusInfo, getToken]);
 
   const handleChangePlan = useCallback(
@@ -116,6 +117,7 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
         : await handleSubscribe(priceId);
 
       await fetchSubscriptionStatusInfo();
+      dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
     },
     [
       fetchSubscriptionStatusInfo,
