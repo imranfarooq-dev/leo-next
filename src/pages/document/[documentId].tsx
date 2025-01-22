@@ -12,7 +12,7 @@ const Document: NextPageWithLayout = () => {
       <Head>
         <title>Document | Leo</title>
       </Head>
-      <DocumentView />;
+      <DocumentView />
     </div>
   );
 };
