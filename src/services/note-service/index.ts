@@ -7,7 +7,7 @@ import { Note } from "@/types/dashboard/note";
 export const updateNote = async (
   session: string,
   data: {
-    image_id: number;
+    image_id: string;
     notes_text?: string | null;
   },
   signal?: AbortSignal,

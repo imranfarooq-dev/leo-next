@@ -41,7 +41,7 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
           if (router.pathname !== ROUTES.dashboard) {
             await router.push(ROUTES.dashboard);
           }
-          const listTree = findListItemById(lists, parseInt(item.id));
+          const listTree = findListItemById(lists, item.id);
           if (listTree) {
             dispatch({ type: ListAction.SetSelectedList, payload: listTree });
           } else {

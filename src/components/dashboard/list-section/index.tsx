@@ -41,7 +41,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   } = useListContext();
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const { getToken } = useAuth();
-  const [draggingItemId, setDraggingItemId] = useState<number | null>(null);
+  const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -56,7 +56,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   }, []);
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
-    setDraggingItemId(Number(event.active.id));
+    setDraggingItemId(String(event.active.id));
   }, []);
 
   const handleDragEnd = useCallback(
@@ -69,8 +69,8 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         return;
       }
 
-      const oldIndex = lists.findIndex((item) => item.id === Number(active.id));
-      const newIndex = lists.findIndex((item) => item.id === Number(over.id));
+      const oldIndex = lists.findIndex((item) => item.id === String(active.id));
+      const newIndex = lists.findIndex((item) => item.id === String(over.id));
 
       const newLists = arrayMove(lists, oldIndex, newIndex);
 
@@ -83,7 +83,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         {
           old_index: oldIndex,
           new_index: newIndex,
-          list_id: active.id as number,
+          list_id: active.id as string,
         },
         token,
       );

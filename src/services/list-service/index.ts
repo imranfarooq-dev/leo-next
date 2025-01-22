@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ListTree, List } from "@/types/dashboard";
 
 export const addListAndNestedList = async (
-  data: { list_name: string; parent_list_id?: number },
+  data: { list_name: string; parent_list_id?: string },
   session: string,
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
@@ -62,7 +62,7 @@ export const fetchLists = async (
 
 export const updateList = async (
   list_name: string,
-  list_id: number,
+  list_id: string,
   session: string,
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
@@ -91,7 +91,7 @@ export const updateList = async (
 };
 
 export const updateListOrder = async (
-  data: { list_id: number | null; new_index: number; old_index: number },
+  data: { list_id: string | null; new_index: number; old_index: number },
   token: string,
   signal?: AbortSignal,
 ): Promise<List | undefined> => {
@@ -120,7 +120,7 @@ export const updateListOrder = async (
 };
 
 export const deleteList = async (
-  listId: number,
+  listId: string,
   session: string,
   signal?: AbortSignal,
 ): Promise<List | undefined> => {

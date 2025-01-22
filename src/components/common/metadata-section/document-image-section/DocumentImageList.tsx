@@ -41,7 +41,7 @@ type MenuItem = {
   label: string;
   onClick?: (
     event: MouseEvent<HTMLDivElement | HTMLButtonElement>,
-    id: number,
+    id: string,
   ) => void;
 };
 
@@ -51,7 +51,7 @@ type Props = {
   draggingItemId: UniqueIdentifier | null;
   openConfirmationModal: (
     event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
-    id: number,
+    id: string,
   ) => void;
   closeConfirmationModal: () => void;
 };
@@ -63,7 +63,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   openConfirmationModal,
   closeConfirmationModal,
 }) => {
-  const [openRenameModal, setRenameModal] = useState<number | null>(null);
+  const [openRenameModal, setRenameModal] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
   const {
@@ -95,7 +95,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     useSortable({ id: image.id });
 
   const redirectTranscription = useCallback(
-    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: number) => {
+    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
       event.stopPropagation();
       dispatch({
         type: DocumentAction.SetSelectedImage,
@@ -120,7 +120,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleExport = useCallback(
     async (
       event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
-      id: number,
+      id: string,
     ) => {
       event.stopPropagation();
       const token = await getToken();
@@ -145,7 +145,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleOpenRenameModal = useCallback(
-    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: number) => {
+    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
       event.stopPropagation();
       setRenameModal(id);
     },

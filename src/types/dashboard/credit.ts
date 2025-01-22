@@ -1,5 +1,5 @@
 export type Credit = {
-  id: number;
+  id: string;
   user_id: string;
   monthly_credits: number;
   lifetime_credits: number;

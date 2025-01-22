@@ -28,7 +28,7 @@ export const DocumentImageSection: FunctionComponent<
 > = ({ isDocument }) => {
   const { state, dispatch } = useDocumentContext();
   const [isConfirmationModalOpen, setConfirmationModalOpen] = useState<
-    number | null
+    string | null
   >(null);
 
   const { getToken } = useAuth();
@@ -50,7 +50,7 @@ export const DocumentImageSection: FunctionComponent<
   }, [dispatch, state]);
 
   const openConfirmationModal = useCallback(
-    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: number) => {
+    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
       event.stopPropagation();
       setConfirmationModalOpen(id);
     },

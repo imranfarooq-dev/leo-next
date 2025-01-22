@@ -2,8 +2,8 @@ import { Transcription } from "@/types/dashboard/transcription";
 import { Note } from "@/types/dashboard/note";
 
 export type Image = {
-  id: number;
-  document_id: number;
+  id: string;
+  document_id: string;
   image_name: string;
   image_url: string;
   image_path: string;

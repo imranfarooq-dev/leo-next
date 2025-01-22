@@ -28,10 +28,10 @@ type Props = {};
 export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [openListDropdown, setOpenListDropdown] = useState<boolean>(false);
-  const [documentLists, setDocumentLists] = useState<number[]>([]);
+  const [documentLists, setDocumentLists] = useState<string[]>([]);
   const [isEditState, setEditState] = useState<boolean>(false);
   const [selectedList, setSelectedList] = useState<{
-    [key: number]: { checked: boolean; list: ListTree };
+    [key: string]: { checked: boolean; list: ListTree };
   }>({});
 
   const {
@@ -43,7 +43,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { getToken } = useAuth();
 
   const divRef = useRef<HTMLDivElement>(null);
-  const previousListRef = useRef<number>();
+  const previousListRef = useRef<string>();
 
   const selectedItems = useMemo(
     () =>
@@ -54,7 +54,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   const handleFetchDocumentLists = useCallback(
-    async (document_id: number, signal: AbortSignal) => {
+    async (document_id: string, signal: AbortSignal) => {
       if (document_id === previousListRef.current) return;
 
       try {
@@ -73,7 +73,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         setDocumentLists(lists.map((list) => list.id));
 
         const tempSelectedList: {
-          [key: number]: { checked: boolean; list: ListTree };
+          [key: string]: { checked: boolean; list: ListTree };
         } = {};
 
         lists.map((list: List) => {
@@ -154,7 +154,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   }, [documentLists, getToken, selectedList, showDocumentMetadata]);
 
   const handleRemoveSelectedList = useCallback(
-    (id: number) => {
+    (id: string) => {
       setSelectedList((prevSelected) => {
         const newSelected = { ...prevSelected };
 

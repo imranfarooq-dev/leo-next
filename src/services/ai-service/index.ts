@@ -6,7 +6,7 @@ import { Document } from "@/types/dashboard";
 
 export const transcribeImage = async (
   session: string,
-  data: { imageIds: Array<number> },
+  data: { imageIds: Array<string> },
   signal?: AbortSignal,
 ): Promise<Document[]> => {
   try {

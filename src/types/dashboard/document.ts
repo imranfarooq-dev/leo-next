@@ -2,8 +2,8 @@ import { Image } from "@/types/dashboard/image";
 import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
 export type Document = {
-  id: number;
-  user_id: number;
+  id: string;
+  user_id: string;
   document_name: string;
   creator_name: string | null;
   date: string | null;
@@ -39,7 +39,7 @@ export type AddDocument = {
   selectedImages: Map<string, File>;
   modalStage: AddDocumentStage;
   documentDetail: DocumentDetail;
-  selectedLists: number[];
+  selectedLists: string[];
   additionalDocumentDetail: AdditionalDocumentDetail;
 };
 

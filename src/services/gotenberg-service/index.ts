@@ -5,7 +5,7 @@ import { handleAxiosError } from "@/shared/utils";
 
 export const handleExportImage = async (
   token: string,
-  image_id: number | string,
+  image_id: string,
   signal?: AbortSignal,
 ) => {
   toast.loading("Exporting document...", {
@@ -36,7 +36,7 @@ export const handleExportImage = async (
 
 export const handleDocumentExport = async (
   session: string,
-  documentIds: Array<string | number>,
+  documentIds: Array<string>,
   signal?: AbortSignal,
 ) => {
   toast.loading("Exporting items...", {

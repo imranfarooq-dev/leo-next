@@ -12,39 +12,39 @@ export type SearchDocumentAndList = {
 };
 
 export type TranscriptionSearchTranscription = {
-  id: number;
+  id: string;
   current_transcription_text: string | null;
   ai_transcription_text: string;
   transcription_status: TranscriptionStatus;
 };
 
 export type NoteSearchNote = {
-  id: number;
+  id: string;
   notes_text: string;
 };
 
 export type NoteSearchImage = {
-  id: number;
+  id: string;
   image_name: string;
   image_url: string;
   note: NoteSearchNote;
 };
 
 export type TranscriptionSearchImage = {
-  id: number;
+  id: string;
   image_name: string;
   image_url: string;
   transcription: TranscriptionSearchTranscription;
 };
 
 export type TranscriptSearch = {
-  id: number;
+  id: string;
   document_name: string;
   images: TranscriptionSearchImage[];
 };
 
 export type NoteSearch = {
-  id: number;
+  id: string;
   document_name: string;
   images: NoteSearchImage[];
 };

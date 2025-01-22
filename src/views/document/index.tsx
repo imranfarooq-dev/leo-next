@@ -58,10 +58,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   useEffect(() => {
-    if (
-      !documentId ||
-      showDocumentMetadata?.id === parseInt(documentId as string)
-    )
+    if (!documentId || showDocumentMetadata?.id === (documentId as string))
       return;
 
     const abortController = new AbortController();

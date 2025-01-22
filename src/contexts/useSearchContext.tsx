@@ -17,7 +17,7 @@ import {
 type SearchState = {
   isLoading: boolean;
   searchValue: string;
-  selectedDocument: number | null;
+  selectedDocument: string | null;
   searchedResults: SearchDocumentAndList[] | TranscriptSearch[] | NoteSearch[];
   searchMode: SearchMode;
 };
@@ -25,7 +25,7 @@ type SearchState = {
 type Action =
   | { type: SearchAction.SetLoading; payload: boolean }
   | { type: SearchAction.SetSearchValue; payload: string }
-  | { type: SearchAction.SetSelectedDocument; payload: number | null }
+  | { type: SearchAction.SetSelectedDocument; payload: string | null }
   | {
       type: SearchAction.SetSearchResults;
       payload: SearchDocumentAndList[] | TranscriptSearch[] | NoteSearch[];

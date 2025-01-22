@@ -1,14 +1,14 @@
 export type ListTree = {
-  id: number;
+  id: string;
   title: string;
   children: ListTree[];
 };
 
 export type List = {
-  id: number;
+  id: string;
   user_id: string;
   list_name: string;
-  parent_list_id: number | null;
+  parent_list_id: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -6,8 +6,8 @@ import ChevronDown from "@/assets/icon/chevron-down.svg";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 
 type Props = {
-  selectedImageId: number | null;
-  handleUpdateSelectedImage: (imageId: number) => void;
+  selectedImageId: string | null;
+  handleUpdateSelectedImage: (imageId: string) => void;
 };
 
 export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({

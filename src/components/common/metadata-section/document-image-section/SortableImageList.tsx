@@ -34,7 +34,7 @@ type Props = {
   isDocument: boolean;
   openConfirmationModal: (
     event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
-    id: number,
+    id: string,
   ) => void;
   closeConfirmationModal: () => void;
 };

@@ -22,7 +22,7 @@ type Props = {};
 export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const [openListDropdown, setOpenListDropdown] = useState<boolean>(false);
   const [selectedList, setSelectedList] = useState<{
-    [key: number]: { checked: boolean; list: ListTree };
+    [key: string]: { checked: boolean; list: ListTree };
   }>({});
 
   const {
@@ -42,9 +42,9 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   const handleRemoveSelectedList = useCallback(
-    (id: number) => {
+    (id: string) => {
       let newSelected: {
-        [key: number]: { checked: boolean; list: ListTree };
+        [key: string]: { checked: boolean; list: ListTree };
       } = { ...selectedList };
 
       const updateItem = (items: ListTree[]): boolean => {
@@ -79,7 +79,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   const handleUpdateSelection = useCallback(
-    (values: { [key: number]: { checked: boolean; list: ListTree } }) => {
+    (values: { [key: string]: { checked: boolean; list: ListTree } }) => {
       setSelectedList(values);
       const selectedLists = Object.values(values)
         .filter((item) => item.checked)

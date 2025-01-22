@@ -61,7 +61,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
 
     const body = {
       [editField]: editValue,
-    } as Record<keyof Document, string | number>;
+    } as Record<keyof Document, string>;
 
     try {
       const token = await getToken();

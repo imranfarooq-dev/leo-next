@@ -8,7 +8,7 @@ import { TranscriptionStatus } from "@/shared/constants";
 export const updateTranscription = async (
   session: string,
   data: {
-    image_id: number;
+    image_id: string;
     transcription_status?: TranscriptionStatus;
     ai_transcription_text?: string;
     current_transcription_text?: string | null;
@@ -49,9 +49,9 @@ export const bulkUpdateDocumentTranscription = async (
   session: string,
   data: {
     documents: {
-      document_id: number;
+      document_id: string;
       transcriptions: Array<{
-        image_id: number;
+        image_id: string;
         ai_transcription_text: string;
         transcription_status: TranscriptionStatus;
       }>;

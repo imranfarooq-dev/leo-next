@@ -73,11 +73,11 @@ export const DocumentModalFooter: FunctionComponent<
       try {
         setLoading(true);
 
-        const imagesIds: number[] = document.images
+        const imagesIds: string[] = document.images
           .map((image) =>
             selectedImages.has(image.image_name) ? image.id : null,
           )
-          .filter((id) => id !== null) as number[];
+          .filter((id) => id !== null) as string[];
 
         const token = await getToken();
         if (!token) return;

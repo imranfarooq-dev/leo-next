@@ -53,7 +53,7 @@ const defaultValue: DocumentState = {
   addDocument: {
     images: [],
     selectedImages: new Map(),
-    selectedLists: [] as number[],
+    selectedLists: [] as string[],
     modalStage: AddDocumentStage.UploadImage,
     documentDetail: {
       document_name: "",

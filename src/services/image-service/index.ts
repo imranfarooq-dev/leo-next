@@ -41,7 +41,7 @@ export const updateImageOrder = async (
   body: {
     oldIndex: number;
     newIndex: number;
-    documentId: number;
+    documentId: string;
   },
   signal?: AbortSignal,
 ) => {
@@ -70,7 +70,7 @@ export const updateImageOrder = async (
 
 export const updateImage = async (
   session: string,
-  data: { image_id: number; image_name: string },
+  data: { image_id: string; image_name: string },
   signal?: AbortSignal,
 ) => {
   try {
@@ -99,7 +99,7 @@ export const updateImage = async (
 
 export const deleteImage = async (
   session: string,
-  body: Record<"id" | "document_id", number>,
+  body: Record<"id" | "document_id", string>,
   signal?: AbortSignal,
 ): Promise<Image | undefined> => {
   try {

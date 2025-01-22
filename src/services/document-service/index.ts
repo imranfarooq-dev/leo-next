@@ -71,7 +71,7 @@ export const fetchDocuments = async (
 
 export const fetchDocumentById = async (
   session: string,
-  documentId: string | number,
+  documentId: string,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
   toast.loading("Fetching item...", {
@@ -103,8 +103,8 @@ export const fetchDocumentById = async (
 
 export const updateDocument = async (
   session: string,
-  documentId: number,
-  body: Record<keyof Document, string | number>,
+  documentId: string,
+  body: Record<keyof Document, string>,
   signal?: AbortSignal,
 ) => {
   toast.loading("Updating document...");
@@ -135,7 +135,7 @@ export const updateDocument = async (
 
 export const deleteDocument = async (
   session: string,
-  documentId: number,
+  documentId: string,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
   toast.loading("Deleting document...");

@@ -4,17 +4,17 @@ import axios, { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 
 export type DocumentItem = {
-  list_id: number;
+  list_id: string;
   created: boolean;
 };
 
 export type RemovedDocumentItem = {
-  list_id: number;
+  list_id: string;
   deleted: boolean;
 };
 
 export const fetchDocumentLists = async (
-  params: { document_id: number },
+  params: { document_id: string },
   session: string,
   signal?: AbortSignal,
 ) => {
@@ -43,7 +43,7 @@ export const fetchDocumentLists = async (
 
 export const fetchDocumentByList = async (
   session: string,
-  params: { list_id: number; limit: number; page: number },
+  params: { list_id: string; limit: number; page: number },
   signal: AbortSignal,
 ) => {
   try {
@@ -75,9 +75,9 @@ export const fetchDocumentByList = async (
 
 export const updateDocumentLists = async (
   body: {
-    document_id: number;
-    add_list_ids: number[];
-    remove_list_ids: number[];
+    document_id: string;
+    add_list_ids: string[];
+    remove_list_ids: string[];
   },
   session: string,
   signal?: AbortSignal,

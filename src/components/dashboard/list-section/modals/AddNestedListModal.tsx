@@ -19,7 +19,7 @@ import { handleListUpdate } from "@/shared/utils/listTreeHelper";
 import { ListTree } from "@/types/dashboard";
 
 type Props = {
-  parentId: number;
+  parentId: string;
   isOpen: boolean;
   onClose: () => void;
 };

@@ -27,7 +27,7 @@ export const DocumentList: FunctionComponent<Props> = () => {
   );
 
   const handleDocumentClick = useCallback(
-    (documentId: number) => {
+    (documentId: string) => {
       dispatch({ type: SearchAction.SetSelectedDocument, payload: documentId });
     },
     [dispatch],

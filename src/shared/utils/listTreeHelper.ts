@@ -2,7 +2,7 @@ import { ListTree } from "@/types/dashboard";
 
 export const findDepthByListId = (
   lists: ListTree[],
-  id: number,
+  id: string,
   depth: number = 0,
 ): number | null => {
   for (const list of lists) {
@@ -21,7 +21,7 @@ export const findDepthByListId = (
 
 export const findListItemById = (
   items: ListTree[],
-  targetId: number,
+  targetId: string,
 ): ListTree | null => {
   const traverse = (item: ListTree): ListTree | null => {
     if (item.id === targetId) {
@@ -50,7 +50,7 @@ export const findListItemById = (
 
 const updateListTree = (
   items: ListTree[],
-  id: number,
+  id: string,
   updateFn: (item: ListTree) => ListTree,
 ): ListTree[] => {
   return items.map((item) => {
@@ -68,7 +68,7 @@ const updateListTree = (
 
 export const handleListUpdate = (
   lists: ListTree[],
-  id: number,
+  id: string,
   updateAction: "add" | "rename",
   payload: ListTree | string,
 ): ListTree[] => {
@@ -90,7 +90,7 @@ export const handleListUpdate = (
 
 export const findAndDeleteList = (
   lists: ListTree[],
-  id: number,
+  id: string,
 ): ListTree[] => {
   return lists
     .filter((list) => list.id !== id)

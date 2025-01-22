@@ -19,7 +19,7 @@ import { handleListUpdate } from "@/shared/utils/listTreeHelper";
 
 type Props = {
   isOpen: boolean;
-  listId: number;
+  listId: string;
   onClose: () => void;
 };
 

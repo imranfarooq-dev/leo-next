@@ -16,7 +16,7 @@ export enum FreePlanStatus {
 }
 
 export type Subscription = {
-  id: number;
+  id: string;
   user_id: string;
   stripe_customer_id: string;
   status: SubscriptionStatus | null;

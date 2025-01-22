@@ -20,15 +20,15 @@ export const APIS = {
   list: {
     createListAndNestedList: LIST_PATH,
     fetchList: LIST_PATH,
-    updateList: (id: number | string) => `${LIST_PATH}/${id}`,
+    updateList: (id: string) => `${LIST_PATH}/${id}`,
     updateListOrder: `${LIST_PATH}/update-order`,
-    deleteList: (id: number | string) => `${LIST_PATH}/${id}`,
+    deleteList: (id: string) => `${LIST_PATH}/${id}`,
   },
   document: {
     fetchDocument: DOCUMENT_PATH,
-    fetchDocumentById: (id: number | string) => `${DOCUMENT_PATH}/${id}`,
-    updateDocument: (id: number | string) => `${DOCUMENT_PATH}/${id}`,
-    deleteDocument: (id: number | string) => `${DOCUMENT_PATH}/${id}`,
+    fetchDocumentById: (id: string) => `${DOCUMENT_PATH}/${id}`,
+    updateDocument: (id: string) => `${DOCUMENT_PATH}/${id}`,
+    deleteDocument: (id: string) => `${DOCUMENT_PATH}/${id}`,
     createDocument: DOCUMENT_PATH,
   },
   listsDocuments: {
@@ -51,7 +51,7 @@ export const APIS = {
     createOrUpdateNote: NOTE_PATH,
   },
   gotenberg: {
-    exportImage: (imageId: string | number) => `${GOTENBERG_PATH}/${imageId}`,
+    exportImage: (imageId: string) => `${GOTENBERG_PATH}/${imageId}`,
     exportDocuments: `${GOTENBERG_PATH}/document/export`,
   },
   search: {

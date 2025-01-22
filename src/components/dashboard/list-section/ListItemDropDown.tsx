@@ -22,7 +22,7 @@ import { findAndDeleteList } from "@/shared/utils/listTreeHelper";
 import { ListAction } from "@/contexts/actions";
 
 type Props = {
-  listId: number;
+  listId: string;
 };
 
 export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({

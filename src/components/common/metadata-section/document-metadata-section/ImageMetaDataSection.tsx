@@ -19,12 +19,12 @@ export const ImageMetaDataSection: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
   const [imageSize, setImageSize] = useState<string>("");
-  const [selectedImageId, setSelectedImage] = useState<number | null>(null);
+  const [selectedImageId, setSelectedImage] = useState<string | null>(null);
   const {
     state: { showDocumentMetadata },
   } = useDocumentContext();
 
-  const handleUpdateSelectedImage = useCallback((imageId: number) => {
+  const handleUpdateSelectedImage = useCallback((imageId: string) => {
     setSelectedImage(imageId);
   }, []);
 

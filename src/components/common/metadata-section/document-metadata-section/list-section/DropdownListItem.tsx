@@ -16,10 +16,10 @@ import { Checkbox } from "@/components/ui/Checkbox";
 type Props = {
   item: ListTree;
   selectedList: {
-    [key: number]: { checked: boolean; list: ListTree };
+    [key: string]: { checked: boolean; list: ListTree };
   };
   setSelectedList: (value: {
-    [key: number]: { checked: boolean; list: ListTree };
+    [key: string]: { checked: boolean; list: ListTree };
   }) => void;
 };
 
@@ -49,7 +49,7 @@ export const DropdownListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   }, []);
 
   const handleUpdateSelection = useCallback(
-    (id: number, isChecked: boolean) => {
+    (id: string, isChecked: boolean) => {
       const newSelectedList = { ...selectedList };
 
       const updateRecursively = (items: ListTree[]): boolean => {

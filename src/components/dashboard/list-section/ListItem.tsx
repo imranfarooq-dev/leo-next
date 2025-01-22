@@ -42,18 +42,18 @@ import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 
 type Props = {
   item: ListTree;
-  draggingItemId: number | null;
+  draggingItemId: string | null;
 };
 
 export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   item,
   draggingItemId,
 }) => {
-  const [expandedLists, setExpandedLists] = useLocalStorage<number[]>(
+  const [expandedLists, setExpandedLists] = useLocalStorage<string[]>(
     LocalStorageKey.ExpandedList,
     [],
   );
-  const [childDraggingId, setChildDraggingId] = useState<number | null>(null);
+  const [childDraggingId, setChildDraggingId] = useState<string | null>(null);
   const divRef = useRef<HTMLDivElement | null>(null);
   const dimensions = useDimension(divRef);
   const { getToken } = useAuth();
@@ -103,7 +103,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   const updateListsRecursively = useCallback(
     (
       lists: ListTree[],
-      targetId: number,
+      targetId: string,
       updatedChildren: ListTree[],
     ): ListTree[] => {
       return lists.map((list) => {
@@ -145,7 +145,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleChildDragStart = useCallback((event: DragStartEvent) => {
-    setChildDraggingId(Number(event.active.id));
+    setChildDraggingId(String(event.active.id));
   }, []);
 
   const handleChildDragEnd = useCallback(
@@ -159,10 +159,10 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
       }
 
       const oldIndex = item.children.findIndex(
-        (child) => child.id === Number(active.id),
+        (child) => child.id === String(active.id),
       );
       const newIndex = item.children.findIndex(
-        (child) => child.id === Number(over.id),
+        (child) => child.id === String(over.id),
       );
 
       const updatedChildren = arrayMove(item.children, oldIndex, newIndex);
@@ -182,7 +182,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         {
           old_index: oldIndex,
           new_index: newIndex,
-          list_id: active.id as number,
+          list_id: active.id as string,
         },
         token,
       );
