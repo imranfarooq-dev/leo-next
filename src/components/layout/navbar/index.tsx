@@ -10,7 +10,7 @@ import classNames from "classnames";
 import { NavLinks } from "@/layouts/navigation/navigation";
 import { Button } from "@/components/ui/Button";
 import { Navigation } from "@/types/landing-page/navigation";
-import Logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo-text.svg";
 import Cross from "@/assets/icon/cross.svg";
 import Menu from "@/assets/icon/menu.svg";
 import { SignInButton, SignUpButton, useUser } from "@clerk/nextjs";
@@ -38,7 +38,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
     >
       <div className={classNames("relative flex items-center justify-between")}>
         <div className={classNames("flex items-center gap-11")}>
-          <Image src={Logo} alt="leo-logo" width={43} height={46} />
+          <Image src={Logo} alt="leo-logo" height={32} />
           <div className={classNames("hidden items-center space-x-8 lg:flex")}>
             {NavLinks.map((nav: Navigation) => (
               <Link
