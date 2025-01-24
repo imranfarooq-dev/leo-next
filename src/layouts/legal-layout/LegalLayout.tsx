@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import Image from "next/image";
-import Logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo.png";
 import Link from "next/link";
 import { ROUTES } from "@/shared/routes";
 
