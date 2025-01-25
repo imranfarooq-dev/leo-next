@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import Image from "next/image";
-import LogoText from "@/assets/logo-text.png";
+import LogoText from "@/assets/logo-text.svg";
 import ChevronLeft from "@/assets/icon/chevron-left.svg";
 import VerticalMove from "@/assets/icon/vertical-move.svg";
 import { DocumentProvider } from "@/contexts/useDocumentContext";

@@ -3,7 +3,7 @@ import classNames from "classnames";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import TextLogo from "@/assets/logo-text.png";
+import TextLogo from "@/assets/logo-text.svg";
 import { FooterLinks, SocialIcons } from "@/data/landing-page";
 import {
   Footer as FooterType,

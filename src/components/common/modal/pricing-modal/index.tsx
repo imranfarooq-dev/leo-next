@@ -31,7 +31,7 @@ import { stripeClient } from "@/configs/stripe";
 import { StripeCheckoutSession } from "@stripe/stripe-js";
 import { StripeCheckoutMode } from "@/shared/constants";
 import { StripeProduct } from "@/types/dashboard";
-import Logo from "@/assets/logo.png";
+import Logo from "@/assets/logo.svg";
 
 type Props = {};
 
