@@ -16,22 +16,35 @@ export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
     state: { showDocumentMetadata },
   } = useDocumentContext();
   const images = info.getValue();
-  const imagesTranscribed = useMemo(
-    () =>
-      images.filter(
+
+  const { finalisedImages, transcribedImages } = useMemo(
+    () => ({
+      finalisedImages: images.filter(
         (image) =>
-          (!!image.transcriptions?.current_transcription_text ||
-            !!image.transcriptions?.ai_transcription_text) &&
+          image.transcriptions &&
           image.transcriptions.transcription_status ===
             TranscriptionStatus.Finalised,
       ),
+      transcribedImages: images.filter(
+        (image) =>
+          image.transcriptions &&
+          image.transcriptions.transcription_status ===
+            TranscriptionStatus.Transcribed,
+      ),
+    }),
     [images],
   );
 
-  const totalImagesTranscribed = useMemo(
-    () =>
-      images.length ? (imagesTranscribed.length / images.length) * 100 : 0,
-    [images, imagesTranscribed],
+  const { finalisedPercentage, transcribedPercentage } = useMemo(
+    () => ({
+      finalisedPercentage: images.length
+        ? (finalisedImages.length / images.length) * 100
+        : 0,
+      transcribedPercentage: images.length
+        ? (transcribedImages.length / images.length) * 100
+        : 0,
+    }),
+    [images.length, finalisedImages.length, transcribedImages.length],
   );
 
   const isSelected = useMemo(() => {
@@ -45,12 +58,23 @@ export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
     <div
       className={classNames("h-2.5 w-full rounded-full bg-light-foreground")}
     >
-      <div
-        className={classNames("h-2.5 rounded-full bg-light-subtle", {
-          "!bg-secondary": isSelected,
-        })}
-        style={{ width: `${totalImagesTranscribed}%` }}
-      />
+      <div className="relative h-full w-full">
+        <div
+          className={classNames("absolute h-2.5 rounded-full bg-light-subtle", {
+            "!bg-secondary": isSelected,
+          })}
+          style={{ width: `${finalisedPercentage}%` }}
+        />
+        <div
+          className={classNames(
+            "absolute h-2.5 rounded-full bg-light-subtle/50",
+            {
+              "!bg-secondary/50": isSelected,
+            },
+          )}
+          style={{ width: `${finalisedPercentage + transcribedPercentage}%` }}
+        />
+      </div>
     </div>
   );
 };

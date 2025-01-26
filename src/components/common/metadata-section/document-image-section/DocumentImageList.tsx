@@ -84,13 +84,6 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     [image.notes?.notes_text],
   );
 
-  const showTranscriptionStatus = useMemo(() => {
-    return (
-      !!(image as ImageType)?.transcriptions?.current_transcription_text ||
-      !!(image as ImageType)?.transcriptions?.ai_transcription_text
-    );
-  }, [image]);
-
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: image.id });
 
@@ -343,28 +336,26 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           />
         )}
         {/*Transcription Status Icon*/}
-        {showTranscriptionStatus && (
-          <div
-            className={classNames(
-              "rounded-full p-1",
-              {
-                "bg-success":
-                  (image as ImageType)?.transcriptions?.transcription_status ===
-                  TranscriptionStatus.Transcribed,
-              },
-              {
-                "bg-orange":
-                  (image as ImageType)?.transcriptions?.transcription_status ===
-                  TranscriptionStatus.Draft,
-              },
-              {
-                "bg-primary":
-                  (image as ImageType)?.transcriptions?.transcription_status ===
-                  TranscriptionStatus.Finalised,
-              },
-            )}
-          />
-        )}
+        <div
+          className={classNames(
+            "rounded-full p-1",
+            {
+              "bg-success":
+                (image as ImageType)?.transcriptions?.transcription_status ===
+                TranscriptionStatus.Transcribed,
+            },
+            {
+              "bg-orange":
+                (image as ImageType)?.transcriptions?.transcription_status ===
+                TranscriptionStatus.Draft,
+            },
+            {
+              "bg-primary":
+                (image as ImageType)?.transcriptions?.transcription_status ===
+                TranscriptionStatus.Finalised,
+            },
+          )}
+        />
         {openRenameModal && (
           <Modal isOpen={!!openRenameModal}>
             <div className={classNames("flex flex-col gap-6")}>
