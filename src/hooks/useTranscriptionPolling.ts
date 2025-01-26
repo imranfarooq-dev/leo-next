@@ -20,11 +20,7 @@ export const useTranscriptionPolling = (
     isMounted.current = true; // Set mounted to true when component mounts
 
     const startPolling = async () => {
-      if (
-        !image ||
-        image.latest_transcription_job_status !==
-          TranscriptionJobStatus.InProgress
-      ) {
+      if (!image) {
         return;
       }
 
@@ -36,7 +32,10 @@ export const useTranscriptionPolling = (
           // Only proceed if component is still mounted
           if (!isMounted.current) return;
 
-          const transcriptionJob = await getTranscriptionJob(token, image.id);
+          let transcriptionJob = null;
+          try {
+            transcriptionJob = await getTranscriptionJob(token, image.id);
+          } catch (error) {}
 
           if (transcriptionJob && isMounted.current) {
             if (transcriptionJob.status === TranscriptionJobStatus.InProgress) {

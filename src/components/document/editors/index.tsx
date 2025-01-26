@@ -140,9 +140,11 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
         throw new Error("Missing required data");
       }
 
+      const imageId = selectedImage?.id;
+
       const transcribedImageDocument: Document[] = await transcribeImage(
         token,
-        { imageIds: [selectedImage.id] },
+        { imageIds: [imageId] },
       );
 
       if (!transcribedImageDocument) {
@@ -151,13 +153,14 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       const transcribedImage: ImageType | undefined =
         transcribedImageDocument[0].images.find(
-          (image) => image.id === selectedImage.id,
+          (image) => image.id === imageId,
         );
 
       if (!transcribedImage) {
         throw new Error("Transcription failed");
       }
 
+      // TODO: FIXME
       dispatch({
         type: DocumentAction.SetSelectedImage,
         payload: transcribedImage,

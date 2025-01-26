@@ -92,7 +92,8 @@ export const getTranscriptionJob = async (
   session: string,
   imageId: string,
   signal?: AbortSignal,
-): Promise<TranscriptionJob | undefined> => {
+): Promise<TranscriptionJob | null> => {
+  // TODO: Tidy this up.
   try {
     const response: AxiosResponse = await axios.get(
       `${APIS.transcription.status}/${imageId}`,
@@ -102,6 +103,10 @@ export const getTranscriptionJob = async (
       },
     );
 
+    if (response.status === HttpStatusCode.NotFound) {
+      return null;
+    }
+
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(
         response.data?.message || "Failed to get transcription status",
@@ -110,7 +115,6 @@ export const getTranscriptionJob = async (
 
     return response.data.data;
   } catch (error: unknown) {
-    handleAxiosError(error);
-    throw error;
+    return null;
   }
 };

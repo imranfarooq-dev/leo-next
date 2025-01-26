@@ -101,6 +101,7 @@ export const DocumentTableHeader: FunctionComponent<
           transcribedImagesDocumentsMap.get(document.id) ?? document,
       );
 
+      // TODO: FIXME
       dispatch({ type: DocumentAction.SetDocument, payload: updatedDocuments });
     } catch (error) {
       console.error(error);
