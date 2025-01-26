@@ -48,9 +48,10 @@ export const DocumentsLoader: FunctionComponent<
         {Array.from({ length: MAX_DOT }).map((_, index) => (
           <div
             key={index}
-            className={classNames("rounded-full bg-light-tertiary p-1", {
-              "bg-light": index === dotIndex,
-            })}
+            className={classNames(
+              "h-2 w-2 rounded-full transition-colors duration-200",
+              index === dotIndex ? "bg-gray-400" : "bg-gray-200",
+            )}
           />
         ))}
       </div>

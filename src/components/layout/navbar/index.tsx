@@ -10,7 +10,7 @@ import classNames from "classnames";
 import { NavLinks } from "@/layouts/navigation/navigation";
 import { Button } from "@/components/ui/Button";
 import { Navigation } from "@/types/landing-page/navigation";
-import Logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo-text.svg";
 import Cross from "@/assets/icon/cross.svg";
 import Menu from "@/assets/icon/menu.svg";
 import { SignInButton, SignUpButton, useUser } from "@clerk/nextjs";
@@ -38,7 +38,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
     >
       <div className={classNames("relative flex items-center justify-between")}>
         <div className={classNames("flex items-center gap-11")}>
-          <Image src={Logo} alt="leo-logo" width={43} height={46} />
+          <Image src={Logo} alt="leo-logo" height={32} />
           <div className={classNames("hidden items-center space-x-8 lg:flex")}>
             {NavLinks.map((nav: Navigation) => (
               <Link
@@ -122,7 +122,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
           >
             <div className={classNames("flex flex-col gap-10")}>
               <div className={classNames("flex flex-row justify-between")}>
-                <Image src={Logo} alt="leo-logo" width={43} height={46} />
+                <Image src={Logo} alt="leo-logo" height={32} />
                 <Button
                   variant={"outline"}
                   onClick={handleToggleMenu}
@@ -152,12 +152,14 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
             </div>
             <div className={classNames("flex flex-col gap-4")}>
               {!isSignedIn ? (
-                <Button
-                  variant={"outline"}
-                  className={classNames("px-6 text-white hover:bg-white/10")}
-                >
-                  Sign in
-                </Button>
+                <SignInButton>
+                  <Button
+                    variant={"outline"}
+                    className={classNames("px-6 text-white hover:bg-white/10")}
+                  >
+                    Sign in
+                  </Button>
+                </SignInButton>
               ) : (
                 <Link
                   className={classNames(

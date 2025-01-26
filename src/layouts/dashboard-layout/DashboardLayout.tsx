@@ -22,6 +22,8 @@ import { SearchProvider } from "@/contexts/useSearchContext";
 import { useResizable } from "@/hooks/useResizable";
 import { useAuth } from "@clerk/nextjs";
 import { Loader } from "@/components/ui/loader";
+import { useEffect, useState } from "react";
+import { MobileWarningModal } from "@/components/common/modal/mobile-warning-modal";
 
 type Props = {
   page: DashboardLayoutPage;
@@ -44,6 +46,28 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
   });
 
   const { isLoaded } = useAuth();
+
+  const [showMobileWarning, setShowMobileWarning] = useState(false);
+
+  useEffect(() => {
+    const checkMobileDevice = () => {
+      const isMobileByScreen = window.innerWidth <= 768;
+      const isMobileByTouch =
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0 ||
+        // @ts-ignore - vendor prefix property
+        navigator.msMaxTouchPoints > 0;
+
+      setShowMobileWarning(isMobileByScreen && isMobileByTouch);
+    };
+
+    checkMobileDevice();
+    window.addEventListener("resize", checkMobileDevice);
+
+    return () => {
+      window.removeEventListener("resize", checkMobileDevice);
+    };
+  }, []);
 
   if (!isLoaded) {
     return (
@@ -72,7 +96,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                       )}
                     >
                       <aside className={classNames("flex flex-1 flex-col")}>
-                        <Link href={ROUTES.landingPage}>
+                        <Link href={ROUTES.dashboard}>
                           <Image
                             src={LogoText}
                             alt={"logo-text"}
@@ -155,6 +179,10 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
           </TableProvider>
         </DocumentProvider>
       </SearchProvider>
+      <MobileWarningModal
+        isOpen={showMobileWarning}
+        onClose={() => setShowMobileWarning(false)}
+      />
     </SubscriptionProvider>
   );
 };

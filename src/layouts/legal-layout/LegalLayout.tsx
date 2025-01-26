@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import Image from "next/image";
-import Logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo-text.svg";
 import Link from "next/link";
 import { ROUTES } from "@/shared/routes";
 
@@ -18,7 +18,7 @@ export const LegalLayout: FunctionComponent<PropsWithChildren<Props>> = ({
         )}
       >
         <Link href={ROUTES.landingPage}>
-          <Image src={Logo} alt="leo-logo" width={43} height={46} />
+          <Image src={Logo} alt="leo-logo" height={32} />
         </Link>
       </div>
       {children}

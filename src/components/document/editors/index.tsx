@@ -2,6 +2,7 @@ import {
   FunctionComponent,
   PropsWithChildren,
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -17,6 +18,7 @@ import {
   EditorMode,
   LocalStorageKey,
   TRANSCRIBE_COST,
+  TranscriptionJobStatus,
   TranscriptionStatus,
 } from "@/shared/constants";
 import { useEditorContext } from "@/contexts/useEditorContext";
@@ -29,6 +31,7 @@ import { ConfirmationModal } from "@/components/common/modal/confirmation-modal"
 import { Alert } from "@/components/ui/alert";
 import Tick from "@/assets/icon/black-tick.svg";
 import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 
 type Props = {};
 
@@ -88,6 +91,40 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     }));
   }, []);
 
+  const handleTranscriptionInProgress = useCallback(() => {
+    setLoading(true);
+  }, []);
+
+  const handleTranscriptionFailed = useCallback(() => {
+    toggleTranscriptionFailed();
+    setLoading(false);
+  }, [toggleTranscriptionFailed]);
+
+  const handleTranscriptionComplete = useCallback(
+    (transcriptionJob: any) => {
+      setLoading(false);
+    },
+    [toggleTranscriptionFailed],
+  );
+
+  // Add transcription polling hook
+  useTranscriptionPolling(
+    isTranscribe ? selectedImage || undefined : undefined,
+    handleTranscriptionInProgress,
+    handleTranscriptionFailed,
+    handleTranscriptionComplete,
+  );
+
+  // Update loading state when image changes or has IN_PROGRESS status
+  useEffect(() => {
+    if (
+      selectedImage?.latest_transcription_job_status ===
+      TranscriptionJobStatus.InProgress
+    ) {
+      setLoading(true);
+    }
+  }, [selectedImage]);
+
   const generateAITranscribe = useCallback(async () => {
     setModalStates((prevStates) => ({
       ...prevStates,
@@ -103,9 +140,11 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
         throw new Error("Missing required data");
       }
 
+      const imageId = selectedImage?.id;
+
       const transcribedImageDocument: Document[] = await transcribeImage(
         token,
-        { imageIds: [selectedImage.id] },
+        { imageIds: [imageId] },
       );
 
       if (!transcribedImageDocument) {
@@ -114,13 +153,14 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       const transcribedImage: ImageType | undefined =
         transcribedImageDocument[0].images.find(
-          (image) => image.id === selectedImage.id,
+          (image) => image.id === imageId,
         );
 
       if (!transcribedImage) {
         throw new Error("Transcription failed");
       }
 
+      // TODO: FIXME
       dispatch({
         type: DocumentAction.SetSelectedImage,
         payload: transcribedImage,
@@ -132,6 +172,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     } catch (error) {
       console.error("Failed to transcribe:", error);
       toggleTranscriptionFailed();
+      setLoading(false); // Only set loading to false on error
     } finally {
       fetchSubscriptionStatusInfo();
       setLoading(false);

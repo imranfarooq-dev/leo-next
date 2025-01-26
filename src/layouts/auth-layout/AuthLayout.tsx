@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import Image from "next/image";
-import Logo from "@/assets/logo.svg";
+import Logo from "@/assets/logo-text.svg";
 import { Button } from "@/components/ui/Button";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 
@@ -20,7 +20,7 @@ export const AuthLayout: FunctionComponent<PropsWithChildren<Props>> = ({
           "flex items-center justify-between border-b border-secondary py-1 pb-3 md:pb-6",
         )}
       >
-        <Image src={Logo} alt="leo-logo" width={43} height={46} />
+        <Image src={Logo} alt="leo-logo" height={32} />
         <div className={classNames("flex items-center gap-3")}>
           <p className={classNames("text-sm text-muted")}>
             {isLogin ? "Don't have an account?" : "Already have an account?"}
