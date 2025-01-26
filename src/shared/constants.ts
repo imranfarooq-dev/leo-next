@@ -99,3 +99,9 @@ export enum SearchMode {
   Transcript = "transcript",
   Note = "note",
 }
+
+export enum TranscriptionJobStatus {
+  InProgress = "IN_PROGRESS",
+  Completed = "COMPLETED",
+  Failed = "FAILED",
+}

@@ -25,7 +25,7 @@ const PrivacyPolicy: NextPageWithLayout = () => {
         <meta name="apple-mobile-web-app-title" content="Leo" />
         <link rel="manifest" href="/site.webmanifest" />
       </Head>
-      <PrivacyPolicyView />;
+      <PrivacyPolicyView />
     </div>
   );
 };

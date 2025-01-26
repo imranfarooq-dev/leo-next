@@ -122,7 +122,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
           >
             <div className={classNames("flex flex-col gap-10")}>
               <div className={classNames("flex flex-row justify-between")}>
-                <Image src={Logo} alt="leo-logo" width={43} height={46} />
+                <Image src={Logo} alt="leo-logo" height={32} />
                 <Button
                   variant={"outline"}
                   onClick={handleToggleMenu}
@@ -152,12 +152,14 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
             </div>
             <div className={classNames("flex flex-col gap-4")}>
               {!isSignedIn ? (
-                <Button
-                  variant={"outline"}
-                  className={classNames("px-6 text-white hover:bg-white/10")}
-                >
-                  Sign in
-                </Button>
+                <SignInButton>
+                  <Button
+                    variant={"outline"}
+                    className={classNames("px-6 text-white hover:bg-white/10")}
+                  >
+                    Sign in
+                  </Button>
+                </SignInButton>
               ) : (
                 <Link
                   className={classNames(

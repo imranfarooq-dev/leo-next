@@ -25,8 +25,11 @@ export const transcribeImage = async (
     }
 
     const responseData = response.data.transcription;
+
     toast.success(
-      `${responseData.transcribedImageCount} / ${responseData.totalImages} images transcribed`,
+      `${responseData.transcribedImageCount} / ${responseData.totalImages} ${
+        responseData.totalImages === 1 ? "image" : "images"
+      } transcribed`,
     );
 
     return responseData.documents;

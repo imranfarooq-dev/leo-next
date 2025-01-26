@@ -96,7 +96,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                       )}
                     >
                       <aside className={classNames("flex flex-1 flex-col")}>
-                        <Link href={ROUTES.landingPage}>
+                        <Link href={ROUTES.dashboard}>
                           <Image
                             src={LogoText}
                             alt={"logo-text"}

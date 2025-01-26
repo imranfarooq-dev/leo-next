@@ -16,3 +16,4 @@ export {
 } from "./subscription";
 export type { Credit } from "./credit";
 export type { StripeProduct, StripePrice } from "./product";
+export type { TranscriptionJob } from "./transcription_job";

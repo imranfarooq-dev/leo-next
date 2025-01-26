@@ -1,5 +1,6 @@
 import { Transcription } from "@/types/dashboard/transcription";
 import { Note } from "@/types/dashboard/note";
+import { TranscriptionJobStatus } from "@/shared/constants";
 
 export type Image = {
   id: string;
@@ -11,4 +12,5 @@ export type Image = {
   updated_at: string;
   transcriptions: Transcription | null;
   notes: Note | null;
+  latest_transcription_job_status: TranscriptionJobStatus;
 };
