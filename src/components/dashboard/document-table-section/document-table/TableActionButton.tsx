@@ -200,9 +200,9 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
       </DropdownMenu.Root>
       <ConfirmationModal
         isOpen={openDeleteDocumentModal}
-        heading={"Are you sure you want to delete this Document?"}
+        heading={"Are you sure you want to delete this item?"}
         description={
-          "Document and all images contained within this document will also be deleted. This cannot be undone."
+          "The item and all images contained within this item will also be deleted. This cannot be undone."
         }
         primaryButton={{ label: "Delete", onClick: handleDeleteDocument }}
         secondaryButton={{
@@ -213,9 +213,9 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
       />
       <ConfirmationModal
         isOpen={openRemoveDocumentModal}
-        heading={"Are you sure you want to remove this Document from List?"}
+        heading={"Are you sure you want to remove this item from list?"}
         description={
-          "Document will be removed from this selected list. This cannot be undone."
+          "The item will be removed from this selected list. This cannot be undone."
         }
         primaryButton={{ label: "Delete", onClick: handleRemoveDocument }}
         secondaryButton={{
