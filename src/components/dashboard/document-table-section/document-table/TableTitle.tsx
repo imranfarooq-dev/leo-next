@@ -20,6 +20,7 @@ export const TableTitle: FunctionComponent<PropsWithChildren<Props>> = ({
             alt={"title-img"}
             fill
             className={classNames("rounded object-cover")}
+            sizes="24px"
           />
         </div>
       )}

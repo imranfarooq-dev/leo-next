@@ -108,9 +108,10 @@ export const getTranscriptionJob = async (
     }
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(
-        response.data?.message || "Failed to get transcription status",
-      );
+      return null;
+      // throw new Error(
+      //   response.data?.message || "Failed to get transcription status",
+      // );
     }
 
     return response.data.data;
