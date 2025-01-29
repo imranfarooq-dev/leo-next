@@ -98,6 +98,7 @@ export const AddImageModalFooter: FunctionComponent<
           document.id === updatedDocument?.id ? updatedDocument : document,
         );
 
+        // TODO: FIXME
         dispatch({
           type: DocumentAction.SetShowDocumentMetadata,
           payload: updatedDocument as Document,

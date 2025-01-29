@@ -66,7 +66,7 @@ const columns = [
     cell: (info) => (
       <TableTitle
         label={info.getValue()}
-        imgSrc={info.row.original?.images[0]?.image_url}
+        imgSrc={info.row.original?.images[0]?.thumbnail_url}
       />
     ),
   }),

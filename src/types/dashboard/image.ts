@@ -7,6 +7,7 @@ export type Image = {
   document_id: string;
   image_name: string;
   image_url: string;
+  thumbnail_url: string;
   image_path: string;
   created_at: string;
   updated_at: string;

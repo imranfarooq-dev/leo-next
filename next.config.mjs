@@ -13,16 +13,16 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'gnedzthlwhqtsdyzrypo.supabase.co',
-        pathname: '/storage/v1/object/public/**',
+        pathname: '/storage/v1/**',
       }, {
         protocol: 'https',
         hostname: 'lpkesntrpfqshartjvay.supabase.co',
-        pathname: '/storage/v1/object/public/**',
+        pathname: '/storage/v1/**',
       }, {
         protocol: 'http',
         hostname: '127.0.0.1',
         port: '54321',
-        pathname: '/storage/v1/object/public/**',
+        pathname: '/storage/v1/**',
       },
     ],
   },

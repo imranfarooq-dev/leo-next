@@ -273,10 +273,11 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         />
         <div className="relative size-8 flex-shrink-0">
           <Image
-            src={(image as ImageType).image_url}
+            src={(image as ImageType).thumbnail_url}
             alt={(image as ImageType).image_name}
             fill
             className={classNames("rounded object-cover")}
+            sizes="32px"
           />
         </div>
         <p

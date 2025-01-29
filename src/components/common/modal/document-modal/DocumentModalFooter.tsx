@@ -89,6 +89,7 @@ export const DocumentModalFooter: FunctionComponent<
           },
         );
 
+        // TODO: FIXME
         dispatch({
           type: DocumentAction.SetDocument,
           payload: [...documents, ...transcribedImagesDocuments],
