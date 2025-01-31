@@ -92,7 +92,7 @@ export const UploadImageBody = () => {
   }, [addDocument, dispatch]);
 
   return (
-    <div className={classNames("flex flex-col gap-5")}>
+    <div className={classNames("h-full gap-5 pb-6")}>
       <p className={classNames("text-left text-2xl font-bold")}>
         Upload images & transcribe
       </p>

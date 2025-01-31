@@ -28,9 +28,11 @@ export const DocumentModal: FunctionComponent<
 
   return (
     <Modal isOpen={showAddDocumentModal}>
-      <div className={classNames("flex flex-col gap-6")}>
+      <div className={classNames("flex h-[60vh] flex-col gap-6")}>
         {/*Header*/}
-        <div className={classNames("flex items-start justify-between")}>
+        <div
+          className={classNames("flex shrink-0 items-start justify-between")}
+        >
           {addDocument.modalStage === AddDocumentStage.Confirmation ? (
             <p className={classNames("text-left text-2xl font-bold leading-8")}>
               Confirm transcription
@@ -49,16 +51,25 @@ export const DocumentModal: FunctionComponent<
           </Button>
         </div>
         {/*Body*/}
+
         {addDocument.modalStage === AddDocumentStage.UploadImage && (
-          <UploadImageBody />
+          <div className="max-h-full min-h-0 flex-1">
+            <UploadImageBody />
+          </div>
         )}
         {addDocument.modalStage === AddDocumentStage.DocumentDetail && (
-          <DocumentDetailBody />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <DocumentDetailBody />
+          </div>
         )}
         {addDocument.modalStage === AddDocumentStage.Confirmation && (
-          <ConfirmAutomation />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <ConfirmAutomation />
+          </div>
         )}
-        <DocumentModalFooter />
+        <div className="mt-auto border-t pt-4">
+          <DocumentModalFooter />
+        </div>
       </div>
     </Modal>
   );

@@ -58,8 +58,8 @@ export const UploadedImagesList: FunctionComponent<
   }, [droppedFiles]);
 
   return (
-    <div className={classNames("flex flex-col gap-5")}>
-      <div className={classNames("flex flex-col gap-2")}>
+    <div className={classNames("h-full gap-5 pt-5")}>
+      <div className={classNames("flex h-full flex-1 flex-col gap-2")}>
         {/*Selected Counter*/}
         <div className={classNames("flex items-center gap-3 px-2")}>
           <Checkbox
@@ -82,7 +82,7 @@ export const UploadedImagesList: FunctionComponent<
           onDragEnter={handleDragEnter}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
-          className={classNames("max-h-[60vh] overflow-y-auto p-2", {
+          className={classNames("overflow-y-auto p-2", {
             "rounded-lg border border-light-tertiary bg-light-foreground":
               isDragging,
           })}
@@ -97,27 +97,32 @@ export const UploadedImagesList: FunctionComponent<
             />
           ))}
         </div>
+
+        <div className={classNames("flex flex-col gap-2")}>
+          <p
+            className={classNames(
+              "items-center text-left text-sm font-normal text-muted-secondary",
+            )}
+          >
+            To add more images, drag and drop or{" "}
+            <label
+              className={classNames(
+                "mx-1 cursor-pointer font-bold text-primary",
+              )}
+            >
+              <span>browse</span>
+              <input
+                multiple
+                type="file"
+                accept="image/jpeg,image/jpg,image/png"
+                style={{ display: "none" }}
+                onChange={handleInputFileChange}
+              />
+            </label>{" "}
+            for files to upload
+          </p>
+        </div>
       </div>
-      <p
-        className={classNames(
-          "flex items-center text-left text-sm font-normal text-muted-secondary",
-        )}
-      >
-        To add more images, drag and drop or{" "}
-        <label
-          className={classNames("mx-1 cursor-pointer font-bold text-primary")}
-        >
-          <span>browse</span>
-          <input
-            multiple
-            type="file"
-            accept="image/jpeg,image/jpg,image/png"
-            style={{ display: "none" }}
-            onChange={handleInputFileChange}
-          />
-        </label>{" "}
-        for files to upload
-      </p>
     </div>
   );
 };

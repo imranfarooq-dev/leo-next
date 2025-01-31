@@ -56,7 +56,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       className={classNames(
-        "flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-light-subtle bg-light-accent p-4 hover:bg-light-foreground",
+        "mt-4 flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-light-subtle bg-light-accent p-4 hover:bg-light-foreground",
         { "bg-light-foreground": isDragging },
       )}
     >
