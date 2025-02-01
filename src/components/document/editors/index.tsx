@@ -107,13 +107,13 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     [toggleTranscriptionFailed],
   );
 
-  // // Add transcription polling hook
-  // useTranscriptionPolling(
-  //   isTranscribe ? selectedImage || undefined : undefined,
-  //   handleTranscriptionInProgress,
-  //   handleTranscriptionFailed,
-  //   handleTranscriptionComplete,
-  // );
+  // Add transcription polling hook
+  useTranscriptionPolling(
+    isTranscribe ? selectedImage || undefined : undefined,
+    handleTranscriptionInProgress,
+    handleTranscriptionFailed,
+    handleTranscriptionComplete,
+  );
 
   // Update loading state when image changes or has IN_PROGRESS status
   useEffect(() => {

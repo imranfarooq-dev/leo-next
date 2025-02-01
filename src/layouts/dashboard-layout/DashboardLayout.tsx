@@ -51,6 +51,9 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
 
   useEffect(() => {
     const checkMobileDevice = () => {
+      const hasShownWarning = localStorage.getItem("hasShownMobileWarning");
+      if (hasShownWarning) return;
+
       const isMobileByScreen = window.innerWidth <= 768;
       const isMobileByTouch =
         "ontouchstart" in window ||
@@ -58,15 +61,13 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
         // @ts-ignore - vendor prefix property
         navigator.msMaxTouchPoints > 0;
 
-      setShowMobileWarning(isMobileByScreen && isMobileByTouch);
+      if (isMobileByScreen && isMobileByTouch) {
+        setShowMobileWarning(true);
+        localStorage.setItem("hasShownMobileWarning", "true");
+      }
     };
 
     checkMobileDevice();
-    window.addEventListener("resize", checkMobileDevice);
-
-    return () => {
-      window.removeEventListener("resize", checkMobileDevice);
-    };
   }, []);
 
   if (!isLoaded) {
