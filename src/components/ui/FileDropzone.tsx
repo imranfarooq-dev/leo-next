@@ -73,14 +73,14 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
       </p>
       <p className={classNames("text-xs font-normal leading-4 text-muted")}>
         Supported file types:{" "}
-        <span className={classNames("text-primary")}>JPEG, JPG, PNG.</span>
+        <span className={classNames("text-primary")}>JPEG, JPG, PNG, PDF.</span>
         <br /> File size up to{" "}
         <span className={classNames("text-primary")}>5MB.</span>
       </p>
       <input
         multiple
         type="file"
-        accept="image/jpeg,image/jpg,image/png"
+        accept="image/jpeg,image/jpg,image/png,application/pdf"
         style={{ display: "none" }}
         onChange={handleInputFileChange}
       />

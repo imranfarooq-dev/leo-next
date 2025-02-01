@@ -10,7 +10,12 @@ type UseDragAndDropResult = {
 };
 
 const MAX_FILE_SIZE_MB = 5;
-const ALLOWED_FILE_TYPES = ["image/jpeg", "image/png", "image/jpg"];
+const ALLOWED_FILE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/jpg",
+  // "application/pdf",
+];
 
 export const useDragAndDropFiles = (): UseDragAndDropResult => {
   const [isDragging, setIsDragging] = useState(false);
