@@ -99,6 +99,7 @@ export const AddImageModalFooter: FunctionComponent<
         );
 
         // TODO: FIXME
+        // TODO_(jaw)
         dispatch({
           type: DocumentAction.SetShowDocumentMetadata,
           payload: updatedDocument as Document,

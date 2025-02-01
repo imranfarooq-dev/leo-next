@@ -102,6 +102,7 @@ export const DocumentTableHeader: FunctionComponent<
       );
 
       // TODO: FIXME
+      // TODO(jaw)
       dispatch({ type: DocumentAction.SetDocument, payload: updatedDocuments });
     } catch (error) {
       console.error(error);

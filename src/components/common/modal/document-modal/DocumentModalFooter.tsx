@@ -90,6 +90,7 @@ export const DocumentModalFooter: FunctionComponent<
         );
 
         // TODO: FIXME
+        // TODO(jaw)
         dispatch({
           type: DocumentAction.SetDocument,
           payload: [...documents, ...transcribedImagesDocuments],
