@@ -45,49 +45,6 @@ export const updateTranscription = async (
   }
 };
 
-export const bulkUpdateDocumentTranscription = async (
-  session: string,
-  data: {
-    documents: {
-      document_id: string;
-      transcriptions: Array<{
-        image_id: string;
-        ai_transcription_text: string;
-        transcription_status: TranscriptionStatus;
-      }>;
-    }[];
-  },
-  signal?: AbortSignal,
-): Promise<Document[] | undefined> => {
-  try {
-    toast.loading("Updating transcription ...");
-
-    const response: AxiosResponse = await axios.put(
-      APIS.transcription.bulkUpdateDocumentTranscription,
-      data,
-      {
-        headers: { session },
-        signal,
-      },
-    );
-
-    if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(
-        response.data?.message || "Failed to update transcription",
-      );
-    }
-
-    const responseData = response.data;
-    toast.success("Updated transcription");
-
-    return responseData.documents;
-  } catch (error: unknown) {
-    handleAxiosError(error);
-  } finally {
-    toast.dismiss();
-  }
-};
-
 export const getTranscriptionJob = async (
   session: string,
   imageId: string,

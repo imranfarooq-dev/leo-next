@@ -14,15 +14,13 @@ import {
   useState,
 } from "react";
 import { Document, Image as ImageType } from "@/types/dashboard";
-import { imageUrlToFile } from "@/shared/utils/imageHelper";
 import { transcribeImage } from "@/services/ai-service";
-import { bulkUpdateDocumentTranscription } from "@/services/transcription-service";
 import { DocumentAction, SubscriptionAction } from "@/contexts/actions";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { Table } from "@tanstack/react-table";
 import { downloadZipFromResponse } from "@/shared/utils";
-import { TRANSCRIBE_COST, TranscriptionStatus } from "@/shared/constants";
+import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 

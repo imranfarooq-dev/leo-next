@@ -44,7 +44,6 @@ export const APIS = {
   },
   transcription: {
     createOrUpdateTranscription: TRANSCRIPTION_PATH,
-    bulkUpdateDocumentTranscription: `${TRANSCRIPTION_PATH}/bulkUpdate`,
     transcribeImage: `${TRANSCRIPTION_PATH}/ai`,
     status: `${TRANSCRIPTION_PATH}/status`,
   },
