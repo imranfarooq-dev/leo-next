@@ -17,7 +17,6 @@ import AddNestedListModal from "@/components/dashboard/list-section/modals/AddNe
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { deleteList as deleteListService } from "@/services/list-service";
 import { useAuth } from "@clerk/nextjs";
-import { findAndDeleteList } from "@/shared/utils/listTreeHelper";
 import { useListStore } from "@/stores/useListStore";
 
 type Props = {
@@ -72,14 +71,13 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const siblingListOrders = await deleteListService(listId, token);
+      const siblingListOrders: { id: string; order: number }[] | undefined =
+        await deleteListService(listId, token);
 
       if (!siblingListOrders) return;
 
-      const updatedLists = findAndDeleteList(lists, listId);
-
       deleteList(listId);
-      updateListOrder(updatedLists);
+      updateListOrder(siblingListOrders);
     } catch (error) {
       console.error(error);
     } finally {

@@ -7,7 +7,7 @@ interface ListState {
   setLists: (lists: ListTree[]) => void;
   addList: (list: ListTree, parentId?: string) => void;
   deleteList: (id: string) => void;
-  updateListOrder: (lists: ListTree[]) => void;
+  updateListOrder: (updates: { id: string; order: number }[]) => void;
   renameList: (id: string, newListName: string) => void;
   setSelectedList: (list: ListTree | null) => void;
 }
@@ -40,18 +40,40 @@ export const useListStore = create<ListState>((set) => ({
     }),
 
   deleteList: (id) =>
-    set((state) => ({
-      lists: state.lists.filter((list) => {
-        const shouldKeep = list.id !== id;
-        if (shouldKeep && list.children.length) {
-          list.children = list.children.filter((child) => child.id !== id);
-        }
-        return shouldKeep;
-      }),
-    })),
+    set((state) => {
+      const filterListTree = (lists: ListTree[]): ListTree[] => {
+        return lists
+          .filter((list) => list.id !== id)
+          .map((list) => ({
+            ...list,
+            children: filterListTree(list.children),
+          }));
+      };
 
-  // TODO: Update to use list order from BE
-  updateListOrder: (newLists) => set({ lists: newLists }),
+      return { lists: filterListTree(state.lists) };
+    }),
+
+  updateListOrder: (updates) =>
+    set((state) => {
+      const updateListTree = (lists: ListTree[]): ListTree[] => {
+        if (
+          lists.some((list) => updates.some((update) => update.id === list.id))
+        ) {
+          return [...lists].sort((a, b) => {
+            const orderA = updates.find((u) => u.id === a.id)?.order ?? 0;
+            const orderB = updates.find((u) => u.id === b.id)?.order ?? 0;
+            return orderA - orderB;
+          });
+        }
+
+        return lists.map((list) => ({
+          ...list,
+          children: updateListTree(list.children),
+        }));
+      };
+
+      return { lists: updateListTree(state.lists) };
+    }),
 
   renameList: (id, newListName) =>
     set((state) => {

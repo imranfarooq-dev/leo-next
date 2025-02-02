@@ -165,22 +165,31 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
       const updatedChildren = arrayMove(item.children, oldIndex, newIndex);
 
-      const updatedLists = updateListsRecursively(
-        lists,
-        item.id,
-        updatedChildren,
+      const originalOrders: { id: string; order: number }[] = lists.map(
+        (item, index) => ({
+          id: item.id,
+          order: index + 1,
+        }),
       );
 
-      updateListOrder(updatedLists);
+      // Create updates array from the reordered children
+      const updates: { id: string; order: number }[] = updatedChildren.map(
+        (child, index) => ({
+          id: child.id,
+          order: index + 1,
+        }),
+      );
 
-      await updateListOrderService(
-        {
-          old_index: oldIndex,
-          new_index: newIndex,
-          list_id: active.id as string,
-        },
+      updateListOrder(updates);
+
+      const success: boolean | undefined = await updateListOrderService(
+        updates,
         token,
       );
+
+      if (!success) {
+        updateListOrder(originalOrders); // undo the move
+      }
 
       setChildDraggingId(null);
     },

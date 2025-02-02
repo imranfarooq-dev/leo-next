@@ -68,21 +68,33 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         return;
       }
 
+      const originalOrders: { id: string; order: number }[] = lists.map(
+        (item, index) => ({
+          id: item.id,
+          order: index + 1,
+        }),
+      );
+
       const oldIndex = lists.findIndex((item) => item.id === String(active.id));
       const newIndex = lists.findIndex((item) => item.id === String(over.id));
-
       const newLists = arrayMove(lists, oldIndex, newIndex);
 
-      updateListOrder(newLists);
+      const updates: { id: string; order: number }[] = newLists.map(
+        (item, index) => ({
+          id: item.id,
+          order: index + 1,
+        }),
+      );
+      updateListOrder(updates);
 
-      await updateListOrderService(
-        {
-          old_index: oldIndex,
-          new_index: newIndex,
-          list_id: active.id as string,
-        },
+      const success: boolean | undefined = await updateListOrderService(
+        updates,
         token,
       );
+
+      if (!success) {
+        updateListOrder(originalOrders);
+      }
 
       setDraggingItemId(null);
     },

@@ -2,7 +2,7 @@ import axios, { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import { ListTree, List } from "@/types/dashboard";
+import { ListTree } from "@/types/dashboard";
 
 export const addListAndNestedList = async (
   data: { list_name: string; parent_list_id?: string },
@@ -65,7 +65,7 @@ export const updateList = async (
   list_id: string,
   session: string,
   signal?: AbortSignal,
-): Promise<List | undefined> => {
+): Promise<boolean | undefined> => {
   try {
     toast.loading("Updating list...");
 
@@ -78,11 +78,9 @@ export const updateList = async (
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to update list");
     }
-
-    const responseData = response.data;
     toast.success("Updated list");
 
-    return responseData.list;
+    return true;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {
@@ -91,27 +89,25 @@ export const updateList = async (
 };
 
 export const updateListOrder = async (
-  data: { list_id: string | null; new_index: number; old_index: number },
+  data: { id: string; order: number }[],
   token: string,
   signal?: AbortSignal,
-): Promise<List | undefined> => {
+): Promise<boolean | undefined> => {
   try {
     toast.loading("Updating list order...");
 
     const response: AxiosResponse = await axios.put(
       APIS.list.updateListOrder,
-      data,
+      { updates: data },
       { headers: { Authorization: `Bearer ${token}` }, signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to update list order");
     }
-
-    const responseData = response.data;
     toast.success("Updated list order");
 
-    return responseData.list;
+    return true;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {
@@ -123,7 +119,7 @@ export const deleteList = async (
   listId: string,
   session: string,
   signal?: AbortSignal,
-): Promise<List | undefined> => {
+): Promise<{ id: string; order: number }[] | undefined> => {
   try {
     toast.loading("Deleting list...");
 
@@ -142,7 +138,7 @@ export const deleteList = async (
     const responseData = response.data;
     toast.success("Deleted list");
 
-    return responseData.list;
+    return responseData.siblingListOrders;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

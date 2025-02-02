@@ -46,10 +46,8 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const list = await updateList(listName, listId, token);
-
-      if (!list) return;
-
+      const success = await updateList(listName, listId, token);
+      if (!success) return;
       renameList(listId, listName);
     } catch (error) {
       console.error(error);
