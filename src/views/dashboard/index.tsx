@@ -18,13 +18,7 @@ import { fetchDocumentByList } from "@/services/lists-documents-service";
 import { useListContext } from "@/contexts/useListContext";
 import { DocumentsLoader } from "@/components/dashboard/loader";
 
-type Props = {
-  shouldFetchDocument: boolean;
-};
-
-export const DashboardView: FunctionComponent<PropsWithChildren<Props>> = ({
-  shouldFetchDocument,
-}) => {
+export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
   const [isLoading, setLoading] = useState<boolean>(false);
   const {
@@ -92,7 +86,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren<Props>> = ({
 
   useEffect(() => {
     // Skip if it's initial mount and fetchOnMount is false
-    if (isInitialMount.current && !shouldFetchDocument) {
+    if (isInitialMount.current) {
       isInitialMount.current = false;
       return;
     }
@@ -103,7 +97,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren<Props>> = ({
     return () => {
       abortController.abort();
     };
-  }, [getDocuments, shouldFetchDocument]);
+  }, [getDocuments]);
   return (
     <div
       className={classNames(

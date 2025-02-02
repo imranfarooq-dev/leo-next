@@ -21,6 +21,7 @@ type SubscriptionState = {
   showCreditsWarningModal: boolean;
   showStorageWarningModal: boolean;
   showPricingModal: boolean;
+  showInitialPricingModal: boolean;
   showNoCreditAlert: boolean;
 };
 
@@ -37,6 +38,7 @@ type Action =
   | { type: SubscriptionAction.SetCreditsWarningModal; payload: boolean }
   | { type: SubscriptionAction.SetStorageWarningModal; payload: boolean }
   | { type: SubscriptionAction.SetPricingModal; payload: boolean }
+  | { type: SubscriptionAction.SetInitialPricingModal; payload: boolean }
   | { type: SubscriptionAction.SetNoCreditAlert; payload: boolean };
 
 const defaultValue: SubscriptionState = {
@@ -47,6 +49,7 @@ const defaultValue: SubscriptionState = {
   showStorageWarningModal: false,
   showPricingModal: false,
   showNoCreditAlert: false,
+  showInitialPricingModal: false,
 };
 
 export const SubscriptionContext = createContext<SubscriptionContextValue>({
@@ -78,6 +81,9 @@ export const SubscriptionReducer = (
     case SubscriptionAction.SetPricingModal:
       return { ...state, showPricingModal: action.payload };
       break;
+    case SubscriptionAction.SetInitialPricingModal:
+      return { ...state, showInitialPricingModal: action.payload };
+      break;
     case SubscriptionAction.SetNoCreditAlert:
       return { ...state, showNoCreditAlert: action.payload };
       break;
@@ -108,7 +114,7 @@ export const SubscriptionProvider: FunctionComponent<PropsWithChildren> = ({
           data.subscription.free_plan_status === FreePlanStatus.NeverSubscribed
         ) {
           dispatch({
-            type: SubscriptionAction.SetPricingModal,
+            type: SubscriptionAction.SetInitialPricingModal,
             payload: true,
           });
         }

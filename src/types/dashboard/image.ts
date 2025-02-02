@@ -15,3 +15,8 @@ export type Image = {
   notes: Note | null;
   latest_transcription_job_status: TranscriptionJobStatus;
 };
+
+export type ImageOrder = {
+  id: string;
+  order: number;
+};

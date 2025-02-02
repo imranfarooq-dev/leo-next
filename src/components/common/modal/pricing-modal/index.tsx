@@ -33,15 +33,18 @@ import { StripeCheckoutMode } from "@/shared/constants";
 import { StripeProduct } from "@/types/dashboard";
 import Logo from "@/assets/logo.svg";
 
-type Props = {};
-
-export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
+export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
   const [plans, setPlans] = useState<StripeProduct[]>([]);
 
   const {
     state: { showPricingModal },
     dispatch,
   } = useSubscriptionContext();
+
+  const {
+    state: { showInitialPricingModal },
+  } = useSubscriptionContext();
+
   const {
     state: { subscription },
     fetchSubscriptionStatusInfo,
@@ -70,6 +73,10 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
 
     await fetchSubscriptionStatusInfo();
     dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
+    dispatch({
+      type: SubscriptionAction.SetInitialPricingModal,
+      payload: false,
+    });
   }, [fetchSubscriptionStatusInfo, getToken]);
 
   const handleChangePlan = useCallback(
@@ -118,6 +125,10 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       await fetchSubscriptionStatusInfo();
       dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
+      dispatch({
+        type: SubscriptionAction.SetInitialPricingModal,
+        payload: false,
+      });
     },
     [
       fetchSubscriptionStatusInfo,
@@ -192,6 +203,10 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
 
   const handleCloseModal = useCallback(() => {
     dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
+    dispatch({
+      type: SubscriptionAction.SetInitialPricingModal,
+      payload: false,
+    });
   }, [dispatch]);
 
   useEffect(() => {
@@ -201,32 +216,48 @@ export const PricingModal: FunctionComponent<PropsWithChildren<Props>> = () => {
     return () => controller.abort();
   }, [fetchStripeProducts]);
   return (
-    <Modal isOpen={showPricingModal} className={"sm:!max-w-5xl"}>
+    <Modal
+      isOpen={showPricingModal || showInitialPricingModal}
+      className={"sm:!max-w-5xl"}
+    >
       <div className={classNames("flex flex-col gap-5")}>
         <div className={classNames("flex items-center justify-between gap-3")}>
           <p className={classNames("text-left text-2xl font-bold")}>
-            Choose a plan to get started
+            {showInitialPricingModal
+              ? "Choose a plan to get started"
+              : "Choose a plan"}
           </p>
-        </div>
-        <div
-          className={classNames(
-            "flex items-center gap-4 rounded-lg border border-light bg-light-foreground p-3 text-primary",
+          {showPricingModal && (
+            <Button
+              variant={"text"}
+              className={classNames("!p-1")}
+              onClick={handleCloseModal}
+            >
+              <Image src={MutedCross} alt={"muted-cross-icon"} />
+            </Button>
           )}
-        >
+        </div>
+        {showInitialPricingModal && (
           <div
             className={classNames(
-              "flex size-12 flex-col items-center justify-center rounded-full bg-orange-light",
+              "flex items-center gap-4 rounded-lg border border-light bg-light-foreground p-3 text-primary",
             )}
           >
-            <Image src={Logo} alt={"logo"} width={28} height={28} />
+            <div
+              className={classNames(
+                "flex size-12 flex-col items-center justify-center rounded-full bg-orange-light",
+              )}
+            >
+              <Image src={Logo} alt={"logo"} width={28} height={28} />
+            </div>
+            <p className={classNames("flex")}>
+              <span className={classNames("mr-2 font-bold")}>
+                Try Leo for free!
+              </span>{" "}
+              All new users receive 10 lifetime credits.
+            </p>
           </div>
-          <p className={classNames("flex")}>
-            <span className={classNames("mr-2 font-bold")}>
-              Try Leo for free!
-            </span>{" "}
-            All new users receive 10 lifetime credits.
-          </p>
-        </div>
+        )}
         <div className={classNames("grid grid-cols-4 gap-5")}>
           <SubscriptionPlanCard
             plan={FreePlan}

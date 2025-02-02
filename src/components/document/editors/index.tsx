@@ -160,9 +160,6 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
         throw new Error("Transcription failed");
       }
 
-      console.log("transcribedImage", transcribedImage);
-      console.log("transcribedImageDocument", transcribedImageDocument);
-
       // TODO: FIXME
       dispatch({
         type: DocumentAction.SetSelectedImage,

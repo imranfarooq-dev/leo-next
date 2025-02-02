@@ -12,7 +12,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'gnedzthlwhqtsdyzrypo.supabase.co',
+        hostname: 'scwgbtuiuwnbpdgmkeed.supabase.co',
         pathname: '/storage/v1/**',
       }, {
         protocol: 'https',

@@ -32,6 +32,7 @@ export enum SubscriptionAction {
   SetNumberOfImages = "SetNumberOfImages",
   SetCreditsWarningModal = "SetCreditsWarningModal",
   SetStorageWarningModal = "SetStorageWarningModal",
+  SetInitialPricingModal = "SetInitialPricingModal",
   SetPricingModal = "SetPricingModal",
   SetNoCreditAlert = "SetNoCreditAlert",
 }

@@ -18,6 +18,7 @@ import { DocumentAction } from "@/contexts/actions";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { deleteImage } from "@/services/image-service";
 import { SortableImageList } from "@/components/common/metadata-section/document-image-section/SortableImageList";
+import { ImageOrder } from "@/types/dashboard/image";
 
 type Props = {
   isDocument: boolean;
@@ -74,18 +75,21 @@ export const DocumentImageSection: FunctionComponent<
 
     if (!token) return;
 
-    const deletedImage = await deleteImage(token, {
-      id: isConfirmationModalOpen,
-      document_id: showDocumentMetadata.id,
-    });
+    const siblingImageOrders: ImageOrder[] | undefined = await deleteImage(
+      token,
+      {
+        id: isConfirmationModalOpen,
+        document_id: showDocumentMetadata.id,
+      },
+    );
 
-    if (!deletedImage) {
+    if (!siblingImageOrders) {
       closeConfirmationModal();
       return;
     }
 
     const updatedImages = showDocumentMetadata.images.filter(
-      (image) => image.id !== deletedImage?.id,
+      (image) => image.id !== isConfirmationModalOpen,
     );
 
     const updatedDocument: Document = {

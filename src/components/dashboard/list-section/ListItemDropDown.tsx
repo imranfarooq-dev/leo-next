@@ -76,11 +76,11 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const list = await deleteList(listId, token);
+      const siblingListOrders = await deleteList(listId, token);
 
-      if (!list) return;
+      if (!siblingListOrders) return;
 
-      const updatedLists = findAndDeleteList(lists, list.id);
+      const updatedLists = findAndDeleteList(lists, listId);
 
       dispatch({ type: ListAction.SetLists, payload: updatedLists });
     } catch (error) {

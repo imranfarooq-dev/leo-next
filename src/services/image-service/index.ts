@@ -3,6 +3,7 @@ import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Image } from "@/types/dashboard";
+import { ImageOrder } from "@/types/dashboard/image";
 
 export const addImageToDocument = async (
   session: string,
@@ -101,7 +102,7 @@ export const deleteImage = async (
   session: string,
   body: Record<"id" | "document_id", string>,
   signal?: AbortSignal,
-): Promise<Image | undefined> => {
+): Promise<ImageOrder[] | undefined> => {
   try {
     toast.loading("Deleting image from document...");
 
