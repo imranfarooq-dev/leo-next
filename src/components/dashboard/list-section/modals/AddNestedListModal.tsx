@@ -6,8 +6,6 @@ import {
   useCallback,
 } from "react";
 import classNames from "classnames";
-import { useListContext } from "@/contexts/useListContext";
-import { ListAction } from "@/contexts/actions";
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
@@ -17,6 +15,7 @@ import { useAuth } from "@clerk/nextjs";
 import { addListAndNestedList } from "@/services/list-service";
 import { handleListUpdate } from "@/shared/utils/listTreeHelper";
 import { ListTree } from "@/types/dashboard";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   parentId: string;
@@ -31,10 +30,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [name, setName] = useState<string>("");
-  const {
-    state: { lists },
-    dispatch,
-  } = useListContext();
+  const { lists, addList } = useListStore();
   const { getToken } = useAuth();
 
   const handleInputChange = useCallback(
@@ -51,27 +47,28 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
 
       if (!token) return;
 
-      const list = await addListAndNestedList(
+      const newListId = await addListAndNestedList(
         { list_name: name, parent_list_id: parentId },
         token,
       );
 
-      if (!list) return;
+      if (!newListId) return;
 
-      const updatedLists = handleListUpdate(lists, parentId, "add", {
-        id: list.id,
-        title: list.list_name,
-        children: [] as ListTree[],
-      });
-
-      dispatch({ type: ListAction.SetLists, payload: updatedLists });
+      addList(
+        {
+          id: newListId,
+          list_name: name,
+          children: [] as ListTree[],
+        },
+        parentId,
+      );
     } catch (error) {
       console.log(error);
     } finally {
       setLoading(false);
       onClose();
     }
-  }, [dispatch, getToken, lists, name, onClose, parentId]);
+  }, [getToken, lists, name, onClose, parentId]);
 
   return (
     <Modal isOpen={isOpen}>
@@ -92,7 +89,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
           </Button>
         </div>
         <Input
-          placeholder={"Enter sublist title"}
+          placeholder={"Enter sublist name"}
           inputStyle={classNames("px-3 py-2 font-normal")}
           onChange={handleInputChange}
         />

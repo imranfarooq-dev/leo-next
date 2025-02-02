@@ -3,19 +3,18 @@ import classNames from "classnames";
 import Image from "next/image";
 import File from "@/assets/icon/file.svg";
 import { FunctionComponent, PropsWithChildren, useCallback } from "react";
-import { useListContext } from "@/contexts/useListContext";
-import { ListAction } from "@/contexts/actions";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {};
 
 export const AllDocumentButton: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const { dispatch } = useListContext();
+  const { setSelectedList } = useListStore();
 
   const handleAllDocuments = useCallback(() => {
-    dispatch({ type: ListAction.SetSelectedList, payload: null });
-  }, [dispatch]);
+    setSelectedList(null);
+  }, [setSelectedList]);
 
   return (
     <div>

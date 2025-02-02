@@ -8,14 +8,13 @@ import {
 import classNames from "classnames";
 import Image from "next/image";
 import CrossIcon from "@/assets/icon/muted-cross.svg";
-import { ListAction } from "@/contexts/actions";
-import { useListContext } from "@/contexts/useListContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useAuth } from "@clerk/nextjs";
 import { updateList } from "@/services/list-service";
 import { handleListUpdate } from "@/shared/utils/listTreeHelper";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   isOpen: boolean;
@@ -29,16 +28,13 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
   onClose,
 }) => {
   const [isLoading, setLoading] = useState<boolean>(false);
-  const [title, setTitle] = useState<string>("");
-  const {
-    state: { lists },
-    dispatch,
-  } = useListContext();
+  const [listName, setListName] = useState<string>("");
+  const { lists, renameList } = useListStore();
   const { getToken } = useAuth();
 
   const handleValueChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      setTitle(event.target.value);
+      setListName(event.target.value);
     },
     [],
   );
@@ -50,25 +46,18 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const list = await updateList(title, listId, token);
+      const list = await updateList(listName, listId, token);
 
       if (!list) return;
 
-      const updatedListTree = handleListUpdate(
-        lists,
-        listId,
-        "rename",
-        list.list_name,
-      );
-
-      dispatch({ type: ListAction.SetLists, payload: updatedListTree });
+      renameList(listId, listName);
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
       onClose();
     }
-  }, [dispatch, getToken, listId, lists, onClose, title]);
+  }, [getToken, listId, lists, onClose, listName]);
 
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={onClose}>
@@ -109,9 +98,9 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
             <Input
               onFocus={(event) => event.stopPropagation()}
               type="text"
-              value={title}
+              value={listName}
               onChange={handleValueChange}
-              placeholder="Enter new title"
+              placeholder="Enter new name"
               inputStyle={classNames("py-2.5")}
             />
 
@@ -132,7 +121,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
                   handleRenameSave();
                 }}
                 className={classNames("px-5 text-sm")}
-                disabled={!title.trim() || isLoading}
+                disabled={!listName.trim() || isLoading}
               >
                 Save
               </Button>

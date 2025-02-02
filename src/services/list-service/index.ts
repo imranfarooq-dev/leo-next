@@ -8,7 +8,7 @@ export const addListAndNestedList = async (
   data: { list_name: string; parent_list_id?: string },
   session: string,
   signal?: AbortSignal,
-): Promise<List | undefined> => {
+): Promise<string | undefined> => {
   try {
     toast.loading("Creating list...");
 
@@ -25,7 +25,7 @@ export const addListAndNestedList = async (
     const responseData = response.data;
     toast.success("Created list");
 
-    return responseData.list;
+    return responseData.id;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

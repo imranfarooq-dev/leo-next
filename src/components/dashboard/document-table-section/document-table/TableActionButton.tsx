@@ -20,7 +20,7 @@ import More from "@/assets/icon/more.svg";
 import AlertFile from "@/assets/icon/alert-file.svg";
 import Trash from "@/assets/icon/trash.svg";
 import { updateDocumentLists } from "@/services/lists-documents-service";
-import { useListContext } from "@/contexts/useListContext";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   data: Document;
@@ -39,9 +39,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
     state: { documents },
     dispatch,
   } = useDocumentContext();
-  const {
-    state: { selectedList },
-  } = useListContext();
+  const { selectedList } = useListStore();
 
   const toggleDeleteConfirmationModal = useCallback(
     (event?: MouseEvent<HTMLButtonElement | HTMLDivElement>) => {

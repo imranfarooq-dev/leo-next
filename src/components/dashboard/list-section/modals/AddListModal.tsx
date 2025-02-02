@@ -6,8 +6,6 @@ import {
   ChangeEvent,
 } from "react";
 import classNames from "classnames";
-import { useListContext } from "@/contexts/useListContext";
-import { ListAction } from "@/contexts/actions";
 import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import MutedCross from "@/assets/icon/muted-cross.svg";
@@ -16,7 +14,7 @@ import Modal from "@/components/ui/Modal";
 import { addListAndNestedList } from "@/services/list-service";
 import { useAuth } from "@clerk/nextjs";
 import { ListTree } from "@/types/dashboard";
-
+import { useListStore } from "@/stores/useListStore";
 type Props = {
   isOpen: boolean;
   onClose: () => void;
@@ -28,10 +26,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
-  const {
-    state: { lists },
-    dispatch,
-  } = useListContext();
+  const { lists, addList } = useListStore();
   const { getToken } = useAuth();
 
   const handleInputChange = useCallback(
@@ -48,20 +43,17 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const list = await addListAndNestedList({ list_name: name }, token);
+      const new_list_id = await addListAndNestedList(
+        { list_name: name },
+        token,
+      );
 
-      if (!list) return;
+      if (!new_list_id) return;
 
-      dispatch({
-        type: ListAction.SetLists,
-        payload: [
-          ...lists,
-          {
-            id: list.id,
-            title: list.list_name,
-            children: [] as ListTree[],
-          },
-        ],
+      addList({
+        id: new_list_id,
+        list_name: name,
+        children: [] as ListTree[],
       });
     } catch (error) {
       console.error(error);
@@ -69,7 +61,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [dispatch, getToken, lists, name, onClose]);
+  }, [getToken, lists, name, onClose]);
 
   return (
     <Modal isOpen={isOpen}>
@@ -90,7 +82,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
           </Button>
         </div>
         <Input
-          placeholder={"Enter list title"}
+          placeholder={"Enter list name"}
           inputStyle={classNames("px-3 py-2 font-normal")}
           onChange={handleInputChange}
         />

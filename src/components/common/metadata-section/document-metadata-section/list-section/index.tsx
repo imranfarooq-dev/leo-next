@@ -20,8 +20,8 @@ import { ListChip } from "@/components/common/metadata-section/document-metadata
 import { ListPlaceholder } from "@/components/common/metadata-section/document-metadata-section/list-section/ListPlaceholder";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
 import Image from "next/image";
-import { useListContext } from "@/contexts/useListContext";
 import { DropdownListItem } from "@/components/common/metadata-section/document-metadata-section/list-section/DropdownListItem";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {};
 
@@ -37,9 +37,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const {
     state: { showDocumentMetadata },
   } = useDocumentContext();
-  const {
-    state: { lists },
-  } = useListContext();
+  const { lists } = useListStore();
   const { getToken } = useAuth();
 
   const divRef = useRef<HTMLDivElement>(null);
@@ -79,7 +77,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         lists.map((list: List) => {
           tempSelectedList[list.id] = {
             checked: true,
-            list: { id: list.id, title: list.list_name, children: [] },
+            list: { id: list.id, list_name: list.list_name, children: [] },
           };
         });
 
@@ -245,7 +243,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
               {selectedItems?.map((list) => (
                 <ListChip
                   key={list.id}
-                  label={list.title}
+                  label={list.list_name}
                   handleDelete={(event) => {
                     event.stopPropagation();
                     handleRemoveSelectedList(list.id);

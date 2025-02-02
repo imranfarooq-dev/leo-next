@@ -31,7 +31,7 @@ export const ListPlaceholder: FunctionComponent<PropsWithChildren<Props>> = ({
       )}
     >
       {visibleLists?.map((list) => (
-        <ListChip key={list.id} label={list.title} />
+        <ListChip key={list.id} label={list.list_name} />
       ))}
       {!!overFlowCount && <ListChip label={`+${overFlowCount}`} />}
     </div>

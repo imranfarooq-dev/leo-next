@@ -15,11 +15,10 @@ import classNames from "classnames";
 import { RenameModal } from "@/components/dashboard/list-section/modals/RenameModal";
 import AddNestedListModal from "@/components/dashboard/list-section/modals/AddNestedListModal";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
-import { deleteList } from "@/services/list-service";
+import { deleteList as deleteListService } from "@/services/list-service";
 import { useAuth } from "@clerk/nextjs";
-import { useListContext } from "@/contexts/useListContext";
 import { findAndDeleteList } from "@/shared/utils/listTreeHelper";
-import { ListAction } from "@/contexts/actions";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   listId: string;
@@ -38,10 +37,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
     delete: false,
     addNestedList: false,
   });
-  const {
-    state: { lists },
-    dispatch,
-  } = useListContext();
+  const { lists, deleteList, updateListOrder } = useListStore();
   const { getToken } = useAuth();
 
   const toggleModal = useCallback((modalName: keyof typeof modals) => {
@@ -76,20 +72,21 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      const siblingListOrders = await deleteList(listId, token);
+      const siblingListOrders = await deleteListService(listId, token);
 
       if (!siblingListOrders) return;
 
       const updatedLists = findAndDeleteList(lists, listId);
 
-      dispatch({ type: ListAction.SetLists, payload: updatedLists });
+      deleteList(listId);
+      updateListOrder(updatedLists);
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
       toggleModal("delete");
     }
-  }, [dispatch, getToken, listId, lists, toggleModal]);
+  }, [getToken, listId, lists, toggleModal]);
   return (
     <div>
       <DropdownMenu.Root>

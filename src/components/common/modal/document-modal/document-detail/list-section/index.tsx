@@ -9,13 +9,13 @@ import {
 } from "react";
 import { ListTree } from "@/types/dashboard";
 import { ListChip } from "@/components/common/metadata-section/document-metadata-section/list-section/ListChip";
-import { useListContext } from "@/contexts/useListContext";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import classNames from "classnames";
 import { DropdownListItem } from "@/components/common/metadata-section/document-metadata-section/list-section/DropdownListItem";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/black-chevron-down.svg";
 import { DocumentAction } from "@/contexts/actions";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {};
 
@@ -25,9 +25,8 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
     [key: string]: { checked: boolean; list: ListTree };
   }>({});
 
-  const {
-    state: { lists, selectedList: listSectionSelectedList },
-  } = useListContext();
+  const { lists, selectedList: listSectionSelectedList } = useListStore();
+
   const {
     state: { addDocument },
     dispatch,
@@ -120,7 +119,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
           selectedItems?.map((list) => (
             <ListChip
               key={list.id}
-              label={list.title}
+              label={list.list_name}
               handleDelete={() => {
                 handleRemoveSelectedList(list.id);
               }}

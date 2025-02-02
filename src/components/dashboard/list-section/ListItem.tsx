@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useListContext } from "@/contexts/useListContext";
 import classNames from "classnames";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
@@ -15,7 +14,7 @@ import DragHandle from "@/assets/icon/move.svg";
 import { ListItemDropDown } from "./ListItemDropDown";
 import { ListTree } from "@/types/dashboard";
 import { findDepthByListId } from "@/shared/utils/listTreeHelper";
-import { ListAction, TableAction } from "@/contexts/actions";
+import { TableAction } from "@/contexts/actions";
 import { useLocalStorage } from "usehooks-ts";
 import { LocalStorageKey } from "@/shared/constants";
 import {
@@ -37,8 +36,9 @@ import {
 import { useDimension } from "@/hooks/useDimension";
 import { useTableContext } from "@/contexts/useTableContext";
 import { useAuth } from "@clerk/nextjs";
-import { updateListOrder } from "@/services/list-service";
+import { updateListOrder as updateListOrderService } from "@/services/list-service";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   item: ListTree;
@@ -58,10 +58,8 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   const dimensions = useDimension(divRef);
   const { getToken } = useAuth();
 
-  const {
-    state: { lists, selectedList },
-    dispatch,
-  } = useListContext();
+  const { lists, updateListOrder, selectedList, setSelectedList } =
+    useListStore();
   const { dispatch: tableDispatch } = useTableContext();
 
   const { attributes, listeners, setNodeRef, transform, transition } =
@@ -127,9 +125,9 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleListClick = useCallback(() => {
-    dispatch({ type: ListAction.SetSelectedList, payload: item });
+    setSelectedList(item);
     tableDispatch({ type: TableAction.ResetTable });
-  }, [dispatch, item, tableDispatch]);
+  }, [item, tableDispatch]);
 
   const toggleOpenList = useCallback(
     (event: MouseEvent<HTMLImageElement>) => {
@@ -173,12 +171,9 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         updatedChildren,
       );
 
-      dispatch({
-        type: ListAction.SetLists,
-        payload: updatedLists,
-      });
+      updateListOrder(updatedLists);
 
-      await updateListOrder(
+      await updateListOrderService(
         {
           old_index: oldIndex,
           new_index: newIndex,
@@ -189,7 +184,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
       setChildDraggingId(null);
     },
-    [getToken, item.children, item.id, updateListsRecursively, lists, dispatch],
+    [getToken, item.children, item.id, updateListsRecursively, lists],
   );
 
   const renderNestedLists = useCallback(
@@ -270,7 +265,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
           }}
           className={classNames("flex-1 truncate")}
         >
-          {item.title}
+          {item.list_name}
         </p>
         <div className={classNames("flex justify-end")}>
           <ListItemDropDown listId={item.id} />

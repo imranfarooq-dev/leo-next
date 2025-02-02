@@ -15,8 +15,8 @@ import { useTableContext } from "@/contexts/useTableContext";
 import { DocumentAction, TableAction } from "@/contexts/actions";
 import { fetchDocuments } from "@/services/document-service";
 import { fetchDocumentByList } from "@/services/lists-documents-service";
-import { useListContext } from "@/contexts/useListContext";
 import { DocumentsLoader } from "@/components/dashboard/loader";
+import { useListStore } from "@/stores/useListStore";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
@@ -29,9 +29,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
     state: { pagination },
     dispatch: tableDispatch,
   } = useTableContext();
-  const {
-    state: { selectedList },
-  } = useListContext();
+  const { selectedList } = useListStore();
 
   const isInitialMount = useRef<boolean>(true);
 

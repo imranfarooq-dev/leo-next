@@ -5,13 +5,13 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useListContext } from "@/contexts/useListContext";
 import classNames from "classnames";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
 import BulletListIcon from "@/assets/icon/bullet-list.svg";
 import { ListTree } from "@/types/dashboard";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {
   item: ListTree;
@@ -30,9 +30,7 @@ export const DropdownListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [isListOpen, setListOpen] = useState<boolean>(false);
 
-  const {
-    state: { lists },
-  } = useListContext();
+  const { lists } = useListStore();
 
   const childrenExist = useMemo(
     () => !!item?.children?.length,
@@ -101,7 +99,7 @@ export const DropdownListItem: FunctionComponent<PropsWithChildren<Props>> = ({
           height={20}
           loading={"lazy"}
         />
-        <p className={classNames("flex-1 truncate")}>{item.title}</p>
+        <p className={classNames("flex-1 truncate")}>{item.list_name}</p>
 
         {childrenExist && (
           <Image

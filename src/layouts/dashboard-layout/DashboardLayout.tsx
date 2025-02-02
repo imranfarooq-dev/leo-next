@@ -11,7 +11,6 @@ import Link from "next/link";
 import { ROUTES } from "@/shared/routes";
 import { TableProvider } from "@/contexts/useTableContext";
 import { EditorProvider } from "@/contexts/useEditorContext";
-import { ListProvider } from "@/contexts/useListContext";
 import { ListSection } from "@/components/dashboard/list-section";
 import { CustomUserButton } from "@/components/common/custom-user-button";
 import { AllDocumentButton } from "@/layouts/dashboard-layout/AllDocumentButton";
@@ -84,98 +83,92 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
         <DocumentProvider>
           <TableProvider>
             <EditorProvider>
-              <ListProvider>
-                <div className={classNames("flex h-screen")}>
-                  {page === DashboardLayoutPage.Dashboard && (
+              <div className={classNames("flex h-screen")}>
+                {page === DashboardLayoutPage.Dashboard && (
+                  <div
+                    ref={resizableRef}
+                    style={{
+                      width: `${dimensions.width}px`,
+                    }}
+                    className={classNames(
+                      "flex border-r bg-light-accent  px-2 py-6",
+                    )}
+                  >
+                    <aside className={classNames("flex flex-1 flex-col")}>
+                      <Link href={ROUTES.dashboard}>
+                        <Image
+                          src={LogoText}
+                          alt={"logo-text"}
+                          width={124}
+                          height={40}
+                          className={classNames("cursor-pointer px-2")}
+                        />
+                      </Link>
+                      <div className="mb-4 mt-8">
+                        <AllDocumentButton />
+                      </div>
+                      <ListSection />
+                    </aside>
                     <div
-                      ref={resizableRef}
-                      style={{
-                        width: `${dimensions.width}px`,
-                      }}
-                      className={classNames(
-                        "flex border-r bg-light-accent  px-2 py-6",
-                      )}
+                      className={classNames("w-5 cursor-col-resize")}
+                      onMouseDown={handleMouseDown}
                     >
-                      <aside className={classNames("flex flex-1 flex-col")}>
-                        <Link href={ROUTES.dashboard}>
-                          <Image
-                            src={LogoText}
-                            alt={"logo-text"}
-                            width={124}
-                            height={40}
-                            className={classNames("cursor-pointer px-2")}
-                          />
-                        </Link>
-                        <div className="mb-4 mt-8">
-                          <AllDocumentButton />
-                        </div>
-                        <ListSection />
-                      </aside>
-                      <div
-                        className={classNames("w-5 cursor-col-resize")}
-                        onMouseDown={handleMouseDown}
-                      >
-                        <div
-                          className={classNames(
-                            "flex h-full items-center justify-center",
-                          )}
-                        >
-                          <Image
-                            src={VerticalMove}
-                            alt="vertical-move-icon"
-                            className={classNames("rotate-180")}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  <div className={classNames("flex flex-1 flex-col")}>
-                    <nav
-                      className={classNames("flex items-center border-b p-6")}
-                    >
-                      <div
-                        className={classNames("mr-40", {
-                          hidden: page === DashboardLayoutPage.Dashboard,
-                          "!mr-3": page === DashboardLayoutPage.Transcription,
-                        })}
-                      >
-                        <Link
-                          href={ROUTES.dashboard}
-                          className={classNames(
-                            "flex items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
-                          )}
-                        >
-                          <Image src={ChevronLeft} alt={"chevron-left"} />
-                          <p
-                            className={classNames(
-                              "text-sm font-bold text-primary",
-                            )}
-                          >
-                            Back
-                          </p>
-                        </Link>
-                      </div>
                       <div
                         className={classNames(
-                          "flex flex-1 items-center justify-between gap-4",
+                          "flex h-full items-center justify-center",
                         )}
                       >
-                        <SearchInput />
-                        <div
+                        <Image
+                          src={VerticalMove}
+                          alt="vertical-move-icon"
+                          className={classNames("rotate-180")}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div className={classNames("flex flex-1 flex-col")}>
+                  <nav className={classNames("flex items-center border-b p-6")}>
+                    <div
+                      className={classNames("mr-40", {
+                        hidden: page === DashboardLayoutPage.Dashboard,
+                        "!mr-3": page === DashboardLayoutPage.Transcription,
+                      })}
+                    >
+                      <Link
+                        href={ROUTES.dashboard}
+                        className={classNames(
+                          "flex items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
+                        )}
+                      >
+                        <Image src={ChevronLeft} alt={"chevron-left"} />
+                        <p
                           className={classNames(
-                            "flex w-fit items-center gap-4",
+                            "text-sm font-bold text-primary",
                           )}
                         >
-                          <AddDocumentButton />
-                          <CustomUserButton />
-                        </div>
+                          Back
+                        </p>
+                      </Link>
+                    </div>
+                    <div
+                      className={classNames(
+                        "flex flex-1 items-center justify-between gap-4",
+                      )}
+                    >
+                      <SearchInput />
+                      <div
+                        className={classNames("flex w-fit items-center gap-4")}
+                      >
+                        <AddDocumentButton />
+                        <CustomUserButton />
                       </div>
-                    </nav>
-                    {children}
-                    <DashboardModal />
-                  </div>
+                    </div>
+                  </nav>
+                  {children}
+                  <DashboardModal />
                 </div>
-              </ListProvider>
+              </div>
             </EditorProvider>
           </TableProvider>
         </DocumentProvider>

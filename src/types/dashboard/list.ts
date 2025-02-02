@@ -1,6 +1,6 @@
 export type ListTree = {
   id: string;
-  title: string;
+  list_name: string;
   children: ListTree[];
 };
 

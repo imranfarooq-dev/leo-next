@@ -6,15 +6,16 @@ import {
   PropsWithChildren,
   useCallback,
 } from "react";
-import { useListContext } from "@/contexts/useListContext";
 import Image from "next/image";
 import AddIcon from "@/assets/icon/add.svg";
 import { ListItem } from "@/components/dashboard/list-section/ListItem";
-import { ListAction } from "@/contexts/actions";
 import { Button } from "@/components/ui/Button";
 import { ListTree } from "@/types/dashboard";
 import { AddListModal } from "@/components/dashboard/list-section/modals/AddListModal";
-import { fetchLists, updateListOrder } from "@/services/list-service";
+import {
+  fetchLists,
+  updateListOrder as updateListOrderService,
+} from "@/services/list-service";
 import { useAuth } from "@clerk/nextjs";
 import {
   DndContext,
@@ -31,14 +32,12 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
+import { useListStore } from "@/stores/useListStore";
 
 type Props = {};
 
 export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const {
-    state: { lists },
-    dispatch,
-  } = useListContext();
+  const { lists, updateListOrder, setLists } = useListStore();
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const { getToken } = useAuth();
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
@@ -74,12 +73,9 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       const newLists = arrayMove(lists, oldIndex, newIndex);
 
-      dispatch({
-        type: ListAction.SetLists,
-        payload: newLists,
-      });
+      updateListOrder(newLists);
 
-      await updateListOrder(
+      await updateListOrderService(
         {
           old_index: oldIndex,
           new_index: newIndex,
@@ -90,7 +86,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       setDraggingItemId(null);
     },
-    [getToken, lists, dispatch],
+    [getToken, lists],
   );
 
   const fetchUserList = useCallback(
@@ -103,15 +99,12 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
         if (!response) return;
 
-        dispatch({
-          type: ListAction.SetLists,
-          payload: response,
-        });
+        setLists(response);
       } catch (error) {
         console.error(error);
       }
     },
-    [dispatch, getToken],
+    [getToken],
   );
 
   useEffect(() => {

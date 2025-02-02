@@ -21,10 +21,6 @@ export enum TableAction {
   SetDocumentCount = "SetDocumentCount",
   ResetTable = "ResetTable",
 }
-export enum ListAction {
-  SetLists = "SetLists",
-  SetSelectedList = "SetSelectedList",
-}
 
 export enum SubscriptionAction {
   SetSubscription = "SetSubscription",
