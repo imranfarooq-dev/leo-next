@@ -100,14 +100,31 @@ export const SubscriptionProvider: FunctionComponent<PropsWithChildren> = ({
   const { getToken } = useAuth();
 
   const fetchSubscriptionStatusInfo = useCallback(
-    async (signal?: AbortSignal) => {
+    async (signal?: AbortSignal, retryCount = 10) => {
       try {
         const token = await getToken();
-        if (!token) return;
+        if (!token) {
+          if (retryCount > 0) {
+            setTimeout(() => {
+              fetchSubscriptionStatusInfo(signal, retryCount - 1);
+            }, 1000);
+          }
+          return;
+        }
 
-        const data = await fetchCreditAndSubscription(token, signal);
+        let data;
+        for (let i = 0; i < 10; i++) {
+          data = await fetchCreditAndSubscription(token, signal);
+          if (data) break;
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
 
-        if (!data) return;
+        if (!data) {
+          console.error(
+            "Failed to fetch subscription status and credits after retries",
+          );
+          return;
+        }
 
         if (
           data.subscription.status === null &&
@@ -132,6 +149,11 @@ export const SubscriptionProvider: FunctionComponent<PropsWithChildren> = ({
           payload: data.numberOfImages,
         });
       } catch (error: any) {
+        if (retryCount > 0) {
+          setTimeout(() => {
+            fetchSubscriptionStatusInfo(signal, retryCount - 1);
+          }, 1000);
+        }
         console.error(
           error.message ?? "Failed to fetch subscription status and credits",
         );
