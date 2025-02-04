@@ -1,11 +1,14 @@
-import { TranscriptionStatus } from "@/shared/constants";
+// Delete this file?
+
+import {
+  TranscriptionStatus,
+  TranscriptionJobStatus,
+} from "@/shared/constants";
 
 export type Transcription = {
-  ai_transcription_text: string;
-  current_transcription_text: string;
   id: string;
-  image_id: string;
+  ai_transcription_text: string | null;
+  current_transcription_text: string | null;
   transcription_status: TranscriptionStatus;
-  created_at: string;
-  updated_at: string;
+  job_status: TranscriptionJobStatus;
 };
