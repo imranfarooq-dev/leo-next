@@ -134,7 +134,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                     )}
                     <div className={classNames("flex flex-1 flex-col")}>
                       <nav
-                        className={classNames("flex items-center border-b p-6")}
+                        className={classNames("flex items-center border-b p-2")}
                       >
                         <div
                           className={classNames("mr-40", {

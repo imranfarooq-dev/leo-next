@@ -107,7 +107,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren<Props>> = ({
   return (
     <div
       className={classNames(
-        "flex h-[calc(100vh-128px)] flex-col items-center justify-center overflow-hidden",
+        "flex h-[calc(100vh-95px)] flex-col items-center justify-center overflow-hidden",
       )}
     >
       {isLoading && <DocumentsLoader />}

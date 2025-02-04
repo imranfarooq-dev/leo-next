@@ -8,7 +8,7 @@ import classNames from "classnames";
 
 const Document: NextPageWithLayout = () => {
   return (
-    <div className={classNames("flex h-[calc(100vh-128px)]")}>
+    <div className={classNames("flex flex-1")}>
       <Head>
         <title>Document | Leo</title>
         <link
