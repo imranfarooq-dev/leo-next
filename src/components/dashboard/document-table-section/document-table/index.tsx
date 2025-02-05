@@ -36,6 +36,7 @@ import { ROUTES } from "@/shared/routes";
 import { TranscriptionBar } from "@/components/dashboard/document-table-section/document-table/TranscriptionBar";
 import { useLocalStorage } from "usehooks-ts";
 import { LocalStorageKey } from "@/shared/constants";
+import { Image as ImageType } from "@/types/dashboard/image";
 
 type Props = {
   tableRef: MutableRefObject<Table<Document> | null>;
@@ -66,7 +67,7 @@ const columns = [
     cell: (info) => (
       <TableTitle
         label={info.getValue()}
-        imgSrc={info.row.original?.images[0]?.thumbnail_url}
+        imgSrc={info.row.original?.images[0]?.thumbnail_url ?? undefined}
       />
     ),
   }),
@@ -118,7 +119,7 @@ const columns = [
           "overflow-hidden text-ellipsis whitespace-nowrap",
         )}
       >
-        {formatDate(info.getValue())}
+        {info.getValue() ? formatDate(info.getValue()!) : "-"}
       </p>
     ),
   }),
@@ -130,7 +131,7 @@ const columns = [
           "overflow-hidden text-ellipsis whitespace-nowrap",
         )}
       >
-        {formatDate(info.getValue())}
+        {info.getValue() ? formatDate(info.getValue()!) : "-"}
       </p>
     ),
   }),
@@ -200,7 +201,7 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
 
       documentDispatch({
         type: DocumentAction.SetSelectedImage,
-        payload: document.images[0] ?? null,
+        payload: (document.images[0] as ImageType) ?? null,
       });
       router.push(`${ROUTES.document}/${showDocumentMetadata?.id}`);
     },

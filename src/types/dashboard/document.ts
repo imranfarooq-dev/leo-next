@@ -28,12 +28,28 @@ export type DocumentDetails = {
 
 export type Document = DocumentSummary & DocumentDetails;
 
+export type DocumentDetail = {
+  document_name: string;
+  creator_name: string;
+  date: string;
+  rights: string;
+};
+
+export type AdditionalDocumentDetail = {
+  archive: string;
+  collection: string;
+  box: string;
+  folder: string;
+  identifier: string;
+};
+
 export type AddDocument = {
   images: File[];
   selectedImages: Map<string, File>;
   modalStage: AddDocumentStage;
-  documentDetails: DocumentDetails;
+  documentDetail: DocumentDetail;
   selectedLists: string[];
+  additionalDocumentDetail: AdditionalDocumentDetail;
 };
 
 export type AddDocumentImage = {

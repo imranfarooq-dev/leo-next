@@ -61,7 +61,8 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
 
       const updatedImage: ImageType = {
         ...selectedImage,
-        transcriptions: transcription,
+        transcription_id: transcription.id,
+        transcription_status: transcription.transcription_status,
       };
 
       const updatedDocument: Document = {
@@ -97,11 +98,10 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   useEffect(() => {
-    if (!selectedImage?.transcriptions) return;
+    const status = (selectedImage as ImageType).transcription_status;
+    if (!status) return;
 
-    setImageTranscriptionStatus(
-      selectedImage.transcriptions.transcription_status,
-    );
+    setImageTranscriptionStatus(status);
   }, [selectedImage]);
 
   return (

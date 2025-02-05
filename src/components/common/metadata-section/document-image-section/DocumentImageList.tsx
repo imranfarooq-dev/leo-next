@@ -34,6 +34,7 @@ import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { updateImage } from "@/services/image-service";
+import { ImageSummary } from "@/types/dashboard/image";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -119,7 +120,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!showDocumentMetadata || !token) return;
 
-      const image: ImageType | undefined = showDocumentMetadata.images.find(
+      const image: ImageSummary | undefined = showDocumentMetadata.images.find(
         (image) => image.id === id,
       );
 
@@ -169,16 +170,16 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
       if (!image) return;
 
-      const oldImage: ImageType = showDocumentMetadata.images.find(
-        (image: ImageType) => image.id === openRenameModal,
+      const oldImage: ImageSummary = showDocumentMetadata.images.find(
+        (image: ImageSummary) => image.id === openRenameModal,
       )!;
 
-      const updatedImage: ImageType = {
+      const updatedImage: ImageSummary = {
         ...oldImage,
         image_name: image.image_name,
       };
 
-      const updatedImages: ImageType[] = showDocumentMetadata.images.map(
+      const updatedImages: ImageSummary[] = showDocumentMetadata.images.map(
         (image) => (image.id === openRenameModal ? updatedImage : image),
       );
 
@@ -273,8 +274,8 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         />
         <div className="relative size-8 flex-shrink-0">
           <Image
-            src={(image as ImageType).thumbnail_url}
-            alt={(image as ImageType).image_name}
+            src={(image as ImageType).thumbnail_url ?? ""}
+            alt={(image as ImageType).image_name ?? ""}
             fill
             className={classNames("rounded object-cover")}
             sizes="32px"
@@ -342,17 +343,17 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             "rounded-full p-1",
             {
               "bg-success":
-                (image as ImageType)?.transcriptions?.transcription_status ===
+                (image as ImageType)?.transcription_status ===
                 TranscriptionStatus.Transcribed,
             },
             {
               "bg-orange":
-                (image as ImageType)?.transcriptions?.transcription_status ===
+                (image as ImageType)?.transcription_status ===
                 TranscriptionStatus.Draft,
             },
             {
               "bg-primary":
-                (image as ImageType)?.transcriptions?.transcription_status ===
+                (image as ImageType)?.transcription_status ===
                 TranscriptionStatus.Finalised,
             },
           )}

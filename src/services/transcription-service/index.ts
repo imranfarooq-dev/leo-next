@@ -2,7 +2,7 @@ import axios, { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import { Transcription, Document, TranscriptionJob } from "@/types/dashboard";
+import { Transcription } from "@/types/dashboard";
 import { TranscriptionStatus } from "@/shared/constants";
 
 export const updateTranscription = async (
@@ -42,37 +42,5 @@ export const updateTranscription = async (
     throw error;
   } finally {
     toast.dismiss();
-  }
-};
-
-export const getTranscriptionJob = async (
-  session: string,
-  imageId: string,
-  signal?: AbortSignal,
-): Promise<TranscriptionJob | null> => {
-  // TODO: Tidy this up.
-  try {
-    const response: AxiosResponse = await axios.get(
-      `${APIS.transcription.status}/${imageId}`,
-      {
-        headers: { session },
-        signal,
-      },
-    );
-
-    if (response.status === HttpStatusCode.NotFound) {
-      return null;
-    }
-
-    if (response.status !== HttpStatusCode.Ok) {
-      return null;
-      // throw new Error(
-      //   response.data?.message || "Failed to get transcription status",
-      // );
-    }
-
-    return response.data.data;
-  } catch (error: unknown) {
-    return null;
   }
 };

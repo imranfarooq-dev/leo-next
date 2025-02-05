@@ -4,7 +4,7 @@ export type {
   DocumentDetail,
   AddDocumentImage,
 } from "./document";
-export type { Image } from "./image";
+export type { Image, ImageSummary } from "./image";
 export type { Transcription } from "./transcription";
 export type { Note } from "./note";
 export type { ListTree, List } from "./list";
@@ -16,4 +16,3 @@ export {
 } from "./subscription";
 export type { Credit } from "./credit";
 export type { StripeProduct, StripePrice } from "./product";
-export type { TranscriptionJob } from "./transcription_job";

@@ -15,7 +15,7 @@ import { DocumentAction } from "@/contexts/actions";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { fetchDocumentById } from "@/services/document-service";
 import { toast } from "sonner";
-
+import { Image as ImageType } from "@/types/dashboard/image";
 type Props = {};
 
 export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
@@ -48,7 +48,10 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
           : document.images[0];
 
         if (image) {
-          dispatch({ type: DocumentAction.SetSelectedImage, payload: image });
+          dispatch({
+            type: DocumentAction.SetSelectedImage,
+            payload: image as ImageType,
+          });
         }
       } else {
         toast.info("No images in this document");

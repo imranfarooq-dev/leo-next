@@ -31,7 +31,6 @@ import { ConfirmationModal } from "@/components/common/modal/confirmation-modal"
 import { Alert } from "@/components/ui/alert";
 import Tick from "@/assets/icon/black-tick.svg";
 import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
-import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 
 type Props = {};
 
@@ -91,34 +90,10 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     }));
   }, []);
 
-  const handleTranscriptionInProgress = useCallback(() => {
-    setLoading(true);
-  }, []);
-
-  const handleTranscriptionFailed = useCallback(() => {
-    toggleTranscriptionFailed();
-    setLoading(false);
-  }, [toggleTranscriptionFailed]);
-
-  const handleTranscriptionComplete = useCallback(
-    (transcriptionJob: any) => {
-      setLoading(false);
-    },
-    [toggleTranscriptionFailed],
-  );
-
-  // Add transcription polling hook
-  useTranscriptionPolling(
-    isTranscribe ? selectedImage || undefined : undefined,
-    handleTranscriptionInProgress,
-    handleTranscriptionFailed,
-    handleTranscriptionComplete,
-  );
-
   // Update loading state when image changes or has IN_PROGRESS status
   useEffect(() => {
     if (
-      selectedImage?.latest_transcription_job_status ===
+      (selectedImage as ImageType)?.transcription_job_status ===
       TranscriptionJobStatus.InProgress
     ) {
       setLoading(true);
@@ -154,7 +129,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       const transcribedImage: ImageType | undefined =
         transcribedImageDocument[0].images.find(
           (image) => image.id === imageId,
-        );
+        ) as ImageType;
 
       if (!transcribedImage) {
         throw new Error("Transcription failed");
@@ -198,14 +173,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       return;
     }
 
-    const { transcriptions } = selectedImage;
-
-    if (transcriptions?.ai_transcription_text) {
+    if ((selectedImage as ImageType)?.ai_transcription_text) {
       toggleModal("alreadyTranscribed");
       return;
     }
 
-    if (transcriptions?.current_transcription_text) {
+    if ((selectedImage as ImageType)?.current_transcription_text) {
       toggleModal("loseManualTranscribe");
       return;
     }

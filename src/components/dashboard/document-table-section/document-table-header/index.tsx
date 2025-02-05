@@ -23,6 +23,7 @@ import { downloadZipFromResponse } from "@/shared/utils";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
+import { ImageSummary } from "@/types/dashboard/image";
 
 type Props = {
   tableRef: MutableRefObject<Table<Document> | null>;
@@ -71,13 +72,13 @@ export const DocumentTableHeader: FunctionComponent<
         .rows.map((row) => row.original);
 
       // Filter non-transcribed images
-      const nonTranscribedImages: ImageType[] = selectedRows.flatMap(
+      const nonTranscribedImages: ImageSummary[] = selectedRows.flatMap(
         (document) =>
           document.images.filter(
             (image) =>
               !(
-                image?.transcriptions?.current_transcription_text ??
-                image?.transcriptions?.ai_transcription_text
+                (image as ImageType)?.transcription_id ??
+                (image as ImageType)?.ai_transcription_text
               ),
           ),
       );
@@ -118,14 +119,15 @@ export const DocumentTableHeader: FunctionComponent<
       .rows.map((row) => row.original);
 
     // Filter non-transcribed images
-    const nonTranscribedImages: ImageType[] = selectedRows.flatMap((document) =>
-      document.images.filter(
-        (image) =>
-          !(
-            image?.transcriptions?.current_transcription_text ??
-            image?.transcriptions?.ai_transcription_text
-          ),
-      ),
+    const nonTranscribedImages: ImageSummary[] = selectedRows.flatMap(
+      (document) =>
+        document.images.filter(
+          (image) =>
+            !(
+              (image as ImageType)?.transcription_id ??
+              (image as ImageType)?.ai_transcription_text
+            ),
+        ),
     );
 
     // Make Sure user have enough credits and storage limit

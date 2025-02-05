@@ -12,6 +12,7 @@ import {
 } from "react";
 import { getImageSizeString } from "@/shared/utils/imageHelper";
 import { ImageSelector } from "@/components/common/metadata-section/document-metadata-section/ImageSelector";
+import { Image as ImageType } from "@/types/dashboard/image";
 
 type Props = {};
 
@@ -66,7 +67,9 @@ export const ImageMetaDataSection: FunctionComponent<
       );
       if (!selectedImage) return;
 
-      const size = await getImageSizeString(selectedImage.image_url);
+      const size = await getImageSizeString(
+        (selectedImage as ImageType).image_url,
+      );
       setImageSize(size);
     };
 

@@ -37,9 +37,9 @@ export const VersionHistory: FunctionComponent<
 
   const showRestore = useMemo(
     () =>
-      !!selectedImage?.transcriptions?.current_transcription_text &&
-      !!selectedImage?.transcriptions?.ai_transcription_text,
-    [selectedImage?.transcriptions],
+      !!(selectedImage as ImageType)?.transcription_id &&
+      !!(selectedImage as ImageType)?.ai_transcription_text,
+    [selectedImage],
   );
 
   const toggleConfirmationModal = useCallback(() => {
@@ -62,11 +62,13 @@ export const VersionHistory: FunctionComponent<
 
       const updateImage: ImageType = {
         ...selectedImage,
-        transcriptions: updatedTranscription,
+        transcription_id: updatedTranscription.id,
+        ai_transcription_text: updatedTranscription.ai_transcription_text,
       };
 
       const updatedImages: ImageType[] = showDocumentMetadata.images.map(
-        (image) => (image.id === updateImage.id ? updateImage : image),
+        (image) =>
+          image.id === updateImage.id ? updateImage : (image as ImageType),
       );
 
       const updatedDocument: Document = {
@@ -134,7 +136,7 @@ export const VersionHistory: FunctionComponent<
                       Original AI transcription
                     </p>
                     <p className={classNames("text-sm font-normal text-muted")}>
-                      {`Transcription status: ${selectedImage?.transcriptions?.transcription_status}`}
+                      {`Transcription status: ${selectedImage?.transcription_status}`}
                     </p>
                   </div>
                   {showRestore && (

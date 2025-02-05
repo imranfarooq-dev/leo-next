@@ -14,6 +14,7 @@ import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { useAuth } from "@clerk/nextjs";
+import { Image as ImageType } from "@/types/dashboard/image";
 
 type Props = {
   isLoading: boolean;
@@ -32,10 +33,10 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const isDisabled = useMemo(() => {
     return !(
-      selectedImage?.transcriptions?.current_transcription_text ||
-      selectedImage?.transcriptions?.ai_transcription_text
+      (selectedImage as ImageType)?.transcription_id ||
+      (selectedImage as ImageType)?.ai_transcription_text
     );
-  }, [selectedImage?.transcriptions]);
+  }, [selectedImage]);
 
   const handleExportClick = useCallback(async () => {
     if (!selectedImage || !showDocumentMetadata) return;

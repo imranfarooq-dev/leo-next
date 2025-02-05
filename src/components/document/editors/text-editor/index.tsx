@@ -138,13 +138,13 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   const checkUnsavedChanged = useCallback(() => {
     if (!editor || !selectedImage) return;
 
-    const { transcriptions, notes } = selectedImage;
+    const { notes_text, current_transcription_text, ai_transcription_text } =
+      selectedImage as ImageType;
     const htmlContent = editor?.getHTML();
 
     const savedTranscription =
-      transcriptions?.current_transcription_text ??
-      transcriptions?.ai_transcription_text;
-    const savedNotes = notes?.notes_text;
+      current_transcription_text ?? ai_transcription_text;
+    const savedNotes = notes_text;
 
     return (
       (isTranscribe && htmlContent !== savedTranscription) ||
@@ -331,14 +331,14 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   useEffect(() => {
     if (!selectedImage || !editor) return;
 
-    if (isNote && selectedImage.notes?.notes_text) {
-      editor.commands.setContent(selectedImage.notes.notes_text);
+    if (isNote && selectedImage.notes_text) {
+      editor.commands.setContent(selectedImage.notes_text);
       return;
     }
 
-    if (isTranscribe && selectedImage.transcriptions) {
+    if (isTranscribe && selectedImage.transcription_id) {
       const { ai_transcription_text, current_transcription_text } =
-        selectedImage.transcriptions;
+        selectedImage as ImageType;
 
       // Set current_transcription_text if both are available, otherwise fallback to ai_transcription_text or current_transcription_text
       editor.commands.setContent(

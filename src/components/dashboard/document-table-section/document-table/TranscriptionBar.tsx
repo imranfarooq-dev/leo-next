@@ -1,12 +1,12 @@
 import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { CellContext } from "@tanstack/table-core";
-import { Image, Document } from "@/types/dashboard";
+import { ImageSummary, Document, Image as ImageType } from "@/types/dashboard";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { TranscriptionStatus } from "@/shared/constants";
 
 type Props = {
-  info: CellContext<Document, Image[]>;
+  info: CellContext<Document, ImageSummary[]>;
 };
 
 export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -21,14 +21,14 @@ export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
     () => ({
       finalisedImages: images.filter(
         (image) =>
-          image.transcriptions &&
-          image.transcriptions.transcription_status ===
+          (image as ImageType)?.transcription_status &&
+          (image as ImageType)?.transcription_status ===
             TranscriptionStatus.Finalised,
       ),
       transcribedImages: images.filter(
         (image) =>
-          image.transcriptions &&
-          image.transcriptions.transcription_status ===
+          (image as ImageType)?.transcription_status &&
+          (image as ImageType)?.transcription_status ===
             TranscriptionStatus.Transcribed,
       ),
     }),

@@ -75,7 +75,11 @@ export const AddImageModalFooter: FunctionComponent<
 
         const imagesIds: string[] = images
           .map((image) =>
-            selectedImages.has(image.image_name) ? image.id : null,
+            image.image_name
+              ? selectedImages.has(image.image_name)
+                ? image.id
+                : null
+              : null,
           )
           .filter((id) => id !== null) as string[];
 
