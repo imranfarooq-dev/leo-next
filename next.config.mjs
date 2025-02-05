@@ -12,15 +12,15 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'scwgbtuiuwnbpdgmkeed.supabase.co',
+        hostname: 'mnlwlorwnqenaqbyqyvf.supabase.co',  // dev 
         pathname: '/storage/v1/**',
       }, {
         protocol: 'https',
-        hostname: 'lpkesntrpfqshartjvay.supabase.co',
+        hostname: 'lpkesntrpfqshartjvay.supabase.co',  // prod
         pathname: '/storage/v1/**',
       }, {
         protocol: 'http',
-        hostname: '127.0.0.1',
+        hostname: '127.0.0.1',  // local
         port: '54321',
         pathname: '/storage/v1/**',
       },
