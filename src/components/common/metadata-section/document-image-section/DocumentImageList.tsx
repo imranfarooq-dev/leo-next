@@ -80,8 +80,8 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const showNotesIcon = useMemo(
-    () => !!image.notes?.notes_text?.length,
-    [image.notes?.notes_text],
+    () => !!image.notes_text?.length,
+    [image.notes_text],
   );
 
   const { attributes, listeners, setNodeRef, transform, transition } =
