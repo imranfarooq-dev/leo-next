@@ -55,7 +55,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, listId, lists, onClose, listName]);
+  }, [getToken, listId, onClose, listName, renameList]);
 
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={onClose}>

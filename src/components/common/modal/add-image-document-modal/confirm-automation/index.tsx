@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { Popover } from "@/components/ui/Popover";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import MutedInfo from "@/assets/icon/muted-info.svg";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { calculateUpdatedCredits } from "@/shared/utils";
 
@@ -15,23 +15,20 @@ export const ConfirmAutomation: FunctionComponent<
   const {
     state: { addImageDocument },
   } = useDocumentContext();
-  const {
-    state: { credits },
-  } = useSubscriptionContext();
+  const { lifetime_credits, monthly_credits } = useSubscriptionStore();
 
   const confirmationInfo = useMemo(() => {
     const cost = TRANSCRIBE_COST * addImageDocument.selectedImages.size;
-    const { monthly_credits, lifetime_credits } = calculateUpdatedCredits(
+    const {
+      monthly_credits: new_monthly_credits,
+      lifetime_credits: new_lifetime_credits,
+    } = calculateUpdatedCredits(cost, monthly_credits, lifetime_credits);
+    return {
       cost,
-      credits.monthly_credits,
-      credits.lifetime_credits,
-    );
-    return { cost, monthly_credits, lifetime_credits };
-  }, [
-    addImageDocument.selectedImages.size,
-    credits.lifetime_credits,
-    credits.monthly_credits,
-  ]);
+      monthly_credits: new_monthly_credits,
+      lifetime_credits: new_lifetime_credits,
+    };
+  }, [addImageDocument.selectedImages.size, lifetime_credits, monthly_credits]);
 
   return (
     <div

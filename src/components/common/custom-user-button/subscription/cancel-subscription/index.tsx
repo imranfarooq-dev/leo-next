@@ -3,12 +3,12 @@ import { FunctionComponent, useCallback } from "react";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@clerk/nextjs";
 import { cancelSubscription } from "@/services/subscription-service";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {};
 
 export const CancelSubscription: FunctionComponent<Props> = () => {
-  const { fetchSubscriptionStatusInfo } = useSubscriptionContext();
+  const { fetchSubscriptionData } = useSubscriptionStore();
   const { getToken } = useAuth();
 
   const handleCancelSubscription = useCallback(async () => {
@@ -17,8 +17,8 @@ export const CancelSubscription: FunctionComponent<Props> = () => {
     if (!token) return;
 
     await cancelSubscription(token);
-    await fetchSubscriptionStatusInfo();
-  }, [fetchSubscriptionStatusInfo, getToken]);
+    await fetchSubscriptionData(token);
+  }, [fetchSubscriptionData, getToken]);
 
   return (
     <div className={classNames("flex flex-col gap-4")}>

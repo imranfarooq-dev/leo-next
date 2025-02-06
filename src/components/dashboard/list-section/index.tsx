@@ -98,7 +98,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       setDraggingItemId(null);
     },
-    [getToken, lists],
+    [getToken, lists, updateListOrder],
   );
 
   const fetchUserList = useCallback(
@@ -116,7 +116,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         console.error(error);
       }
     },
-    [getToken],
+    [getToken, setLists],
   );
 
   useEffect(() => {

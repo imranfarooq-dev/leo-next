@@ -8,11 +8,9 @@ import {
 } from "react";
 import Modal from "@/components/ui/Modal";
 import classNames from "classnames";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
 import Image from "next/image";
 import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Button } from "@/components/ui/Button";
-import { SubscriptionAction } from "@/contexts/actions";
 import { SubscriptionPlanCard } from "@/components/common/custom-user-button/subscription/subscription-plan/SubscriptionPlanCard";
 import { CustomPlan, FreePlan } from "@/data/user-profile";
 import {
@@ -32,23 +30,22 @@ import { StripeCheckoutSession } from "@stripe/stripe-js";
 import { StripeCheckoutMode } from "@/shared/constants";
 import { StripeProduct } from "@/types/dashboard";
 import Logo from "@/assets/logo.svg";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
   const [plans, setPlans] = useState<StripeProduct[]>([]);
 
   const {
-    state: { showPricingModal },
-    dispatch,
-  } = useSubscriptionContext();
-
-  const {
-    state: { showInitialPricingModal },
-  } = useSubscriptionContext();
-
-  const {
-    state: { subscription },
-    fetchSubscriptionStatusInfo,
-  } = useSubscriptionContext();
+    showPricingModal,
+    showInitialPricingModal,
+    status,
+    free_plan_status,
+    stripe_price_id,
+    price: subscriptionPrice,
+    fetchSubscriptionData,
+    setPricingModal,
+    setInitialPricingModal,
+  } = useSubscriptionStore();
 
   const { getToken } = useAuth();
 
@@ -64,20 +61,20 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
   }, []);
 
   const handleFreePlan = useCallback(async () => {
-    const token = await getToken();
+    setPricingModal(false);
+    setInitialPricingModal(false);
 
+    const token = await getToken();
     if (!token) return;
 
-    const updatedPlan = await selectFreeSubscriptionPlan(token);
-    if (!updatedPlan) return;
-
-    await fetchSubscriptionStatusInfo();
-    dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
-    dispatch({
-      type: SubscriptionAction.SetInitialPricingModal,
-      payload: false,
-    });
-  }, [fetchSubscriptionStatusInfo, getToken]);
+    await selectFreeSubscriptionPlan(token);
+    await fetchSubscriptionData(token);
+  }, [
+    fetchSubscriptionData,
+    getToken,
+    setInitialPricingModal,
+    setPricingModal,
+  ]);
 
   const handleChangePlan = useCallback(
     async (priceId: string) => {
@@ -119,22 +116,26 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
 
   const handlePlanSelection = useCallback(
     async (priceId: string) => {
-      subscription.status === SubscriptionStatus.Active
+      const token = await getToken();
+
+      if (!token) return;
+
+      status === SubscriptionStatus.Active
         ? await handleChangePlan(priceId)
         : await handleSubscribe(priceId);
 
-      await fetchSubscriptionStatusInfo();
-      dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
-      dispatch({
-        type: SubscriptionAction.SetInitialPricingModal,
-        payload: false,
-      });
+      await fetchSubscriptionData(token);
+      setPricingModal(false);
+      setInitialPricingModal(false);
     },
     [
-      fetchSubscriptionStatusInfo,
+      fetchSubscriptionData,
+      getToken,
       handleChangePlan,
       handleSubscribe,
-      subscription.status,
+      status,
+      setPricingModal,
+      setInitialPricingModal,
     ],
   );
 
@@ -160,54 +161,43 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
   );
 
   const freePlanButtonLabel = useMemo(() => {
-    if (subscription.status === SubscriptionStatus.Active) {
+    if (status === SubscriptionStatus.Active) {
       return "Downgrade Plan";
     }
 
-    if (subscription.free_plan_status === FreePlanStatus.Subscribed) {
+    if (free_plan_status === FreePlanStatus.Subscribed) {
       return "Current plan";
     }
 
     return "Select Plan";
-  }, [subscription.free_plan_status, subscription.status]);
+  }, [free_plan_status, status]);
 
   const subscriptionPlanLabel = useCallback(
     (priceId: string, price: number) => {
-      if (
-        subscription.status === SubscriptionStatus.Active &&
-        subscription.stripe_price_id === priceId
-      ) {
+      if (status === SubscriptionStatus.Active && stripe_price_id === priceId) {
         return "Current plan";
       }
 
       if (
-        subscription.free_plan_status === FreePlanStatus.Subscribed ||
-        parseInt(subscription.price!) < price
+        free_plan_status === FreePlanStatus.Subscribed ||
+        parseInt(subscriptionPrice!) < price
       ) {
         return "Upgrade plan";
       }
 
-      if (parseInt(subscription.price!) > price) {
+      if (parseInt(subscriptionPrice!) > price) {
         return "Downgrade plan";
       }
 
       return "Select plan";
     },
-    [
-      subscription.free_plan_status,
-      subscription.price,
-      subscription.status,
-      subscription.stripe_price_id,
-    ],
+    [free_plan_status, subscriptionPrice, status, stripe_price_id],
   );
 
   const handleCloseModal = useCallback(() => {
-    dispatch({ type: SubscriptionAction.SetPricingModal, payload: false });
-    dispatch({
-      type: SubscriptionAction.SetInitialPricingModal,
-      payload: false,
-    });
-  }, [dispatch]);
+    setPricingModal(false);
+    setInitialPricingModal(false);
+  }, [setInitialPricingModal, setPricingModal]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -263,9 +253,7 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
             plan={FreePlan}
             handleCheckout={handleFreePlan}
             buttonLabel={freePlanButtonLabel}
-            isDisabled={
-              subscription.free_plan_status === FreePlanStatus.Subscribed
-            }
+            isDisabled={free_plan_status === FreePlanStatus.Subscribed}
           />
           {formattedPlans.map((plan: SubscriptionPlan) => (
             <SubscriptionPlanCard
@@ -275,7 +263,7 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
                 plan.priceId as string,
                 parseInt(plan.price as string),
               )}
-              isDisabled={subscription.stripe_price_id === plan.priceId}
+              isDisabled={stripe_price_id === plan.priceId}
               handleCheckout={() => handlePlanSelection(plan.priceId as string)}
             />
           ))}

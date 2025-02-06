@@ -26,11 +26,11 @@ import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { imageUrlToFile } from "@/shared/utils/imageHelper";
 import { updateTranscription } from "@/services/transcription-service";
 import { Document, Image as ImageType } from "@/types/dashboard/index";
-import { DocumentAction, SubscriptionAction } from "@/contexts/actions";
+import { DocumentAction } from "@/contexts/actions";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { Alert } from "@/components/ui/alert";
 import Tick from "@/assets/icon/black-tick.svg";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {};
 
@@ -58,10 +58,11 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     state: { editorMode },
   } = useEditorContext();
   const {
-    state: { credits },
-    dispatch: subscriptionDispatch,
-    fetchSubscriptionStatusInfo,
-  } = useSubscriptionContext();
+    lifetime_credits,
+    monthly_credits,
+    fetchSubscriptionData,
+    setCreditsWarningModal,
+  } = useSubscriptionStore();
   const { resizableRef, dimensions, handleMouseDown } = useResizable({
     horizontalDragDirection: "right",
     size: {
@@ -149,12 +150,14 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       toggleTranscriptionFailed();
       setLoading(false); // Only set loading to false on error
     } finally {
-      fetchSubscriptionStatusInfo();
+      const token = await getToken();
+      if (!token) return;
+      fetchSubscriptionData(token);
       setLoading(false);
     }
   }, [
     dispatch,
-    fetchSubscriptionStatusInfo,
+    fetchSubscriptionData,
     getToken,
     selectedImage,
     showDocumentMetadata,
@@ -163,13 +166,10 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
   const handleTranscribe = useCallback(async () => {
     if (!selectedImage) return;
 
-    const totalCredits = credits.lifetime_credits + credits.monthly_credits;
+    const totalCredits = lifetime_credits + monthly_credits;
 
     if (totalCredits < TRANSCRIBE_COST) {
-      subscriptionDispatch({
-        type: SubscriptionAction.SetCreditsWarningModal,
-        payload: true,
-      });
+      setCreditsWarningModal(true);
       return;
     }
 
@@ -185,12 +185,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
 
     await generateAITranscribe();
   }, [
-    credits.lifetime_credits,
-    credits.monthly_credits,
     generateAITranscribe,
+    lifetime_credits,
+    monthly_credits,
     selectedImage,
-    subscriptionDispatch,
     toggleModal,
+    setCreditsWarningModal,
   ]);
 
   return (

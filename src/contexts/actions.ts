@@ -22,17 +22,6 @@ export enum TableAction {
   ResetTable = "ResetTable",
 }
 
-export enum SubscriptionAction {
-  SetSubscription = "SetSubscription",
-  SetCredits = "SetCredits",
-  SetNumberOfImages = "SetNumberOfImages",
-  SetCreditsWarningModal = "SetCreditsWarningModal",
-  SetStorageWarningModal = "SetStorageWarningModal",
-  SetInitialPricingModal = "SetInitialPricingModal",
-  SetPricingModal = "SetPricingModal",
-  SetNoCreditAlert = "SetNoCreditAlert",
-}
-
 export enum SearchAction {
   SetLoading = "SetLoading",
   SetSearchValue = "SetSearchValue",

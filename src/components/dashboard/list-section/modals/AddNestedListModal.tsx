@@ -68,7 +68,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, lists, name, onClose, parentId]);
+  }, [getToken, name, onClose, parentId, addList]);
 
   return (
     <Modal isOpen={isOpen}>

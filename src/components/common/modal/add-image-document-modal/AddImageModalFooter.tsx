@@ -10,11 +10,11 @@ import {
 import { useAuth } from "@clerk/nextjs";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { AddImageDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
-import { DocumentAction, SubscriptionAction } from "@/contexts/actions";
+import { DocumentAction } from "@/contexts/actions";
 import { addImageToDocument } from "@/services/image-service";
 import { Document, Image } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {};
 
@@ -28,10 +28,14 @@ export const AddImageModalFooter: FunctionComponent<
     dispatch,
   } = useDocumentContext();
   const {
-    state: { credits, numberOfImages },
-    dispatch: subscriptionDispatch,
-    fetchSubscriptionStatusInfo,
-  } = useSubscriptionContext();
+    image_limits,
+    lifetime_credits,
+    monthly_credits,
+    numberOfImages,
+    fetchSubscriptionData,
+    setCreditsWarningModal,
+    setStorageWarningModal,
+  } = useSubscriptionStore();
   const { getToken } = useAuth();
 
   const shouldSubmit = useMemo(() => {
@@ -115,14 +119,16 @@ export const AddImageModalFooter: FunctionComponent<
       } catch (error) {
         console.error(error);
       } finally {
-        fetchSubscriptionStatusInfo();
+        const token = await getToken();
+        if (!token) return;
+        fetchSubscriptionData(token);
         setLoading(false);
       }
     },
     [
       dispatch,
       documents,
-      fetchSubscriptionStatusInfo,
+      fetchSubscriptionData,
       getToken,
       showDocumentMetadata,
     ],
@@ -135,18 +141,16 @@ export const AddImageModalFooter: FunctionComponent<
 
       // Make Sure user have enough credits and storage limit
       const cost = addImageDocument.selectedImages.size * TRANSCRIBE_COST;
-      const currentCredits = credits.monthly_credits + credits.lifetime_credits;
-      const allowedImages = credits.image_limits - numberOfImages;
+      const currentCredits = monthly_credits + lifetime_credits;
+      const allowedImages = image_limits - numberOfImages;
 
       if (currentCredits < cost) {
         dispatch({
           type: DocumentAction.SetShowAddImageDocumentModal,
           payload: false,
         });
-        subscriptionDispatch({
-          type: SubscriptionAction.SetCreditsWarningModal,
-          payload: true,
-        });
+
+        setCreditsWarningModal(true);
         return;
       }
 
@@ -155,10 +159,7 @@ export const AddImageModalFooter: FunctionComponent<
           type: DocumentAction.SetShowAddImageDocumentModal,
           payload: false,
         });
-        subscriptionDispatch({
-          type: SubscriptionAction.SetStorageWarningModal,
-          payload: true,
-        });
+        setStorageWarningModal(true);
         return;
       }
 
@@ -219,13 +220,16 @@ export const AddImageModalFooter: FunctionComponent<
   }, [
     addImageDocument,
     closeModalAndReset,
-    credits,
     dispatch,
     documents,
     getToken,
     handleAddTranscribedImage,
+    image_limits,
+    lifetime_credits,
+    monthly_credits,
     numberOfImages,
-    subscriptionDispatch,
+    setCreditsWarningModal,
+    setStorageWarningModal,
   ]);
 
   const handleNext = useCallback(async () => {

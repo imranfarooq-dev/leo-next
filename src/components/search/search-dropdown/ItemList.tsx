@@ -51,7 +51,7 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
 
       searchDispatch({ type: SearchAction.ResetSearch });
     },
-    [lists, router, searchDispatch],
+    [lists, router, searchDispatch, setSelectedList],
   );
 
   const highlightMatch = useCallback((text: string, search: string) => {

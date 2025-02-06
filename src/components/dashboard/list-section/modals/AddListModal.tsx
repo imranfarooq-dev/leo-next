@@ -61,7 +61,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, lists, name, onClose]);
+  }, [getToken, name, onClose, addList]);
 
   return (
     <Modal isOpen={isOpen}>

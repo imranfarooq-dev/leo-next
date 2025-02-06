@@ -84,7 +84,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       toggleModal("delete");
     }
-  }, [getToken, listId, lists, toggleModal]);
+  }, [getToken, listId, toggleModal, deleteList, updateListOrder]);
   return (
     <div>
       <DropdownMenu.Root>

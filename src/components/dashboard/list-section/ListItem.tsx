@@ -127,7 +127,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleListClick = useCallback(() => {
     setSelectedList(item);
     tableDispatch({ type: TableAction.ResetTable });
-  }, [item, tableDispatch]);
+  }, [item, setSelectedList, tableDispatch]);
 
   const toggleOpenList = useCallback(
     (event: MouseEvent<HTMLImageElement>) => {
@@ -193,7 +193,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
       setChildDraggingId(null);
     },
-    [getToken, item.children, item.id, updateListsRecursively, lists],
+    [getToken, item.children, lists, updateListOrder],
   );
 
   const renderNestedLists = useCallback(

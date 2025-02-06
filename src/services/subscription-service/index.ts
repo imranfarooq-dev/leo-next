@@ -5,6 +5,10 @@ import { handleAxiosError } from "@/shared/utils";
 import { StripeCheckoutMode } from "@/shared/constants";
 import { PaymentMethod, StripeCheckoutSession } from "@stripe/stripe-js";
 import { Credit, Invoice, Subscription } from "@/types/dashboard";
+import {
+  FreePlanStatus,
+  SubscriptionStatus,
+} from "@/types/dashboard/subscription";
 
 export const fetchCheckoutSession = async (
   data: { priceId: string; mode: StripeCheckoutMode },
@@ -62,7 +66,17 @@ export const fetchCreditAndSubscription = async (
   token: string,
   signal?: AbortSignal,
 ): Promise<
-  | { subscription: Subscription; credits: Credit; numberOfImages: number }
+  | {
+      image_limits: number;
+      lifetime_credits: number;
+      monthly_credits: number;
+      free_plan_status: FreePlanStatus;
+      numberOfImages: number;
+      status: SubscriptionStatus;
+      stripe_price_id: string;
+      current_period_end: string;
+      price: string;
+    }
   | undefined
 > => {
   try {
@@ -238,11 +252,7 @@ export const selectFreeSubscriptionPlan = async (
         response.data?.message || "Failed to update subscription",
       );
     }
-
-    const responseData = response.data;
     toast.success("Updated subscription");
-
-    return responseData.freePlan;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

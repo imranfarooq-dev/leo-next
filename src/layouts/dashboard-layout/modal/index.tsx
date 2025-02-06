@@ -2,8 +2,7 @@ import { FunctionComponent, PropsWithChildren, useCallback } from "react";
 import { DocumentModal } from "@/components/common/modal/document-modal/DocumentModal";
 import { AddImageDocumentModal } from "@/components/common/modal/add-image-document-modal/AddImageDocumentModal";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
-import { SubscriptionAction } from "@/contexts/actions";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { PricingModal } from "@/components/common/modal/pricing-modal";
 
 type Props = {};
@@ -12,25 +11,22 @@ export const DashboardModal: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
   const {
-    state: { showStorageWarningModal, showCreditsWarningModal },
-    dispatch,
-  } = useSubscriptionContext();
+    showStorageWarningModal,
+    showCreditsWarningModal,
+    setStorageWarningModal,
+    setCreditsWarningModal,
+    setPricingModal,
+  } = useSubscriptionStore();
 
   const handleClose = useCallback(() => {
-    dispatch({
-      type: SubscriptionAction.SetStorageWarningModal,
-      payload: false,
-    });
-    dispatch({
-      type: SubscriptionAction.SetCreditsWarningModal,
-      payload: false,
-    });
-  }, [dispatch]);
+    setStorageWarningModal(false);
+    setCreditsWarningModal(false);
+  }, [setStorageWarningModal, setCreditsWarningModal]);
 
   const handleUpgradePlan = useCallback(() => {
     handleClose();
-    dispatch({ type: SubscriptionAction.SetPricingModal, payload: true });
-  }, [dispatch, handleClose]);
+    setPricingModal(true);
+  }, [handleClose, setPricingModal]);
 
   return (
     <div>

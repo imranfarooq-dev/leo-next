@@ -15,13 +15,13 @@ import {
 } from "react";
 import { Document, Image as ImageType } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
-import { DocumentAction, SubscriptionAction } from "@/contexts/actions";
+import { DocumentAction } from "@/contexts/actions";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { Table } from "@tanstack/react-table";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { TRANSCRIBE_COST } from "@/shared/constants";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { ImageSummary } from "@/types/dashboard/image";
 
@@ -45,10 +45,11 @@ export const DocumentTableHeader: FunctionComponent<
     dispatch,
   } = useDocumentContext();
   const {
-    state: { credits },
-    dispatch: subscriptionDispatch,
-    fetchSubscriptionStatusInfo,
-  } = useSubscriptionContext();
+    lifetime_credits,
+    monthly_credits,
+    fetchSubscriptionData,
+    setCreditsWarningModal,
+  } = useSubscriptionStore();
 
   const { getToken } = useAuth();
 
@@ -106,9 +107,11 @@ export const DocumentTableHeader: FunctionComponent<
     } catch (error) {
       console.error(error);
     } finally {
-      fetchSubscriptionStatusInfo();
+      const token = await getToken();
+      if (!token) return;
+      fetchSubscriptionData(token);
     }
-  }, [dispatch, documents, fetchSubscriptionStatusInfo, getToken, tableRef]);
+  }, [dispatch, documents, fetchSubscriptionData, getToken, tableRef]);
 
   const handleTranscription = useCallback(() => {
     if (!tableRef.current) return;
@@ -136,13 +139,10 @@ export const DocumentTableHeader: FunctionComponent<
     ).length;
     const imageToBeTranscribed = nonTranscribedImages.length;
     const cost = imageToBeTranscribed * TRANSCRIBE_COST;
-    const currentCredits = credits.monthly_credits + credits.lifetime_credits;
+    const currentCredits = monthly_credits + lifetime_credits;
 
     if (currentCredits < cost) {
-      subscriptionDispatch({
-        type: SubscriptionAction.SetCreditsWarningModal,
-        payload: true,
-      });
+      setCreditsWarningModal(true);
       return;
     }
 
@@ -156,9 +156,9 @@ export const DocumentTableHeader: FunctionComponent<
     handleTranscribeSelectedDocument();
   }, [
     handleTranscribeSelectedDocument,
-    credits.lifetime_credits,
-    credits.monthly_credits,
-    subscriptionDispatch,
+    lifetime_credits,
+    monthly_credits,
+    setCreditsWarningModal,
     tableRef,
   ]);
 

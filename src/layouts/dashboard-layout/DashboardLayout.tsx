@@ -15,7 +15,6 @@ import { ListSection } from "@/components/dashboard/list-section";
 import { CustomUserButton } from "@/components/common/custom-user-button";
 import { AllDocumentButton } from "@/layouts/dashboard-layout/AllDocumentButton";
 import { SearchInput } from "@/layouts/dashboard-layout/search";
-import { SubscriptionProvider } from "@/contexts/useSubscriptionContext";
 import { DashboardModal } from "@/layouts/dashboard-layout/modal";
 import { SearchProvider } from "@/contexts/useSearchContext";
 import { useResizable } from "@/hooks/useResizable";
@@ -24,6 +23,7 @@ import { Loader } from "@/components/ui/loader";
 import { useEffect, useState } from "react";
 import { MobileWarningModal } from "@/components/common/modal/mobile-warning-modal";
 import { BetaBanner } from "@/components/dashboard/beta-banner";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {
   page: DashboardLayoutPage;
@@ -35,6 +35,59 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
   page,
   position = "left",
 }) => {
+  const { getToken } = useAuth();
+  const { fetchSubscriptionData } = useSubscriptionStore();
+  const [isInitialFetchDone, setIsInitialFetchDone] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isMounted = true;
+
+    const fetchData = async () => {
+      let retryCount = 0;
+      const maxRetries = 10;
+      const retryDelay = 500;
+
+      while (retryCount < maxRetries && isMounted) {
+        try {
+          const token = await getToken();
+          if (!token) {
+            retryCount++;
+            await new Promise((resolve) => setTimeout(resolve, retryDelay));
+            continue;
+          }
+
+          const success = await fetchSubscriptionData(token, controller.signal);
+
+          if (success && isMounted) {
+            setIsInitialFetchDone(true);
+            return;
+          }
+
+          retryCount++;
+          await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        } catch (error) {
+          if (!isMounted) return;
+          retryCount++;
+          await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        }
+      }
+
+      if (isMounted) {
+        console.error("Max retries reached, unable to fetch subscription data");
+      }
+    };
+
+    if (!isInitialFetchDone) {
+      fetchData();
+    }
+
+    return () => {
+      isMounted = false;
+      controller.abort();
+    };
+  }, [getToken, fetchSubscriptionData, isInitialFetchDone]);
+
   const { resizableRef, dimensions, handleMouseDown } = useResizable({
     horizontalDragDirection: position,
     size: {
@@ -79,7 +132,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
   }
 
   return (
-    <SubscriptionProvider>
+    <>
       <SearchProvider>
         <DocumentProvider>
           <TableProvider>
@@ -185,6 +238,6 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
         isOpen={showMobileWarning}
         onClose={() => setShowMobileWarning(false)}
       />
-    </SubscriptionProvider>
+    </>
   );
 };

@@ -12,7 +12,7 @@ import { SubscriptionPlanSection } from "@/components/common/custom-user-button/
 import { CancelSubscription } from "@/components/common/custom-user-button/subscription/cancel-subscription";
 import { fetchPricing } from "@/services/subscription-service";
 import { StripeProduct, SubscriptionStatus } from "@/types/dashboard";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {};
 
@@ -24,9 +24,7 @@ export const SubscriptionContent: FunctionComponent<
     lifetimeCredit: StripeProduct[];
   }>({ plan: [], lifetimeCredit: [] });
 
-  const {
-    state: { subscription },
-  } = useSubscriptionContext();
+  const { status } = useSubscriptionStore();
 
   const fetchStripeProducts = useCallback(async (signal: AbortSignal) => {
     const stripeProduct = await fetchPricing(signal);
@@ -56,9 +54,7 @@ export const SubscriptionContent: FunctionComponent<
         lifetimeCredits={products.lifetimeCredit}
       />
       <SubscriptionPlanSection plans={products.plan} />
-      {subscription.status === SubscriptionStatus.Active && (
-        <CancelSubscription />
-      )}
+      {status === SubscriptionStatus.Active && <CancelSubscription />}
     </div>
   );
 };

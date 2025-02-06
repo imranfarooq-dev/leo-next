@@ -3,17 +3,15 @@ import Image from "next/image";
 import { FunctionComponent, useCallback } from "react";
 import AlertInfo from "@/assets/icon/alert-info.svg";
 import { Button } from "@/components/ui/Button";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
-import { SubscriptionAction } from "@/contexts/actions";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = {};
 
 export const NoCreditAlert: FunctionComponent<Props> = () => {
-  const { dispatch } = useSubscriptionContext();
-
+  const { setPricingModal } = useSubscriptionStore();
   const handleUpgradeClick = useCallback(() => {
-    dispatch({ type: SubscriptionAction.SetPricingModal, payload: true });
-  }, [dispatch]);
+    setPricingModal(true);
+  }, [setPricingModal]);
 
   return (
     <div

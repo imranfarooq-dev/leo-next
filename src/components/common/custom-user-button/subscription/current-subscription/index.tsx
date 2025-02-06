@@ -1,10 +1,10 @@
 import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { SubscriptionList } from "@/components/common/custom-user-button/subscription/current-subscription/SubscriptionList";
-import { useSubscriptionContext } from "@/contexts/useSubscriptionContext";
 import { StripeProduct, SubscriptionStatus } from "@/types/dashboard";
 import { FreePlan } from "@/shared/constants";
 import { FreePlanStatus } from "@/types/dashboard/subscription";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type Props = { plans: StripeProduct[] };
 
@@ -12,35 +12,36 @@ export const CurrentSubscriptionSection: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ plans }) => {
   const {
-    state: { credits, subscription, numberOfImages },
-  } = useSubscriptionContext();
+    lifetime_credits,
+    monthly_credits,
+    numberOfImages,
+    status,
+    free_plan_status,
+    stripe_price_id,
+    current_period_end,
+    price,
+  } = useSubscriptionStore();
 
   const currentPlanName = useMemo(() => {
-    if (subscription.status === SubscriptionStatus.Active) {
-      return plans.find(
-        (plan) => plan?.default_price?.id === subscription.stripe_price_id,
-      )?.name;
+    if (status === SubscriptionStatus.Active) {
+      return plans.find((plan) => plan?.default_price?.id === stripe_price_id)
+        ?.name;
     }
 
-    if (subscription.free_plan_status === FreePlanStatus.Subscribed) {
+    if (free_plan_status === FreePlanStatus.Subscribed) {
       return "Free plan";
     }
 
     return "Not subscribed";
-  }, [
-    plans,
-    subscription.free_plan_status,
-    subscription.status,
-    subscription.stripe_price_id,
-  ]);
+  }, [plans, free_plan_status, status, stripe_price_id]);
 
   const currentPlanFeatures = useMemo(() => {
-    if (subscription.status !== SubscriptionStatus.Active) {
+    if (status !== SubscriptionStatus.Active) {
       return FreePlan;
     }
 
     const subscribedPlan = plans.find(
-      (plan) => plan?.default_price?.id === subscription.stripe_price_id,
+      (plan) => plan?.default_price?.id === stripe_price_id,
     )?.metadata;
 
     return {
@@ -48,7 +49,7 @@ export const CurrentSubscriptionSection: FunctionComponent<
       monthly_credits: subscribedPlan?.monthly_credit,
       storage_limit: subscribedPlan?.storage_limit,
     };
-  }, [plans, subscription]);
+  }, [plans, stripe_price_id, status]);
 
   return (
     <div className={classNames("flex flex-col gap-5")}>
@@ -66,14 +67,14 @@ export const CurrentSubscriptionSection: FunctionComponent<
             <SubscriptionList
               item={{
                 label: "Remaining credits this month:",
-                currentValue: credits.monthly_credits.toString(),
+                currentValue: monthly_credits.toString(),
                 value: `/${currentPlanFeatures.monthly_credits}`,
               }}
             />
             <SubscriptionList
               item={{
                 label: "Remaining lifetime credits:",
-                currentValue: credits.lifetime_credits.toString(),
+                currentValue: lifetime_credits.toString(),
               }}
             />
             <SubscriptionList
@@ -89,17 +90,15 @@ export const CurrentSubscriptionSection: FunctionComponent<
               item={{
                 label: "Next invoice date:",
                 currentValue:
-                  subscription.status === SubscriptionStatus.Active
-                    ? new Date(subscription.current_period_end!).toDateString()
+                  status === SubscriptionStatus.Active
+                    ? new Date(current_period_end!).toDateString()
                     : "-",
               }}
             />
             <SubscriptionList
               item={{
                 label: "Next invoice amount:",
-                currentValue: subscription.price
-                  ? subscription.price.toString()
-                  : "-",
+                currentValue: price ? price.toString() : "-",
               }}
             />
           </div>
