@@ -40,9 +40,7 @@ export const SubscriptionPlanSection: FunctionComponent<
 
     if (!token) return;
 
-    const updatedPlan = await selectFreeSubscriptionPlan(token);
-    if (!updatedPlan) return;
-
+    await selectFreeSubscriptionPlan(token);
     await fetchSubscriptionData(token);
   }, [fetchSubscriptionData, getToken]);
 
