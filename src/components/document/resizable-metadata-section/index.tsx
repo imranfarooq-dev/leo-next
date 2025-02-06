@@ -83,6 +83,7 @@ export const ResizableMetaDataSection: FunctionComponent<
               src={VerticalMove}
               alt={"vertical-move-icon"}
               className={classNames("rotate-180")}
+              unoptimized={true}
             />
           </div>
         </div>
@@ -100,7 +101,7 @@ export const ResizableMetaDataSection: FunctionComponent<
           variant={"icon"}
           onClick={toggleOpen}
         >
-          <Image src={ChevronRight} alt={"chevron-right"} />
+          <Image src={ChevronRight} alt={"chevron-right"} unoptimized={true} />
         </Button>
       </ToolTip>
     </div>

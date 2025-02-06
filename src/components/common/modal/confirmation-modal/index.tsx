@@ -42,7 +42,9 @@ export const ConfirmationModal: FunctionComponent<PropsWithChildren<Props>> = ({
         <div className={classNames("flex flex-col gap-2")}>
           <div className={classNames("flex items-start justify-between gap-3")}>
             <div className={classNames("flex gap-2")}>
-              {showIcon && <Image src={Warning} alt={"warning-icon"} />}
+              {showIcon && (
+                <Image src={Warning} alt={"warning-icon"} unoptimized={true} />
+              )}
               <p
                 className={classNames("text-left text-2xl font-bold leading-8")}
               >
@@ -54,7 +56,11 @@ export const ConfirmationModal: FunctionComponent<PropsWithChildren<Props>> = ({
               className={classNames("!p-1")}
               onClick={handleClose}
             >
-              <Image src={MutedCross} alt={"muted-cross-icon"} />
+              <Image
+                src={MutedCross}
+                alt={"muted-cross-icon"}
+                unoptimized={true}
+              />
             </Button>
           </div>
           <p

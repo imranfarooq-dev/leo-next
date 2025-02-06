@@ -18,7 +18,7 @@ export const NoDocument: FunctionComponent<PropsWithChildren<Props>> = () => {
 
   return (
     <div className={classNames("flex flex-col items-center gap-5")}>
-      <Image src={Document} alt={"document-icon"} />
+      <Image src={Document} alt={"document-icon"} unoptimized={true} />
       <div className={classNames("mt-1 flex flex-col gap-2 text-center")}>
         <p className={classNames("font-semibold")}>No items here yet</p>
         <p className={classNames("text-sm text-muted")}>
@@ -37,6 +37,7 @@ export const NoDocument: FunctionComponent<PropsWithChildren<Props>> = () => {
           className={"fill-white"}
           height={20}
           width={20}
+          unoptimized={true}
         />
         New item
       </Button>

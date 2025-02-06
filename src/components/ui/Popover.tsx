@@ -20,6 +20,7 @@ export const Popover: FunctionComponent<PropsWithChildren<Props>> = ({
           width={20}
           height={20}
           className={classNames("cursor-pointer")}
+          unoptimized={true}
         />
       </HoverCard.Trigger>
       <HoverCard.Portal>

@@ -101,7 +101,7 @@ export const VersionHistory: FunctionComponent<
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <div className={classNames("cursor-pointer rounded-lg border p-2")}>
-            <Image src={History} alt={"history-icon"} />
+            <Image src={History} alt={"history-icon"} unoptimized={true} />
           </div>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -118,7 +118,11 @@ export const VersionHistory: FunctionComponent<
             <div className={classNames("flex flex-col")}>
               {showRestore && (
                 <div className={classNames("flex gap-3")}>
-                  <Image src={CurrentVersion} alt={"current-version"} />
+                  <Image
+                    src={CurrentVersion}
+                    alt={"current-version"}
+                    unoptimized={true}
+                  />
                   <p className={classNames("text-sm text-light-subtle")}>
                     Current version
                   </p>
@@ -129,6 +133,7 @@ export const VersionHistory: FunctionComponent<
                   src={OriginalVersion}
                   alt={"original-version"}
                   width={32}
+                  unoptimized={true}
                 />
                 <div className={classNames("flex gap-2")}>
                   <div className={classNames("flex flex-1 flex-col")}>
@@ -152,6 +157,7 @@ export const VersionHistory: FunctionComponent<
                         alt={"refresh-icon"}
                         width={20}
                         height={20}
+                        unoptimized={true}
                       />
                       Restore
                     </Button>

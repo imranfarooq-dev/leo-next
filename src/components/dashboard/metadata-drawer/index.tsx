@@ -66,6 +66,7 @@ export const MetaDataDrawer: FunctionComponent<
             src={VerticalMove}
             alt={"vertical-move-icon"}
             className={classNames("rotate-180")}
+            unoptimized={true}
           />
         </div>
       </div>

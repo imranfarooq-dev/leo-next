@@ -61,7 +61,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
         disabled={isDisabled}
         onClick={handleExportClick}
       >
-        <Image src={MutedExport} alt={"muted-export"} />
+        <Image src={MutedExport} alt={"muted-export"} unoptimized={true} />
         Export
       </Button>
       <div className={classNames("flex gap-3")}>
@@ -70,7 +70,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
           onClick={handleTranscribe}
           className={classNames("flex items-center gap-1.5 px-5 py-2 text-sm")}
         >
-          <Image src={AI} alt={"ai-icon"} />
+          <Image src={AI} alt={"ai-icon"} unoptimized={true} />
           Transcribe
         </Button>
         <VersionHistory />

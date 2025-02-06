@@ -53,6 +53,7 @@ export const HeroSection: FunctionComponent<PropsWithChildren<Props>> = () => {
                 alt={"chevron-right"}
                 width={24}
                 height={24}
+                unoptimized={true}
               />
             </div>
           </Button>

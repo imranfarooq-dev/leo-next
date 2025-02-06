@@ -38,6 +38,7 @@ export const DocumentsLoader: FunctionComponent<
         alt="Loading..."
         width={100}
         height={100}
+        unoptimized={true}
       />
       <p
         className={classNames("max-w-48 text-center font-normal text-primary")}

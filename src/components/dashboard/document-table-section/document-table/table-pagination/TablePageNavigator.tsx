@@ -16,7 +16,7 @@ type Props = {
   table: Table<Document>;
 };
 
-const ellipsisIcon = <Image src={More} alt={"more-icon"} />;
+const ellipsisIcon = <Image src={More} alt={"more-icon"} unoptimized={true} />;
 
 export const TablePageNavigator: FunctionComponent<
   PropsWithChildren<Props>
@@ -72,7 +72,11 @@ export const TablePageNavigator: FunctionComponent<
           " hover:bg-light-foreground ",
         )}
       >
-        <Image src={MutedChevronLeft} alt={"muted-chevron-left-icon"} />
+        <Image
+          src={MutedChevronLeft}
+          alt={"muted-chevron-left-icon"}
+          unoptimized={true}
+        />
       </Button>
       {pageNumbers.map((pageNumber, index) =>
         pageNumber === ellipsisIcon ? (
@@ -112,6 +116,7 @@ export const TablePageNavigator: FunctionComponent<
           src={MutedChevronLeft}
           alt={"muted-chevron-left-icon"}
           className={classNames("rotate-180")}
+          unoptimized={true}
         />
       </Button>
     </div>

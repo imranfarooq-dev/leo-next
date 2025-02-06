@@ -112,6 +112,7 @@ export const PricingCard: FunctionComponent<PropsWithChildren<Props>> = ({
               alt={"tick"}
               width={16}
               height={16}
+              unoptimized={true}
             />
             <p
               className={classNames({

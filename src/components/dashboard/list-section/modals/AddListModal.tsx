@@ -78,6 +78,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
               alt={"muted-cross"}
               height={20}
               width={20}
+              unoptimized={true}
             />
           </Button>
         </div>

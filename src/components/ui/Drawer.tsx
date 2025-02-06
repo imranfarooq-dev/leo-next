@@ -67,6 +67,7 @@ export const Drawer: FunctionComponent<PropsWithChildren<Props>> = ({
             alt={"vertical-move-icon"}
             className="cursor-col-resize"
             onMouseDown={handleMouseDown}
+            unoptimized={true}
           />
         </div>
       )}

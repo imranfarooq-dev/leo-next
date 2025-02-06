@@ -36,7 +36,13 @@ const AdditionalMetadata: FunctionComponent<PropsWithChildren<Props>> = ({
           className={classNames("text-muted-secondary")}
           onClick={toggleDropdown}
         >
-          <Image src={crossIcon} alt="close-icon" width={20} height={20} />
+          <Image
+            src={crossIcon}
+            alt="close-icon"
+            width={20}
+            height={20}
+            unoptimized={true}
+          />
         </Button>
       </div>
       <div className={classNames("w-full space-y-3")}>
@@ -58,7 +64,12 @@ const AdditionalMetadata: FunctionComponent<PropsWithChildren<Props>> = ({
               )}
               onClick={() => handleAddFields(field)}
             >
-              <Image src={addIcon} alt="Add" className="h-4 w-4" />
+              <Image
+                src={addIcon}
+                alt="Add"
+                className="h-4 w-4"
+                unoptimized={true}
+              />
               Add
             </button>
           </div>

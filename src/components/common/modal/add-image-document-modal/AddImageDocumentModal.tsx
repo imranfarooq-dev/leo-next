@@ -37,7 +37,11 @@ export const AddImageDocumentModal = () => {
             className={classNames("!p-1")}
             onClick={closeDocumentModal}
           >
-            <Image src={MutedCross} alt={"muted-cross-icon"} />
+            <Image
+              src={MutedCross}
+              alt={"muted-cross-icon"}
+              unoptimized={true}
+            />
           </Button>
         </div>
         <p className={classNames("text-left text-sm font-normal text-muted")}>

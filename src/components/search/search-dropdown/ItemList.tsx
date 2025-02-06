@@ -84,6 +84,7 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
         alt={"list-icon"}
         width={20}
         height={20}
+        unoptimized={true}
       />
       <p>{highlightMatch(item.name, searchValue)}</p>
     </div>

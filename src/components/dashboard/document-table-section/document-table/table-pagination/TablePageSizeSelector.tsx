@@ -39,6 +39,7 @@ export const TablePageSizeSelector: FunctionComponent<
               className={classNames("transition-transform duration-200", {
                 "rotate-180": isPageSizeDropdownOpen,
               })}
+              unoptimized={true}
             />
           </div>
         </DropdownMenu.Trigger>

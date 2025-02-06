@@ -24,7 +24,13 @@ export const ListChip: FunctionComponent<PropsWithChildren<Props>> = ({
           onClick={handleDelete}
           className={classNames("min-w-4 hover:cursor-pointer")}
         >
-          <Image src={MutedCross} alt={"muted-cross"} height={16} width={16} />
+          <Image
+            src={MutedCross}
+            alt={"muted-cross"}
+            height={16}
+            width={16}
+            unoptimized={true}
+          />
         </div>
       )}
     </div>

@@ -226,7 +226,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("bold"),
               })}
             >
-              <Image src={Bold} alt={"bold-icon"} />
+              <Image src={Bold} alt={"bold-icon"} unoptimized={true} />
             </Button>
           </ToolTip>
           <ToolTip label={"Italic"}>
@@ -237,7 +237,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("italic"),
               })}
             >
-              <Image src={Italic} alt={"italic-icon"} />
+              <Image src={Italic} alt={"italic-icon"} unoptimized={true} />
             </Button>
           </ToolTip>
           <ToolTip label={"Underline"}>
@@ -248,7 +248,11 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("underline"),
               })}
             >
-              <Image src={Underline} alt={"underline-icon"} />
+              <Image
+                src={Underline}
+                alt={"underline-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Strikethrough"}>
@@ -259,7 +263,11 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("strike"),
               })}
             >
-              <Image src={Strikethrough} alt={"strikethrough-icon"} />
+              <Image
+                src={Strikethrough}
+                alt={"strikethrough-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
         </div>
@@ -272,7 +280,11 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("superscript"),
               })}
             >
-              <Image src={Superscript} alt={"superscript-icon"} />
+              <Image
+                src={Superscript}
+                alt={"superscript-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
         </div>
@@ -285,7 +297,11 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("bulletList"),
               })}
             >
-              <Image src={BulletList} alt={"bullet-list-icon"} />
+              <Image
+                src={BulletList}
+                alt={"bullet-list-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Ordered List"}>
@@ -296,17 +312,29 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("orderedList"),
               })}
             >
-              <Image src={NumberList} alt={"number-list-icon"} />
+              <Image
+                src={NumberList}
+                alt={"number-list-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Increase Indent"}>
             <Button variant={"icon"} onClick={handleIncreaseIndent}>
-              <Image src={IncreaseIndent} alt={"increase-indent-icon"} />
+              <Image
+                src={IncreaseIndent}
+                alt={"increase-indent-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Decrease Indent"}>
             <Button variant={"icon"} onClick={handleDecreaseIndent}>
-              <Image src={DecreaseIndent} alt={"decrease-indent-icon"} />
+              <Image
+                src={DecreaseIndent}
+                alt={"decrease-indent-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
         </div>
@@ -319,44 +347,64 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 "bg-light-foreground": editor.isActive("link"),
               })}
             >
-              <Image src={StrokeLink} alt={"stroke-link-icon"} />
+              <Image
+                src={StrokeLink}
+                alt={"stroke-link-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Unlink"}>
             <Button variant={"icon"} onClick={handleUnsetLink}>
-              <Image src={StrokeUnlink} alt={"stroke-unlink-icon"} />
+              <Image
+                src={StrokeUnlink}
+                alt={"stroke-unlink-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
         </div>
         <div className={classNames("flex flex-row gap-[1px]")}>
           <ToolTip label={"Add Table"}>
             <Button variant={"icon"} onClick={handleInsertTable}>
-              <Image src={Table} alt={"table-icon"} />
+              <Image src={Table} alt={"table-icon"} unoptimized={true} />
             </Button>
           </ToolTip>
           <ToolTip label={"Delete Table"}>
             <Button variant={"icon"} onClick={handleDeleteTable}>
-              <Image src={DeleteTable} alt={"table-icon"} />
+              <Image src={DeleteTable} alt={"table-icon"} unoptimized={true} />
             </Button>
           </ToolTip>
           <ToolTip label={"Insert Row Above"}>
             <Button variant={"icon"} onClick={handleAddRowBefore}>
-              <Image src={ArrowUpLine} alt={"table-icon"} />
+              <Image src={ArrowUpLine} alt={"table-icon"} unoptimized={true} />
             </Button>
           </ToolTip>
           <ToolTip label={"Insert Row Below"}>
             <Button variant={"icon"} onClick={handleAddRowAfter}>
-              <Image src={ArrowDownLine} alt={"table-icon"} />
+              <Image
+                src={ArrowDownLine}
+                alt={"table-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Insert Column Right"}>
             <Button variant={"icon"} onClick={handleAddColumnAfter}>
-              <Image src={ArrowRightLine} alt={"table-icon"} />
+              <Image
+                src={ArrowRightLine}
+                alt={"table-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Insert Column Left"}>
             <Button variant={"icon"} onClick={handleAddColumnBefore}>
-              <Image src={ArrowLeftLine} alt={"table-icon"} />
+              <Image
+                src={ArrowLeftLine}
+                alt={"table-icon"}
+                unoptimized={true}
+              />
             </Button>
           </ToolTip>
           <ToolTip label={"Delete Row"}>
@@ -366,6 +414,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 alt={"table-icon"}
                 width={16}
                 height={16}
+                unoptimized={true}
               />
             </Button>
           </ToolTip>
@@ -376,6 +425,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
                 alt={"table-icon"}
                 width={16}
                 height={16}
+                unoptimized={true}
               />
             </Button>
           </ToolTip>

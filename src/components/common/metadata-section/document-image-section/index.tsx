@@ -129,7 +129,13 @@ export const DocumentImageSection: FunctionComponent<
       {/*Header*/}
       <div className={classNames("flex justify-between")}>
         <div className={classNames("flex items-center gap-2")}>
-          <Image src={ImageIcon} alt={"image-icon"} width={20} height={20} />
+          <Image
+            src={ImageIcon}
+            alt={"image-icon"}
+            width={20}
+            height={20}
+            unoptimized={true}
+          />
           <p className={classNames("text-sm font-normal")}>Images</p>
           <p
             className={classNames(
@@ -148,6 +154,7 @@ export const DocumentImageSection: FunctionComponent<
             src={BlackAdd}
             alt={"black-add-icon"}
             className={classNames("m-1 cursor-pointer hover:rounded-lg")}
+            unoptimized={true}
           />
         </Button>
       </div>

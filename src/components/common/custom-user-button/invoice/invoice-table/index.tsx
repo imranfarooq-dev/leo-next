@@ -74,6 +74,7 @@ const columns = [
           alt={"download-file"}
           width={20}
           height={20}
+          unoptimized={true}
         />
       </a>
     ),

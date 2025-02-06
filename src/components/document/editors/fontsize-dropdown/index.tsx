@@ -75,6 +75,7 @@ export const FontSizeDropdown: FunctionComponent<FontSizeDropdownProps> = ({
                     src={BlackTick}
                     alt="selected"
                     className={classNames("ml-2")}
+                    unoptimized={true}
                   />
                 )}
               </DropdownMenu.Item>

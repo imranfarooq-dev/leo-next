@@ -24,7 +24,13 @@ export const DocumentListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         { "bg-light-foreground": isSelected },
       )}
     >
-      <Image src={File} alt={"document-icon"} width={20} height={20} />
+      <Image
+        src={File}
+        alt={"document-icon"}
+        width={20}
+        height={20}
+        unoptimized={true}
+      />
       <p className={classNames("flex-1 text-sm font-semibold")}>{label}</p>
       <p className={classNames("text-sm text-muted")}>{`(${count})`}</p>
     </div>

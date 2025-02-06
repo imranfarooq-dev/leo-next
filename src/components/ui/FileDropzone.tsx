@@ -65,6 +65,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
         alt={"muted-upload-image-icon"}
         width={40}
         height={40}
+        unoptimized={true}
       />
       <p className={classNames("text-sm font-medium text-muted-secondary")}>
         Drag and drop images or{" "}

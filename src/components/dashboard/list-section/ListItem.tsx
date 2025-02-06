@@ -264,7 +264,13 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
             "cursor-grab opacity-0 active:cursor-grabbing group-hover:opacity-100",
           )}
         >
-          <Image src={DragHandle} alt="drag handle" width={16} height={16} />
+          <Image
+            src={DragHandle}
+            alt="drag handle"
+            width={16}
+            height={16}
+            unoptimized={true}
+          />
         </div>
         <p
           style={{
@@ -289,6 +295,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
                 "rotate-180": isListOpen,
               })}
               onClick={toggleOpenList}
+              unoptimized={true}
             />
           )}
         </div>

@@ -148,6 +148,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
                 "rotate-180": openListDropdown,
               },
             )}
+            unoptimized={true}
           />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>

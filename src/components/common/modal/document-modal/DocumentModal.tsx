@@ -47,7 +47,11 @@ export const DocumentModal: FunctionComponent<
             className={classNames("!p-1")}
             onClick={closeDocumentModal}
           >
-            <Image src={MutedCross} alt={"muted-cross-icon"} />
+            <Image
+              src={MutedCross}
+              alt={"muted-cross-icon"}
+              unoptimized={true}
+            />
           </Button>
         </div>
         {/*Body*/}

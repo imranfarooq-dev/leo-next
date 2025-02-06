@@ -208,6 +208,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
             src={VerticalMove}
             alt={"vertical-move-icon"}
             className={classNames("rotate-180")}
+            unoptimized={true}
           />
         </div>
       </div>
@@ -293,15 +294,15 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
             </p>
             <div className={classNames("flex flex-col gap-2 font-normal")}>
               <div className={classNames("flex gap-3 font-normal")}>
-                <Image src={Tick} alt={"black-tick"} />
+                <Image src={Tick} alt={"black-tick"} unoptimized={true} />
                 <p>Make sure the image is clear and legible</p>
               </div>
               <div className={classNames("text-normal flex gap-3")}>
-                <Image src={Tick} alt={"black-tick"} />
+                <Image src={Tick} alt={"black-tick"} unoptimized={true} />
                 <p>Try cropping out any background around the page</p>
               </div>
               <div className={classNames("text-normal flex gap-3")}>
-                <Image src={Tick} alt={"black-tick"} />
+                <Image src={Tick} alt={"black-tick"} unoptimized={true} />
                 <p>Try cropping the image into smaller chunks of text</p>
               </div>
             </div>

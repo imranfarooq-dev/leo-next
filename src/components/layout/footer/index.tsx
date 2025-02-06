@@ -40,6 +40,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
                 width={24}
                 height={24}
                 className={classNames("m-2")}
+                unoptimized={true}
               />
             ))}
           </div>

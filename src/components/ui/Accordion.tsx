@@ -36,6 +36,7 @@ export const Accordion: FunctionComponent<PropsWithChildren<Props>> = ({
               "origin-center transform fill-gray-400 transition duration-200 ease-out",
               { "!rotate-180": isActive },
             )}
+            unoptimized={true}
           />
         </button>
       </h2>

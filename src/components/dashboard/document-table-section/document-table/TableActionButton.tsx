@@ -159,7 +159,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
               "rounded-lg p-3 px-1 py-1 font-semibold hover:bg-light-tertiary focus:outline-none",
             )}
           >
-            <Image src={More} alt={"more-icon"} />
+            <Image src={More} alt={"more-icon"} unoptimized={true} />
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -186,6 +186,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
                     alt={item.alt}
                     height={20}
                     width={20}
+                    unoptimized={true}
                   />
                   <p className={classNames("text-sm font-medium")}>
                     {item.label}

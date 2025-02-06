@@ -380,7 +380,13 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
           "flex max-w-fit cursor-pointer items-center gap-2 self-end rounded-lg p-2 text-primary hover:bg-light-foreground",
         )}
       >
-        <Image src={Save} alt={"save-icon"} width={20} height={20} />
+        <Image
+          src={Save}
+          alt={"save-icon"}
+          width={20}
+          height={20}
+          unoptimized={true}
+        />
         Save
       </div>
     </div>

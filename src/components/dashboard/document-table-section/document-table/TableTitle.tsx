@@ -21,6 +21,7 @@ export const TableTitle: FunctionComponent<PropsWithChildren<Props>> = ({
             fill
             className={classNames("rounded object-cover")}
             sizes="24px"
+            unoptimized={true}
           />
         </div>
       )}

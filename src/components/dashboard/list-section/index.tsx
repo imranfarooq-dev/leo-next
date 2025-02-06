@@ -137,7 +137,13 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
           onClick={toggleAddListModal}
           className={classNames("hover:bg-light-foreground")}
         >
-          <Image src={AddIcon} alt="add-icon" width={20} height={20} />
+          <Image
+            src={AddIcon}
+            alt="add-icon"
+            width={20}
+            height={20}
+            unoptimized={true}
+          />
         </Button>
       </div>
 

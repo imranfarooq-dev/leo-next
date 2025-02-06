@@ -19,9 +19,15 @@ export const NoCreditAlert: FunctionComponent<Props> = () => {
         "flex items-center gap-4 rounded-lg border border-error bg-error-secondary p-3 text-error",
       )}
     >
-      <Image src={AlertInfo} alt={"logo"} width={20} height={20} />
+      <Image
+        src={AlertInfo}
+        alt={"logo"}
+        width={20}
+        height={20}
+        unoptimized={true}
+      />
       <div className={classNames("flex flex-1 flex-col gap-1 text-sm")}>
-        <p className={classNames("font-bold")}>You have 0 credit</p>
+        <p className={classNames("font-bold")}>You have 0 credits</p>
         <p>
           Without credits you cannot transcribe files. Upgrade your plan and
           purchase more credits to continue working.

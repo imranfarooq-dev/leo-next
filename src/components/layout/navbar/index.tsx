@@ -103,6 +103,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
               alt={"toggle-menu"}
               width={24}
               height={24}
+              unoptimized={true}
             />
           </Button>
         </div>
@@ -134,6 +135,7 @@ export const NavBar: FunctionComponent<PropsWithChildren<Props>> = () => {
                     alt={"toggle-menu"}
                     width={24}
                     height={24}
+                    unoptimized={true}
                   />
                 </Button>
               </div>

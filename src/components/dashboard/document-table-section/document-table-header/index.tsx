@@ -208,7 +208,11 @@ export const DocumentTableHeader: FunctionComponent<
           variant={"outline"}
           className={classNames("flex items-center gap-1.5 px-5 text-sm")}
         >
-          <Image src={MutedTranscript} alt={"muted-transcript-icon"} />
+          <Image
+            src={MutedTranscript}
+            alt={"muted-transcript-icon"}
+            unoptimized={true}
+          />
           Transcribe
         </Button>
         <Button
@@ -217,7 +221,11 @@ export const DocumentTableHeader: FunctionComponent<
           variant={"outline"}
           className={classNames("flex items-center gap-1.5 px-5 text-sm")}
         >
-          <Image src={MutedExport} alt={"muted-transcript-icon"} />
+          <Image
+            src={MutedExport}
+            alt={"muted-transcript-icon"}
+            unoptimized={true}
+          />
           Export
         </Button>
         <ConfirmationModal

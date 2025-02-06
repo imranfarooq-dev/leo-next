@@ -118,6 +118,7 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
           src={Search}
           alt={"search-icon"}
           className={classNames("text-primary-500 size-4")}
+          unoptimized={true}
         />
       </div>
       {!isSearchPage && showDropdown && <SearchDropdown />}

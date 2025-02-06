@@ -90,6 +90,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
                   width={20}
                   height={20}
                   className="cursor-pointer"
+                  unoptimized={true}
                 />
               </Button>
             </div>

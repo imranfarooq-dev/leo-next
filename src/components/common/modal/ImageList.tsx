@@ -37,7 +37,7 @@ export const ImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         className={classNames("!p-1")}
         onClick={handleDelete}
       >
-        <Image src={Trash} alt={"trash-icon"} />
+        <Image src={Trash} alt={"trash-icon"} unoptimized={true} />
       </Button>
     </div>
   );

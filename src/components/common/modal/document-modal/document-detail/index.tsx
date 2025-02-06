@@ -237,6 +237,7 @@ export const DocumentDetailBody: FunctionComponent<
                       alt="remove-icon"
                       height={20}
                       width={20}
+                      unoptimized={true}
                     />
                   </Button>
                 </div>
@@ -253,7 +254,13 @@ export const DocumentDetailBody: FunctionComponent<
                 "mt-5 flex items-center gap-2 overflow-hidden p-0 text-sm font-semibold leading-5 text-primary",
               )}
             >
-              <Image src={Add} alt="Add" height={16} width={16} />
+              <Image
+                src={Add}
+                alt="Add"
+                height={16}
+                width={16}
+                unoptimized={true}
+              />
               Add field
             </button>
           </DropdownMenu.Trigger>

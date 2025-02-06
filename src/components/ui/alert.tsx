@@ -20,7 +20,7 @@ export const Alert: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   return (
     <div className={classNames("flex gap-5 rounded-lg bg-error/20 p-4")}>
-      <Image src={AlertIcon} alt={"alert-icon"} />
+      <Image src={AlertIcon} alt={"alert-icon"} unoptimized={true} />
       <div className={classNames("flex flex-1 flex-col gap-1")}>
         <p className={classNames("text-sm font-bold text-error")}>{title}</p>
         <p className={classNames("text-sm font-normal text-error")}>
@@ -37,7 +37,7 @@ export const Alert: FunctionComponent<PropsWithChildren<Props>> = ({
         </Button>
       </div>
       <Button variant={"icon"} onClick={handleClose}>
-        <Image src={BlackCross} alt={"cross-icon"} />
+        <Image src={BlackCross} alt={"cross-icon"} unoptimized={true} />
       </Button>
     </div>
   );

@@ -271,6 +271,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           ref={setNodeRef}
           {...attributes}
           {...listeners}
+          unoptimized={true}
         />
         <div className="relative size-8 flex-shrink-0">
           <Image
@@ -279,6 +280,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             fill
             className={classNames("rounded object-cover")}
             sizes="32px"
+            unoptimized={true}
           />
         </div>
         <p
@@ -297,7 +299,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
                 "invisible rounded-lg p-3 px-1 py-1 font-semibold hover:bg-light-tertiary focus:outline-none group-hover:visible",
               )}
             >
-              <Image src={More} alt={"more-icon"} />
+              <Image src={More} alt={"more-icon"} unoptimized={true} />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
@@ -319,6 +321,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
                     alt={menu.alt}
                     width={20}
                     height={20}
+                    unoptimized={true}
                   />
                   <p className={classNames("text-sm font-medium")}>
                     {menu.label}
@@ -335,6 +338,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             alt={"muted-note-icon"}
             width={20}
             height={20}
+            unoptimized={true}
           />
         )}
         {/*Transcription Status Icon*/}
@@ -373,6 +377,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
                     alt={"muted-cross"}
                     height={20}
                     width={20}
+                    unoptimized={true}
                   />
                 </Button>
               </div>

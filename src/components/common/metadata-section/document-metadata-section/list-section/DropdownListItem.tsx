@@ -98,6 +98,7 @@ export const DropdownListItem: FunctionComponent<PropsWithChildren<Props>> = ({
           width={20}
           height={20}
           loading={"lazy"}
+          unoptimized={true}
         />
         <p className={classNames("flex-1 truncate")}>{item.list_name}</p>
 
@@ -111,6 +112,7 @@ export const DropdownListItem: FunctionComponent<PropsWithChildren<Props>> = ({
               "rotate-180": isListOpen,
             })}
             onClick={toggleOpenList}
+            unoptimized={true}
           />
         )}
       </div>

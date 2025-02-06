@@ -25,7 +25,7 @@ export const AddDocumentButton: FunctionComponent<
         "flex items-center gap-1.5 text-nowrap rounded-lg text-muted-secondary lg:px-5",
       )}
     >
-      <Image src={Add} alt={"add-icon"} />
+      <Image src={Add} alt={"add-icon"} unoptimized={true} />
       <p className={classNames("text-sm")}> New item</p>
     </Button>
   );

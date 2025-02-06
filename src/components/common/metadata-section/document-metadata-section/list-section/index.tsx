@@ -268,6 +268,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
                   className={classNames("transition-transform duration-200", {
                     "rotate-180": openListDropdown,
                   })}
+                  unoptimized={true}
                 />
               </div>
             </DropdownMenu.Trigger>

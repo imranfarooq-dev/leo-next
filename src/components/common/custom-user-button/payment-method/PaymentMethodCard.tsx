@@ -20,6 +20,7 @@ export const PaymentMethodCard: FunctionComponent<Props> = ({
             alt={"mastercard"}
             width={70}
             height={48}
+            unoptimized={true}
           />
         </div>
         <div className={classNames("flex flex-col gap-1")}>

@@ -127,6 +127,7 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
             className={classNames("transition-transform duration-200", {
               "rotate-180": isOpen,
             })}
+            unoptimized={true}
           />
         </div>
       </DropdownMenu.Trigger>
@@ -154,7 +155,11 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
                 <p className="flex-1 text-sm font-medium">{item.label}</p>
               </Button>
               {item.value === imageTranscriptionStatus && (
-                <Image src={BlackTick} alt="black-tick-icon" />
+                <Image
+                  src={BlackTick}
+                  alt="black-tick-icon"
+                  unoptimized={true}
+                />
               )}
             </DropdownMenu.Item>
           ))}

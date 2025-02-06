@@ -20,6 +20,7 @@ export const CustomUserButton = () => {
             alt={"subscription"}
             width={20}
             height={20}
+            unoptimized={true}
           />
         }
         url={"subscription"}
@@ -29,7 +30,13 @@ export const CustomUserButton = () => {
       <UserButton.UserProfilePage
         label="Payment method"
         labelIcon={
-          <Image src={CreditCard} alt={"credit-card"} width={20} height={20} />
+          <Image
+            src={CreditCard}
+            alt={"credit-card"}
+            width={20}
+            height={20}
+            unoptimized={true}
+          />
         }
         url={"credit-card"}
       >
@@ -38,7 +45,13 @@ export const CustomUserButton = () => {
       <UserButton.UserProfilePage
         label="Invoices"
         labelIcon={
-          <Image src={Invoice} alt={"invoices"} width={20} height={20} />
+          <Image
+            src={Invoice}
+            alt={"invoices"}
+            width={20}
+            height={20}
+            unoptimized={true}
+          />
         }
         url={"invoice"}
       >

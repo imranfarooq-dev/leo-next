@@ -223,7 +223,11 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
               className={classNames("!p-1")}
               onClick={handleCloseModal}
             >
-              <Image src={MutedCross} alt={"muted-cross-icon"} />
+              <Image
+                src={MutedCross}
+                alt={"muted-cross-icon"}
+                unoptimized={true}
+              />
             </Button>
           )}
         </div>
@@ -238,7 +242,13 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
                 "flex size-12 flex-col items-center justify-center rounded-full bg-orange-light",
               )}
             >
-              <Image src={Logo} alt={"logo"} width={28} height={28} />
+              <Image
+                src={Logo}
+                alt={"logo"}
+                width={28}
+                height={28}
+                unoptimized={true}
+              />
             </div>
             <p className={classNames("flex")}>
               <span className={classNames("mr-2 font-bold")}>

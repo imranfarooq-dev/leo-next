@@ -303,7 +303,11 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
                           header.getContext(),
                         )}
                         {header.column.getCanSort() && (
-                          <Image src={Sort} alt={"sort-icon"} />
+                          <Image
+                            src={Sort}
+                            alt={"sort-icon"}
+                            unoptimized={true}
+                          />
                         )}
                       </div>
                       <div

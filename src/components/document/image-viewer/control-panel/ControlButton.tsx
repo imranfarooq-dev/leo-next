@@ -27,7 +27,7 @@ export const ControlButton: FunctionComponent<PropsWithChildren<Props>> = ({
         className,
       )}
     >
-      <Image src={icon} alt={`${icon}-icon`} />
+      <Image src={icon} alt={`${icon}-icon`} unoptimized={true} />
     </button>
   );
 };

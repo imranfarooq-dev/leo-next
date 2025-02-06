@@ -43,6 +43,7 @@ export const DocumentMetaDataSection: FunctionComponent<
             alt={"equalizer-icon"}
             width={20}
             height={20}
+            unoptimized={true}
           />
           <p className={classNames("text-sm font-normal")}>Metadata</p>
         </div>
@@ -52,6 +53,7 @@ export const DocumentMetaDataSection: FunctionComponent<
             src={BlackCross}
             alt={"black-cross-icon"}
             className={classNames("cursor-pointer")}
+            unoptimized={true}
           />
         )}
       </div>
@@ -74,6 +76,7 @@ export const DocumentMetaDataSection: FunctionComponent<
             src={VerticalMove}
             alt={"vertical-move-icon"}
             className={classNames("-rotate-90")}
+            unoptimized={true}
           />
         </div>
       </div>

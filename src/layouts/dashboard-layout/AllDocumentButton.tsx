@@ -23,7 +23,13 @@ export const AllDocumentButton: FunctionComponent<
         variant={"text"}
         className={classNames("flex w-full gap-1 text-sm text-muted-secondary")}
       >
-        <Image src={File} alt={"file"} width={20} height={20} />
+        <Image
+          src={File}
+          alt={"file"}
+          width={20}
+          height={20}
+          unoptimized={true}
+        />
         All items
       </Button>
     </div>

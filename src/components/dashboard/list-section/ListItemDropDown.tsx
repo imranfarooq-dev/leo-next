@@ -94,7 +94,13 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
               " invisible rounded-lg p-1 hover:bg-light-tertiary focus:outline-none group-hover:visible",
             )}
           >
-            <Image src={MoreIcon} alt="More Options" width={20} height={20} />
+            <Image
+              src={MoreIcon}
+              alt="More Options"
+              width={20}
+              height={20}
+              unoptimized={true}
+            />
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -117,6 +123,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
                   alt={menuItem.label}
                   width={20}
                   height={20}
+                  unoptimized={true}
                 />
                 <p className="text-sm font-medium">{menuItem.label}</p>
               </DropdownMenu.Item>

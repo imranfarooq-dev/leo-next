@@ -178,6 +178,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                             src={VerticalMove}
                             alt="vertical-move-icon"
                             className={classNames("rotate-180")}
+                            unoptimized={true}
                           />
                         </div>
                       </div>
@@ -199,7 +200,11 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                             "flex items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
                           )}
                         >
-                          <Image src={ChevronLeft} alt={"chevron-left"} />
+                          <Image
+                            src={ChevronLeft}
+                            alt={"chevron-left"}
+                            unoptimized={true}
+                          />
                           <p
                             className={classNames(
                               "text-sm font-bold text-primary",

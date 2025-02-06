@@ -26,7 +26,11 @@ export const MobileWarningModal: FunctionComponent<Props> = ({
             className={classNames("!p-1")}
             onClick={onClose}
           >
-            <Image src={MutedCross} alt={"muted-cross-icon"} />
+            <Image
+              src={MutedCross}
+              alt={"muted-cross-icon"}
+              unoptimized={true}
+            />
           </Button>
         </div>
         <p className={classNames("text-left text-base font-normal text-muted")}>
