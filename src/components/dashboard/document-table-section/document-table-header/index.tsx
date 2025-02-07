@@ -13,7 +13,7 @@ import {
   useCallback,
   useState,
 } from "react";
-import { Document, Image as ImageType } from "@/types/dashboard";
+import { DocumentSummary, Image as ImageType } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { DocumentAction } from "@/contexts/actions";
 import { handleDocumentExport } from "@/services/gotenberg-service";
@@ -26,7 +26,7 @@ import { ConfirmationModal } from "@/components/common/modal/confirmation-modal"
 import { ImageSummary } from "@/types/dashboard/image";
 
 type Props = {
-  tableRef: MutableRefObject<Table<Document> | null>;
+  tableRef: MutableRefObject<Table<DocumentSummary> | null>;
 };
 
 export const DocumentTableHeader: FunctionComponent<
@@ -68,7 +68,7 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
 
       // Get selected rows and map them to documents
-      const selectedRows: Document[] = tableRef.current
+      const selectedRows: DocumentSummary[] = tableRef.current
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 
@@ -199,7 +199,7 @@ export const DocumentTableHeader: FunctionComponent<
         onClick={tableRef.current?.getToggleAllPageRowsSelectedHandler()}
       />
       <p className={classNames("text-sm text-muted-foreground")}>
-        {`${documents.length} item${documents.length > 1 ? "s" : ""} in this view`}
+        {`${documents.length} item${documents.length == 0 || documents.length > 1 ? "s" : ""} in this view`}
       </p>
       <div className={classNames("flex gap-4")}>
         <Button

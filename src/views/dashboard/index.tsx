@@ -10,21 +10,20 @@ import classNames from "classnames";
 import { useAuth } from "@clerk/nextjs";
 import { NoDocument } from "@/components/dashboard/NoDocument";
 import { DocumentTableSection } from "@/components/dashboard/document-table-section";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { useTableContext } from "@/contexts/useTableContext";
 import { DocumentAction, TableAction } from "@/contexts/actions";
 import { fetchDocuments } from "@/services/document-service";
 import { fetchDocumentByList } from "@/services/lists-documents-service";
 import { DocumentsLoader } from "@/components/dashboard/loader";
 import { useListStore } from "@/stores/useListStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
   const [isLoading, setLoading] = useState<boolean>(false);
-  const {
-    state: { documents },
-    dispatch: documentDispatch,
-  } = useDocumentContext();
+
+  const { documentSummaries, setDocumentSummaries } = useDocumentStore();
+
   const {
     state: { pagination },
     dispatch: tableDispatch,
@@ -43,8 +42,8 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
         const response = selectedList
           ? await fetchDocumentByList(
               token,
+              selectedList.id,
               {
-                list_id: selectedList.id,
                 page: pagination.pageIndex,
                 limit: pagination.pageSize,
               },
@@ -57,10 +56,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
             );
 
         if (response) {
-          documentDispatch({
-            type: DocumentAction.SetDocument,
-            payload: response.documents,
-          });
+          setDocumentSummaries(response.documents);
           tableDispatch({
             type: TableAction.SetDocumentCount,
             payload: response.totalDocuments,
@@ -73,12 +69,12 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       }
     },
     [
-      documentDispatch,
       getToken,
       pagination.pageIndex,
       pagination.pageSize,
       selectedList,
       tableDispatch,
+      setDocumentSummaries,
     ],
   );
 
@@ -103,8 +99,8 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       )}
     >
       {isLoading && <DocumentsLoader />}
-      {!!documents.length && !isLoading && <DocumentTableSection />}
-      {!documents.length && !isLoading && <NoDocument />}
+      {!!documentSummaries.length && !isLoading && <DocumentTableSection />}
+      {!documentSummaries.length && !isLoading && <NoDocument />}
     </div>
   );
 };

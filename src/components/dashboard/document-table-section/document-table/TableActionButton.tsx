@@ -12,18 +12,17 @@ import classNames from "classnames";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { Button } from "@/components/ui/Button";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { DocumentAction } from "@/contexts/actions";
-import { deleteDocument } from "@/services/document-service";
-import { Document } from "@/types/dashboard";
+import { deleteDocument as deleteDocumentService } from "@/services/document-service";
 import More from "@/assets/icon/more.svg";
 import AlertFile from "@/assets/icon/alert-file.svg";
 import Trash from "@/assets/icon/trash.svg";
 import { updateDocumentLists } from "@/services/lists-documents-service";
 import { useListStore } from "@/stores/useListStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { DocumentSummary } from "@/types/dashboard";
 
 type Props = {
-  data: Document;
+  data: DocumentSummary;
 };
 
 export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -35,10 +34,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
     useState<boolean>(false);
 
   const { getToken } = useAuth();
-  const {
-    state: { documents },
-    dispatch,
-  } = useDocumentContext();
+  const { deleteDocument } = useDocumentStore();
   const { selectedList } = useListStore();
 
   const toggleDeleteConfirmationModal = useCallback(
@@ -67,29 +63,17 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
 
       try {
         const token = await getToken();
-
         if (!token) return;
 
-        const deletedDocument = await deleteDocument(token, data.id);
-        if (!deletedDocument) {
-          return;
-        }
-
-        const updatedDocuments = documents.filter(
-          ({ id }) => id !== deletedDocument.id,
-        );
-
-        dispatch({
-          type: DocumentAction.SetDocument,
-          payload: updatedDocuments,
-        });
+        await deleteDocumentService(token, data.id);
+        deleteDocument(data.id);
       } catch (error) {
         console.error(error);
       } finally {
         toggleDeleteConfirmationModal();
       }
     },
-    [data.id, dispatch, documents, getToken, toggleDeleteConfirmationModal],
+    [data.id, deleteDocument, getToken, toggleDeleteConfirmationModal],
   );
 
   const handleRemoveDocument = useCallback(async () => {
@@ -97,23 +81,15 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token || !selectedList) return;
 
-      const removedDocument = await updateDocumentLists(
+      await updateDocumentLists(
+        data.id,
         {
-          document_id: data.id,
           add_list_ids: [],
           remove_list_ids: [selectedList?.id],
         },
         token,
       );
-
-      if (!removedDocument?.documentRemoved.length) return;
-
-      const updatedDocuments = documents.filter(({ id }) => id !== data.id);
-
-      dispatch({
-        type: DocumentAction.SetDocument,
-        payload: updatedDocuments,
-      });
+      deleteDocument(data.id);
     } catch (error) {
       console.error(error);
     } finally {
@@ -121,8 +97,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
     }
   }, [
     data.id,
-    dispatch,
-    documents,
+    deleteDocument,
     getToken,
     selectedList,
     toggleRemoveDocumentModal,

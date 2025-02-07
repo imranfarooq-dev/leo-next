@@ -18,14 +18,13 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Sort from "@/assets/icon/sort.svg";
-import { Document } from "@/types/dashboard";
+import { Document, DocumentSummary } from "@/types/dashboard";
 import Image from "next/image";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { TableActionButton } from "@/components/dashboard/document-table-section/document-table/TableActionButton";
 import { TableTitle } from "@/components/dashboard/document-table-section/document-table/TableTitle";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { useTableContext } from "@/contexts/useTableContext";
-import { DocumentAction, TableAction } from "@/contexts/actions";
+import { TableAction } from "@/contexts/actions";
 import { formatDate } from "@/shared/utils";
 import {
   TablePageNavigator,
@@ -36,13 +35,15 @@ import { ROUTES } from "@/shared/routes";
 import { TranscriptionBar } from "@/components/dashboard/document-table-section/document-table/TranscriptionBar";
 import { useLocalStorage } from "usehooks-ts";
 import { LocalStorageKey } from "@/shared/constants";
-import { Image as ImageType } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { fetchDocumentById } from "@/services/document-service";
+import { useAuth } from "@clerk/nextjs";
 
 type Props = {
-  tableRef: MutableRefObject<Table<Document> | null>;
+  tableRef: MutableRefObject<Table<DocumentSummary> | null>;
 };
 
-const columnHelper = createColumnHelper<Document>();
+const columnHelper = createColumnHelper<DocumentSummary>();
 
 const columns = [
   columnHelper.display({
@@ -67,14 +68,22 @@ const columns = [
     cell: (info) => (
       <TableTitle
         label={info.getValue()}
-        imgSrc={info.row.original?.images[0]?.thumbnail_url ?? undefined}
+        imgSrc={info.row.original?.thumbnail_url ?? undefined}
       />
     ),
   }),
-  columnHelper.accessor("images", {
-    header: "Transcription",
-    cell: (info) => <TranscriptionBar info={info} />,
-  }),
+  columnHelper.accessor(
+    (row) => ({
+      number_of_images_draft: row.number_of_images_draft,
+      number_of_images_transcribed: row.number_of_images_transcribed,
+      number_of_images_finalised: row.number_of_images_finalised,
+    }),
+    {
+      id: "transcription",
+      header: "Transcription",
+      cell: (info) => <TranscriptionBar info={info} />,
+    },
+  ),
   columnHelper.accessor("creator_name", {
     header: "Creator",
     cell: (info) => (
@@ -135,18 +144,27 @@ const columns = [
       </p>
     ),
   }),
-  columnHelper.accessor("images", {
-    header: "Images",
-    cell: (info) => (
-      <p
-        className={classNames(
-          "overflow-hidden text-ellipsis whitespace-nowrap",
-        )}
-      >
-        {info.getValue().length}
-      </p>
-    ),
-  }),
+  columnHelper.accessor(
+    (row) => ({
+      number_of_images_draft: row.number_of_images_draft,
+      number_of_images_transcribed: row.number_of_images_transcribed,
+      number_of_images_finalised: row.number_of_images_finalised,
+    }),
+    {
+      header: "Images",
+      cell: (info) => (
+        <p
+          className={classNames(
+            "overflow-hidden text-ellipsis whitespace-nowrap",
+          )}
+        >
+          {info.getValue().number_of_images_draft +
+            info.getValue().number_of_images_transcribed +
+            info.getValue().number_of_images_finalised}
+        </p>
+      ),
+    },
+  ),
   columnHelper.display({
     id: "action",
     size: 60,
@@ -163,15 +181,19 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const {
-    state: { documents, showDocumentMetadata },
-    dispatch: documentDispatch,
-  } = useDocumentContext();
+    documentSummaries,
+    setShowDocumentMetadata,
+    showDocumentMetadata,
+    setSelectedImageId,
+  } = useDocumentStore();
+
   const {
     state: { selectedDocuments, pagination, documentCount },
     dispatch: tableDispatch,
   } = useTableContext();
 
   const router = useRouter();
+  const { getToken } = useAuth();
 
   const handleRowSelection: OnChangeFn<RowSelectionState> = useCallback(
     (updaterOrValue) => {
@@ -189,23 +211,25 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleRowClick = useCallback(
-    (document: Document) => {
-      if (showDocumentMetadata?.id !== document.id) {
-        documentDispatch({
-          type: DocumentAction.SetShowDocumentMetadata,
-          payload: document,
-        });
+    async (document: DocumentSummary) => {
+      const token = await getToken();
+      if (!token) return;
 
+      const fullDocument: Document | undefined = await fetchDocumentById(
+        token,
+        document.id,
+      );
+      if (!fullDocument) return;
+
+      if (showDocumentMetadata?.id !== document.id) {
+        setShowDocumentMetadata(fullDocument);
         return;
       }
 
-      documentDispatch({
-        type: DocumentAction.SetSelectedImage,
-        payload: (document.images[0] as ImageType) ?? null,
-      });
+      setSelectedImageId(fullDocument.images[0]?.id ?? null);
       router.push(`${ROUTES.document}/${showDocumentMetadata?.id}`);
     },
-    [documentDispatch, router, showDocumentMetadata],
+    [setShowDocumentMetadata, setSelectedImageId, router, showDocumentMetadata],
   );
 
   const handlePagination: OnChangeFn<PaginationState> = useCallback(
@@ -223,9 +247,9 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
     [tableDispatch, pagination],
   );
 
-  const table: Table<Document> = useReactTable({
+  const table: Table<DocumentSummary> = useReactTable({
     columns,
-    data: documents,
+    data: documentSummaries,
     rowCount: documentCount,
     state: {
       pagination,

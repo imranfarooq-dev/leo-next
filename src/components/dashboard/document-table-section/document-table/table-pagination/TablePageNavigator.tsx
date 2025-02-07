@@ -9,11 +9,11 @@ import {
   useMemo,
 } from "react";
 import { Table } from "@tanstack/react-table";
-import { Document } from "@/types/dashboard";
+import { DocumentSummary } from "@/types/dashboard";
 import { Button } from "@/components/ui/Button";
 
 type Props = {
-  table: Table<Document>;
+  table: Table<DocumentSummary>;
 };
 
 const ellipsisIcon = <Image src={More} alt={"more-icon"} unoptimized={true} />;

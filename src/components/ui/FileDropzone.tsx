@@ -76,7 +76,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
         Supported file types:{" "}
         <span className={classNames("text-primary")}>JPEG, JPG, PNG, PDF.</span>
         <br /> File size up to{" "}
-        <span className={classNames("text-primary")}>5MB.</span>
+        <span className={classNames("text-primary")}>50MB.</span>
       </p>
       <input
         multiple

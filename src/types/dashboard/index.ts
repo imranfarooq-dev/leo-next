@@ -1,4 +1,5 @@
 export type {
+  DocumentSummary,
   Document,
   AddDocument,
   DocumentDetail,

@@ -1,12 +1,18 @@
 import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { CellContext } from "@tanstack/table-core";
-import { ImageSummary, Document, Image as ImageType } from "@/types/dashboard";
+import { DocumentSummary } from "@/types/dashboard";
 import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { TranscriptionStatus } from "@/shared/constants";
 
 type Props = {
-  info: CellContext<Document, ImageSummary[]>;
+  info: CellContext<
+    DocumentSummary,
+    {
+      number_of_images_draft: number;
+      number_of_images_transcribed: number;
+      number_of_images_finalised: number;
+    }
+  >;
 };
 
 export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -15,36 +21,40 @@ export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
   const {
     state: { showDocumentMetadata },
   } = useDocumentContext();
-  const images = info.getValue();
-
-  const { finalisedImages, transcribedImages } = useMemo(
-    () => ({
-      finalisedImages: images.filter(
-        (image) =>
-          (image as ImageType)?.transcription_status &&
-          (image as ImageType)?.transcription_status ===
-            TranscriptionStatus.Finalised,
-      ),
-      transcribedImages: images.filter(
-        (image) =>
-          (image as ImageType)?.transcription_status &&
-          (image as ImageType)?.transcription_status ===
-            TranscriptionStatus.Transcribed,
-      ),
-    }),
-    [images],
-  );
+  const {
+    number_of_images_draft,
+    number_of_images_transcribed,
+    number_of_images_finalised,
+  } = info.getValue();
 
   const { finalisedPercentage, transcribedPercentage } = useMemo(
     () => ({
-      finalisedPercentage: images.length
-        ? (finalisedImages.length / images.length) * 100
-        : 0,
-      transcribedPercentage: images.length
-        ? (transcribedImages.length / images.length) * 100
-        : 0,
+      finalisedPercentage:
+        number_of_images_draft +
+        number_of_images_transcribed +
+        number_of_images_finalised
+          ? (number_of_images_finalised /
+              (number_of_images_draft +
+                number_of_images_transcribed +
+                number_of_images_finalised)) *
+            100
+          : 0,
+      transcribedPercentage:
+        number_of_images_draft +
+        number_of_images_transcribed +
+        number_of_images_finalised
+          ? (number_of_images_transcribed /
+              (number_of_images_draft +
+                number_of_images_transcribed +
+                number_of_images_finalised)) *
+            100
+          : 0,
     }),
-    [images.length, finalisedImages.length, transcribedImages.length],
+    [
+      number_of_images_draft,
+      number_of_images_transcribed,
+      number_of_images_finalised,
+    ],
   );
 
   const isSelected = useMemo(() => {

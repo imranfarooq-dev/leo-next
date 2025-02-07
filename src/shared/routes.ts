@@ -32,14 +32,17 @@ export const APIS = {
     createDocument: DOCUMENT_PATH,
   },
   listsDocuments: {
-    fetchDocumentLists: `${LISTS_DOCUMENTS_PATH}/lists`,
-    fetchUserDocumentsByList: LISTS_DOCUMENTS_PATH,
-    updateDocumentLists: LISTS_DOCUMENTS_PATH,
+    fetchDocumentLists: (documentId: string) =>
+      `${LISTS_DOCUMENTS_PATH}/lists/${documentId}`,
+    fetchUserDocumentsByList: (listId: string) =>
+      `${LISTS_DOCUMENTS_PATH}/${listId}`,
+    updateDocumentLists: (documentId: string) =>
+      `${LISTS_DOCUMENTS_PATH}/${documentId}`,
   },
   image: {
     addImageToDocument: IMAGE_PATH,
-    updateImage: IMAGE_PATH,
-    deleteImageFromDocument: IMAGE_PATH,
+    updateImage: (id: string) => `${IMAGE_PATH}/${id}`,
+    deleteImageFromDocument: (id: string) => `${IMAGE_PATH}/${id}`,
     updateImageOrder: `${IMAGE_PATH}/update-order`,
   },
   transcription: {

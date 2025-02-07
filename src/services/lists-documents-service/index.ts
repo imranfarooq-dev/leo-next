@@ -14,7 +14,7 @@ export type RemovedDocumentItem = {
 };
 
 export const fetchDocumentLists = async (
-  params: { document_id: string },
+  documentId: string,
   session: string,
   signal?: AbortSignal,
 ) => {
@@ -22,8 +22,8 @@ export const fetchDocumentLists = async (
     toast.loading("Fetching items...");
 
     const response: AxiosResponse = await axios.get(
-      APIS.listsDocuments.fetchDocumentLists,
-      { headers: { session }, signal, params },
+      APIS.listsDocuments.fetchDocumentLists(documentId),
+      { headers: { session }, signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -43,14 +43,15 @@ export const fetchDocumentLists = async (
 
 export const fetchDocumentByList = async (
   session: string,
-  params: { list_id: string; limit: number; page: number },
+  listId: string,
+  params: { limit: number; page: number },
   signal: AbortSignal,
 ) => {
   try {
     toast.loading("Fetching items...");
 
     const response: AxiosResponse = await axios.get(
-      APIS.listsDocuments.fetchUserDocumentsByList,
+      APIS.listsDocuments.fetchUserDocumentsByList(listId),
       {
         headers: { session },
         signal,
@@ -74,25 +75,19 @@ export const fetchDocumentByList = async (
 };
 
 export const updateDocumentLists = async (
+  documentId: string,
   body: {
-    document_id: string;
     add_list_ids: string[];
     remove_list_ids: string[];
   },
   session: string,
   signal?: AbortSignal,
-): Promise<
-  | {
-      documentAdded: DocumentItem[];
-      documentRemoved: RemovedDocumentItem[];
-    }
-  | undefined
-> => {
+): Promise<void> => {
   try {
     toast.loading("Updating item lists...");
 
     const response: AxiosResponse = await axios.put(
-      APIS.listsDocuments.updateDocumentLists,
+      APIS.listsDocuments.updateDocumentLists(documentId),
       body,
       { headers: { session }, signal },
     );
@@ -101,10 +96,7 @@ export const updateDocumentLists = async (
       throw new Error(response.data?.message || "Failed to update item lists");
     }
 
-    const responseData = response.data;
-    toast.success(responseData.message || "Updated item lists");
-
-    return responseData.link;
+    toast.success("Updated item lists");
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

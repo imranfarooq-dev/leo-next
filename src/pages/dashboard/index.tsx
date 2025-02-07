@@ -26,7 +26,7 @@ const Dashboard: NextPageWithLayout = () => {
         <meta name="apple-mobile-web-app-title" content="Leo" />
         <link rel="manifest" href="/site.webmanifest" />
       </Head>
-      {/* <DashboardView /> */}
+      <DashboardView />
     </div>
   );
 };

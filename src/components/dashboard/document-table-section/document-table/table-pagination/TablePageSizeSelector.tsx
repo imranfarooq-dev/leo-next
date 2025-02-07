@@ -4,12 +4,12 @@ import Image from "next/image";
 import BlackChevronDown from "@/assets/icon/black-chevron-down.svg";
 import { FunctionComponent, PropsWithChildren, useState } from "react";
 import { Table } from "@tanstack/react-table";
-import { Document } from "@/types/dashboard";
+import { DocumentSummary } from "@/types/dashboard";
 
 const pageSizes: number[] = [5, 10, 20, 30, 40, 50];
 
 type Props = {
-  table: Table<Document>;
+  table: Table<DocumentSummary>;
 };
 
 export const TablePageSizeSelector: FunctionComponent<
