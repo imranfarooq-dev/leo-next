@@ -2,14 +2,14 @@ import axios, { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import { Image } from "@/types/dashboard";
+import { ImageSummary } from "@/types/dashboard";
 import { ImageOrder } from "@/types/dashboard/image";
 
 export const addImageToDocument = async (
   session: string,
   data: FormData,
   signal?: AbortSignal,
-): Promise<Image[] | undefined> => {
+): Promise<ImageSummary[] | undefined> => {
   try {
     toast.loading("Adding image to document...");
 
@@ -39,18 +39,15 @@ export const addImageToDocument = async (
 
 export const updateImageOrder = async (
   token: string,
-  body: {
-    oldIndex: number;
-    newIndex: number;
-    documentId: string;
-  },
+  documentId: string,
+  body: { updates: { id: string; order: number }[] },
   signal?: AbortSignal,
-) => {
+): Promise<void> => {
   try {
     toast.loading("Updating image order...");
 
     const response: AxiosResponse = await axios.put(
-      APIS.image.updateImageOrder,
+      APIS.image.updateImageOrder(documentId),
       body,
       { signal, headers: { Authorization: `Bearer ${token}` } },
     );
@@ -58,10 +55,7 @@ export const updateImageOrder = async (
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to update image order");
     }
-    const responseData = response.data;
-    toast.success(responseData.message || "Updated image order");
-
-    return responseData.data;
+    toast.success("Updated image order");
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {
@@ -100,15 +94,15 @@ export const updateImage = async (
 
 export const deleteImage = async (
   session: string,
-  body: Record<"id" | "document_id", string>,
+  imageId: string,
   signal?: AbortSignal,
 ): Promise<ImageOrder[] | undefined> => {
   try {
     toast.loading("Deleting image from document...");
 
     const response: AxiosResponse = await axios.delete(
-      APIS.image.deleteImageFromDocument,
-      { data: body, signal, headers: { session } },
+      APIS.image.deleteImageFromDocument(imageId),
+      { signal, headers: { session } },
     );
 
     if (response.status !== HttpStatusCode.Ok) {

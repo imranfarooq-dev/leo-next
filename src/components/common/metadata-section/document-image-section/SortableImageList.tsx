@@ -8,7 +8,6 @@ import React, {
 } from "react";
 import classNames from "classnames";
 import { DocumentImageList } from "@/components/common/metadata-section/document-image-section/DocumentImageList";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import {
   closestCenter,
   DndContext,
@@ -24,12 +23,12 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Image, Document } from "@/types/dashboard";
-import { DocumentAction } from "@/contexts/actions";
+import { Image } from "@/types/dashboard";
 import { updateImageOrder } from "@/services/image-service";
 import { useAuth } from "@clerk/nextjs";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { ImageSummary } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   isDocument: boolean;
@@ -45,14 +44,12 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   openConfirmationModal,
   closeConfirmationModal,
 }) => {
-  const {
-    state: { documents, showDocumentMetadata },
-    dispatch,
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
   const { getToken } = useAuth();
 
+  // Don't assume the images are sorted by order
   const [currentItems, setCurrentItems] = useState<ImageSummary[]>(
-    showDocumentMetadata?.images ?? [],
+    showDocumentMetadata?.images.sort((a, b) => a.order - b.order) ?? [],
   );
   const [draggingItemId, setDraggingItemId] = useState<UniqueIdentifier | null>(
     null,
@@ -77,55 +74,38 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       const newIndex = currentItems.findIndex((item) => item.id === over.id);
 
       const newItems = arrayMove(currentItems, oldIndex, newIndex);
+      newItems.forEach((item, index) => {
+        item.order = index + 1;
+      });
+
       setCurrentItems(newItems);
+      const newImageOrder: { id: string; order: number }[] = newItems.map(
+        (item) => ({ id: item.id, order: item.order }),
+      );
 
       try {
         const token = await getToken();
         if (!token) return;
 
-        const response = await updateImageOrder(token, {
-          oldIndex,
-          newIndex,
-          documentId: currentItems[0].document_id,
-        });
+        if (!showDocumentMetadata) return;
+        const documentId: string | undefined = showDocumentMetadata?.id;
+        if (!documentId) return;
 
-        if (!response && !showDocumentMetadata) return;
-
-        const updatedDocument: Document = {
-          ...showDocumentMetadata!,
-          images: newItems,
-        };
-
-        const updatedDocuments: Document[] = documents.map((document) =>
-          document.id === updatedDocument.id ? updatedDocument : document,
-        );
-
-        dispatch({
-          type: DocumentAction.SetDocument,
-          payload: updatedDocuments,
-        });
+        await updateImageOrder(token, documentId, { updates: newImageOrder });
       } catch (error) {
         setCurrentItems(showDocumentMetadata?.images ?? []);
-        dispatch({
-          type: DocumentAction.SetShowDocumentMetadata,
-          payload: showDocumentMetadata,
-        });
-        dispatch({
-          type: DocumentAction.SetDocument,
-          payload: documents,
-        });
       } finally {
         setDraggingItemId(null);
       }
     },
-    [currentItems, dispatch, documents, getToken, showDocumentMetadata],
+    [currentItems, showDocumentMetadata],
   );
 
   useEffect(() => {
     if (!showDocumentMetadata) return;
 
     setCurrentItems(showDocumentMetadata.images);
-  }, [showDocumentMetadata]);
+  }, [showDocumentMetadata?.images]);
 
   return (
     <div

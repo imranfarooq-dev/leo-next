@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import { formatDateToCustomString } from "@/shared/utils";
 import { MetaField } from "@/components/common/metadata-section/document-metadata-section/MetaField";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import {
   FunctionComponent,
   HTMLInputTypeAttribute,
@@ -12,6 +11,7 @@ import {
 } from "react";
 import { Document } from "@/types/dashboard";
 import { ListSection } from "@/components/common/metadata-section/document-metadata-section/list-section";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -25,9 +25,7 @@ type DocumentMetaFieldData = {
 
 export const MetaData: FunctionComponent<PropsWithChildren<Props>> = () => {
   const [isEditable, setEditable] = useState<keyof Document | null>(null);
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
 
   const documentMetaFieldData: DocumentMetaFieldData[] = useMemo(
     () => [

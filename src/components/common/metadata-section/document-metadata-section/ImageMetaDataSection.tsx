@@ -1,7 +1,6 @@
 import { MetaField } from "@/components/common/metadata-section/document-metadata-section/MetaField";
 import classNames from "classnames";
 import { formatDateToCustomString } from "@/shared/utils";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import {
   FunctionComponent,
   PropsWithChildren,
@@ -13,6 +12,7 @@ import {
 import { getImageSizeString } from "@/shared/utils/imageHelper";
 import { ImageSelector } from "@/components/common/metadata-section/document-metadata-section/ImageSelector";
 import { Image as ImageType } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -20,14 +20,15 @@ export const ImageMetaDataSection: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
   const [imageSize, setImageSize] = useState<string>("");
-  const [selectedImageId, setSelectedImage] = useState<string | null>(null);
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata, selectedImageId, setSelectedImageId } =
+    useDocumentStore();
 
-  const handleUpdateSelectedImage = useCallback((imageId: string) => {
-    setSelectedImage(imageId);
-  }, []);
+  const handleUpdateSelectedImage = useCallback(
+    (imageId: string) => {
+      setSelectedImageId(imageId);
+    },
+    [setSelectedImageId],
+  );
 
   const selectedImageInfo = useMemo(() => {
     if (!showDocumentMetadata?.images || !selectedImageId) return;

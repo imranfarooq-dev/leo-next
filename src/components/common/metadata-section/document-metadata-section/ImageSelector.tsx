@@ -3,7 +3,7 @@ import classNames from "classnames";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   selectedImageId: string | null;
@@ -15,9 +15,7 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
   handleUpdateSelectedImage,
 }) => {
   const [openListDropdown, setOpenListDropdown] = useState<boolean>(false);
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
 
   const selectedImageInfo = useMemo(() => {
     return showDocumentMetadata?.images.find(

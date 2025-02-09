@@ -12,11 +12,10 @@ import {
 } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { updateDocument } from "@/services/document-service";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { Document } from "@/types/dashboard";
-import { DocumentAction } from "@/contexts/actions";
 import { Input } from "@/components/ui/Input";
 import { ToolTip } from "@/components/ui/tooltip";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   title: string;
@@ -42,9 +41,11 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const { getToken } = useAuth();
   const {
-    state: { showDocumentMetadata, documents },
-    dispatch,
-  } = useDocumentContext();
+    showDocumentMetadata,
+    documentSummaries,
+    setShowDocumentMetadata,
+    updateDocumentMetadata,
+  } = useDocumentStore();
 
   const handleUpdateMeta = useCallback(async () => {
     if (!editField || !showDocumentMetadata) {
@@ -71,49 +72,20 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
         return;
       }
 
-      const updatedDocument = await updateDocument(
-        token,
-        showDocumentMetadata.id,
-        body,
-      );
+      await updateDocument(token, showDocumentMetadata.id, body);
 
-      if (!updatedDocument) {
-        handleEditMode(null);
-        dispatch({
-          type: DocumentAction.SetShowDocumentMetadata,
-          payload: null,
-        });
-      }
-
-      const tempDocument: Document = {
-        ...updatedDocument,
-        images: showDocumentMetadata.images,
-      };
-
-      const tempDocuments = documents.map((document) => {
-        if (document.id === tempDocument.id) {
-          return tempDocument;
-        }
-        return document;
-      });
-
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: tempDocument,
-      });
-
-      dispatch({
-        type: DocumentAction.SetDocument,
-        payload: tempDocuments,
+      updateDocumentMetadata(showDocumentMetadata.id, {
+        [editField]: editValue,
       });
 
       handleEditMode(null);
     } catch (error) {
+      handleEditMode(null);
+      setShowDocumentMetadata(null);
       console.error("Failed to update document:", error);
     }
   }, [
-    dispatch,
-    documents,
+    documentSummaries,
     editValue,
     getToken,
     editField,

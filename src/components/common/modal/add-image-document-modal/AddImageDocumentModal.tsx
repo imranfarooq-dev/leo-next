@@ -1,6 +1,4 @@
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { useCallback } from "react";
-import { DocumentAction } from "@/contexts/actions";
 import Modal from "@/components/ui/Modal";
 import classNames from "classnames";
 import { AddImageDocumentStage } from "@/shared/constants";
@@ -10,19 +8,18 @@ import MutedCross from "@/assets/icon/muted-cross.svg";
 import { UploadImageBody } from "@/components/common/modal/add-image-document-modal/upload-image";
 import { AddImageModalFooter } from "@/components/common/modal/add-image-document-modal/AddImageModalFooter";
 import { ConfirmAutomation } from "@/components/common/modal/add-image-document-modal/confirm-automation";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 export const AddImageDocumentModal = () => {
   const {
-    state: { showAddImageDocumentModal, addImageDocument },
-    dispatch,
-  } = useDocumentContext();
+    showAddImageDocumentModal,
+    addImageDocument,
+    setShowAddImageDocumentModal,
+  } = useDocumentStore();
 
   const closeDocumentModal = useCallback(() => {
-    dispatch({
-      type: DocumentAction.SetShowAddImageDocumentModal,
-      payload: false,
-    });
-  }, [dispatch]);
+    setShowAddImageDocumentModal(false);
+  }, [setShowAddImageDocumentModal]);
 
   return (
     <Modal isOpen={showAddImageDocumentModal}>
@@ -45,15 +42,16 @@ export const AddImageDocumentModal = () => {
           </Button>
         </div>
         <p className={classNames("text-left text-sm font-normal text-muted")}>
-          {`New images will be added to the item “${addImageDocument.selectedDocument.document_name}”`}
+          {`New images will be added to the item “${addImageDocument.selectedDocument?.document_name}”`}
         </p>
         {/*Body*/}
-        {addImageDocument.modalStage === AddImageDocumentStage.UploadImage && (
+        {addImageDocument?.modalStage === AddImageDocumentStage.UploadImage && (
           <div className="max-h-full min-h-0 flex-1">
             <UploadImageBody />
           </div>
         )}
-        {addImageDocument.modalStage === AddImageDocumentStage.Confirmation && (
+        {addImageDocument?.modalStage ===
+          AddImageDocumentStage.Confirmation && (
           <div className="min-h-0 flex-1 overflow-y-auto">
             <ConfirmAutomation />
           </div>

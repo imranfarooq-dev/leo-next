@@ -8,13 +8,12 @@ import {
   useState,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { AddImageDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
-import { DocumentAction } from "@/contexts/actions";
-import { addImageToDocument } from "@/services/image-service";
-import { Document, Image } from "@/types/dashboard";
+import { addImageToDocument as addImageToDocumentService } from "@/services/image-service";
+import { ImageSummary } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -24,9 +23,13 @@ export const AddImageModalFooter: FunctionComponent<
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const {
-    state: { documents, addImageDocument, showDocumentMetadata },
-    dispatch,
-  } = useDocumentContext();
+    addImageDocument,
+    showDocumentMetadata,
+    setAddImageDocument,
+    setShowAddImageDocumentModal,
+    setImagesTranscribed,
+    addImagesToDocument,
+  } = useDocumentStore();
   const {
     image_limits,
     lifetime_credits,
@@ -40,40 +43,40 @@ export const AddImageModalFooter: FunctionComponent<
 
   const shouldSubmit = useMemo(() => {
     return (
-      (addImageDocument.modalStage === AddImageDocumentStage.UploadImage &&
-        !addImageDocument.selectedImages.size) ||
-      addImageDocument.modalStage === AddImageDocumentStage.Confirmation
+      (addImageDocument?.modalStage === AddImageDocumentStage.UploadImage &&
+        !addImageDocument?.selectedImages.size) ||
+      addImageDocument?.modalStage === AddImageDocumentStage.Confirmation
     );
-  }, [addImageDocument.modalStage, addImageDocument.selectedImages.size]);
+  }, [addImageDocument?.modalStage, addImageDocument?.selectedImages.size]);
 
   const disableNext = useMemo(() => {
-    const currentStage = addImageDocument.modalStage;
+    console.log("Disable next", addImageDocument);
+    const currentStage = addImageDocument?.modalStage;
     if (currentStage === AddImageDocumentStage.UploadImage) {
-      return !addImageDocument.images.length;
+      return !addImageDocument?.images.length;
     }
     return false;
-  }, [addImageDocument]);
+  }, [addImageDocument?.images, addImageDocument?.modalStage]);
 
   const updateStage = useCallback(
     (stage: AddImageDocumentStage) => {
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: { ...addImageDocument, modalStage: stage },
-      });
+      if (!addImageDocument) return;
+      setAddImageDocument({ ...addImageDocument, modalStage: stage });
     },
-    [addImageDocument, dispatch],
+    [addImageDocument, setAddImageDocument],
   );
 
   const closeModalAndReset = useCallback(() => {
-    dispatch({
-      type: DocumentAction.SetShowAddImageDocumentModal,
-      payload: false,
+    setShowAddImageDocumentModal(false);
+    if (!addImageDocument) return;
+    setAddImageDocument({
+      ...addImageDocument,
+      modalStage: AddImageDocumentStage.UploadImage,
     });
-    dispatch({ type: DocumentAction.ResetAddImageDocument });
-  }, [dispatch]);
+  }, [addImageDocument, setAddImageDocument, setShowAddImageDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
-    async (selectedImages: Map<string, File>, images: Image[]) => {
+    async (selectedImages: Map<string, File>, images: ImageSummary[]) => {
       try {
         setLoading(true);
 
@@ -90,32 +93,11 @@ export const AddImageModalFooter: FunctionComponent<
         const token = await getToken();
         if (!token || !showDocumentMetadata) return;
 
-        const transcribedImagesDocuments: Document[] = await transcribeImage(
-          token,
-          {
-            imageIds: imagesIds,
-          },
-        );
-
-        // Update document state
-        const updatedDocument = transcribedImagesDocuments?.find(
-          (document) => document.id === showDocumentMetadata.id,
-        );
-
-        const newDocuments = documents?.map((document) =>
-          document.id === updatedDocument?.id ? updatedDocument : document,
-        );
-
-        // TODO: FIXME
-        // TODO_(jaw)
-        dispatch({
-          type: DocumentAction.SetShowDocumentMetadata,
-          payload: updatedDocument as Document,
+        const transcribedImageIds: string[] = await transcribeImage(token, {
+          imageIds: imagesIds,
         });
-        dispatch({
-          type: DocumentAction.SetDocument,
-          payload: newDocuments as Document[],
-        });
+
+        setImagesTranscribed(transcribedImageIds);
       } catch (error) {
         console.error(error);
       } finally {
@@ -126,8 +108,7 @@ export const AddImageModalFooter: FunctionComponent<
       }
     },
     [
-      dispatch,
-      documents,
+      setImagesTranscribed,
       fetchSubscriptionData,
       getToken,
       showDocumentMetadata,
@@ -139,26 +120,19 @@ export const AddImageModalFooter: FunctionComponent<
     try {
       setLoading(true);
 
-      // Make Sure user have enough credits and storage limit
+      // Make sure user has enough credits and storage limit
       const cost = addImageDocument.selectedImages.size * TRANSCRIBE_COST;
       const currentCredits = monthly_credits + lifetime_credits;
       const allowedImages = image_limits - numberOfImages;
 
       if (currentCredits < cost) {
-        dispatch({
-          type: DocumentAction.SetShowAddImageDocumentModal,
-          payload: false,
-        });
-
+        setShowAddImageDocumentModal(false);
         setCreditsWarningModal(true);
         return;
       }
 
       if (allowedImages < addImageDocument.images.length) {
-        dispatch({
-          type: DocumentAction.SetShowAddImageDocumentModal,
-          payload: false,
-        });
+        setShowAddImageDocumentModal(false);
         setStorageWarningModal(true);
         return;
       }
@@ -169,7 +143,7 @@ export const AddImageModalFooter: FunctionComponent<
       const formData = new FormData();
       formData.append(
         "document_id",
-        addImageDocument.selectedDocument.id.toString(),
+        addImageDocument.selectedDocument?.id.toString() ?? "",
       );
 
       // Appending image to FormData
@@ -177,10 +151,8 @@ export const AddImageModalFooter: FunctionComponent<
         formData.append("files", file);
       });
 
-      const addedImages: Image[] | undefined = await addImageToDocument(
-        token,
-        formData,
-      );
+      const addedImages: ImageSummary[] | undefined =
+        await addImageToDocumentService(token, formData);
 
       if (!addedImages) {
         closeModalAndReset();
@@ -192,25 +164,9 @@ export const AddImageModalFooter: FunctionComponent<
         handleAddTranscribedImage(addImageDocument.selectedImages, addedImages);
       }
 
-      // Update document with newly added images
-      const updatedDocument: Document = {
-        ...addImageDocument.selectedDocument,
-        images: [
-          ...addImageDocument.selectedDocument.images,
-          ...(addedImages as Image[]),
-        ],
-      };
-
-      const updatedDocuments = documents.map((document) =>
-        document.id === updatedDocument.id ? updatedDocument : document,
-      );
-
-      dispatch({ type: DocumentAction.SetDocument, payload: updatedDocuments });
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: updatedDocument,
-      });
-
+      if (addImageDocument.selectedDocument) {
+        addImagesToDocument(addImageDocument.selectedDocument.id, addedImages);
+      }
       closeModalAndReset();
     } catch (error) {
       console.error(error);
@@ -219,9 +175,8 @@ export const AddImageModalFooter: FunctionComponent<
     }
   }, [
     addImageDocument,
+    addImagesToDocument,
     closeModalAndReset,
-    dispatch,
-    documents,
     getToken,
     handleAddTranscribedImage,
     image_limits,
@@ -233,7 +188,7 @@ export const AddImageModalFooter: FunctionComponent<
   ]);
 
   const handleNext = useCallback(async () => {
-    const currentStage = addImageDocument.modalStage;
+    const currentStage = addImageDocument?.modalStage;
     let nextStage = AddImageDocumentStage.UploadImage;
     switch (currentStage) {
       case AddImageDocumentStage.UploadImage:
@@ -248,22 +203,22 @@ export const AddImageModalFooter: FunctionComponent<
         return;
     }
     updateStage(nextStage);
-  }, [addImageDocument.modalStage, handleAddImage, shouldSubmit, updateStage]);
+  }, [addImageDocument?.modalStage, handleAddImage, shouldSubmit, updateStage]);
 
   const handlePrevious = useCallback(() => {
-    const currentStage = addImageDocument.modalStage;
+    const currentStage = addImageDocument?.modalStage;
     let previousStage = AddImageDocumentStage.UploadImage;
     if (currentStage === AddImageDocumentStage.Confirmation) {
       previousStage = AddImageDocumentStage.UploadImage;
     }
     updateStage(previousStage);
-  }, [addImageDocument.modalStage, updateStage]);
+  }, [addImageDocument?.modalStage, updateStage]);
 
   return (
     <div className={classNames("flex justify-between")}>
       <Button
         disabled={
-          addImageDocument.modalStage === AddImageDocumentStage.UploadImage
+          addImageDocument?.modalStage === AddImageDocumentStage.UploadImage
         }
         variant={"outline"}
         onClick={handlePrevious}

@@ -1,20 +1,16 @@
 import { FunctionComponent, PropsWithChildren, useCallback } from "react";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { UploadedImagesList } from "@/components/common/modal/UploadedImagesLists";
 import { FileDropzone } from "@/components/ui/FileDropzone";
-import { DocumentAction } from "@/contexts/actions";
 import { toast } from "sonner";
 import { MAX_IMAGE_UPLOAD_LIMIT } from "@/shared/constants";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
 export const UploadImageBody: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const {
-    state: { addImageDocument },
-    dispatch,
-  } = useDocumentContext();
+  const { addImageDocument, setAddImageDocument } = useDocumentStore();
 
   const handleAddFile = useCallback(
     (files: File[]) => {
@@ -27,15 +23,12 @@ export const UploadImageBody: FunctionComponent<
         );
         return;
       }
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: {
-          ...addImageDocument,
-          images: [...(addImageDocument?.images || []), ...files],
-        },
+      setAddImageDocument({
+        ...addImageDocument,
+        images: [...(addImageDocument?.images || []), ...files],
       });
     },
-    [addImageDocument, dispatch],
+    [addImageDocument, setAddImageDocument],
   );
 
   const handleDelete = useCallback(
@@ -48,16 +41,13 @@ export const UploadImageBody: FunctionComponent<
       const tempSelectedImages = addImageDocument.selectedImages;
       tempSelectedImages.delete(image.name);
 
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: {
-          ...addImageDocument,
-          images: updatedFiles,
-          selectedImages: tempSelectedImages,
-        },
+      setAddImageDocument({
+        ...addImageDocument,
+        images: updatedFiles,
+        selectedImages: tempSelectedImages,
       });
     },
-    [addImageDocument, dispatch],
+    [addImageDocument, setAddImageDocument],
   );
 
   const handleSelectImage = useCallback(
@@ -68,12 +58,12 @@ export const UploadImageBody: FunctionComponent<
         ? tempSelectedImages.delete(file.name)
         : tempSelectedImages.set(file.name, file);
 
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: { ...addImageDocument, selectedImages: tempSelectedImages },
+      setAddImageDocument({
+        ...addImageDocument,
+        selectedImages: tempSelectedImages,
       });
     },
-    [addImageDocument, dispatch],
+    [addImageDocument, setAddImageDocument],
   );
 
   const toggleSelectAllImages = useCallback(() => {
@@ -81,21 +71,21 @@ export const UploadImageBody: FunctionComponent<
     const updatedSelectedImages = new Map<string, File>();
 
     if (images.length === selectedImages.size) {
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: { ...addImageDocument, selectedImages: updatedSelectedImages }, // Clear all selections
+      setAddImageDocument({
+        ...addImageDocument,
+        selectedImages: updatedSelectedImages,
       });
     } else {
       images.forEach((image) => {
         updatedSelectedImages.set(image.name, image);
       });
 
-      dispatch({
-        type: DocumentAction.SetAddImageDocument,
-        payload: { ...addImageDocument, selectedImages: updatedSelectedImages },
+      setAddImageDocument({
+        ...addImageDocument,
+        selectedImages: updatedSelectedImages,
       });
     }
-  }, [addImageDocument, dispatch]);
+  }, [addImageDocument, setAddImageDocument]);
 
   return addImageDocument.images.length ? (
     <UploadedImagesList

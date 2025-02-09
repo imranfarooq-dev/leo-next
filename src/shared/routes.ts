@@ -43,7 +43,8 @@ export const APIS = {
     addImageToDocument: IMAGE_PATH,
     updateImage: (id: string) => `${IMAGE_PATH}/${id}`,
     deleteImageFromDocument: (id: string) => `${IMAGE_PATH}/${id}`,
-    updateImageOrder: `${IMAGE_PATH}/update-order`,
+    updateImageOrder: (documentId: string) =>
+      `${IMAGE_PATH}/update-order/${documentId}`,
   },
   transcription: {
     createOrUpdateTranscription: TRANSCRIPTION_PATH,

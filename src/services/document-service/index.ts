@@ -124,8 +124,6 @@ export const updateDocument = async (
 
     const { data } = response;
     toast.success(data.message || "Updated document");
-
-    return data.data;
   } catch (error) {
     handleAxiosError(error);
   } finally {

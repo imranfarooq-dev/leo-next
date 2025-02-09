@@ -6,19 +6,15 @@ import React, {
   FunctionComponent,
   PropsWithChildren,
   useCallback,
-  useMemo,
   useState,
   MouseEvent,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { Document } from "@/types/dashboard";
 import { Button } from "@/components/ui/Button";
-import { DocumentAction } from "@/contexts/actions";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
-import { deleteImage } from "@/services/image-service";
+import { deleteImage as deleteImageService } from "@/services/image-service";
 import { SortableImageList } from "@/components/common/metadata-section/document-image-section/SortableImageList";
-import { ImageOrder } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   isDocument: boolean;
@@ -27,28 +23,36 @@ type Props = {
 export const DocumentImageSection: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ isDocument }) => {
-  const { state, dispatch } = useDocumentContext();
   const [isConfirmationModalOpen, setConfirmationModalOpen] = useState<
     string | null
   >(null);
-
   const { getToken } = useAuth();
-  const { showDocumentMetadata } = useMemo(() => state, [state]);
+  const {
+    setAddImageDocument,
+    setShowAddImageDocumentModal,
+    showDocumentMetadata,
+    addImageDocument,
+    deleteImage,
+  } = useDocumentStore();
 
   const openAddImageModal = useCallback(() => {
-    const { addImageDocument, showDocumentMetadata } = state;
-
+    console.log("openAddImageModal");
+    if (!addImageDocument) return;
+    console.log("addImageDocument", addImageDocument);
     if (!showDocumentMetadata) return;
+    console.log("showDocumentMetadata", showDocumentMetadata);
 
-    dispatch({
-      type: DocumentAction.SetAddImageDocument,
-      payload: { ...addImageDocument, selectedDocument: showDocumentMetadata },
+    setAddImageDocument({
+      ...addImageDocument,
+      selectedDocument: showDocumentMetadata,
     });
-    dispatch({
-      type: DocumentAction.SetShowAddImageDocumentModal,
-      payload: true,
-    });
-  }, [dispatch, state]);
+    setShowAddImageDocumentModal(true);
+  }, [
+    setAddImageDocument,
+    setShowAddImageDocumentModal,
+    showDocumentMetadata,
+    addImageDocument,
+  ]);
 
   const openConfirmationModal = useCallback(
     (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
@@ -75,49 +79,22 @@ export const DocumentImageSection: FunctionComponent<
 
     if (!token) return;
 
-    const siblingImageOrders: ImageOrder[] | undefined = await deleteImage(
-      token,
-      {
-        id: isConfirmationModalOpen,
-        document_id: showDocumentMetadata.id,
-      },
-    );
-
-    if (!siblingImageOrders) {
+    try {
+      await deleteImageService(token, isConfirmationModalOpen);
+    } catch (error) {
       closeConfirmationModal();
+      console.error(error);
       return;
     }
 
-    const updatedImages = showDocumentMetadata.images.filter(
-      (image) => image.id !== isConfirmationModalOpen,
-    );
-
-    const updatedDocument: Document = {
-      ...showDocumentMetadata,
-      images: updatedImages,
-    };
-
-    const tempDocuments = state.documents.map((document) => {
-      if (document.id === updatedDocument.id) {
-        return updatedDocument;
-      }
-      return document;
-    });
-
-    dispatch({ type: DocumentAction.SetDocument, payload: tempDocuments });
-    dispatch({
-      type: DocumentAction.SetShowDocumentMetadata,
-      payload: updatedDocument,
-    });
-
+    deleteImage(isConfirmationModalOpen);
     closeConfirmationModal();
   }, [
     closeConfirmationModal,
-    dispatch,
+    deleteImage,
     getToken,
     isConfirmationModalOpen,
     showDocumentMetadata,
-    state.documents,
   ]);
 
   return (
@@ -164,7 +141,7 @@ export const DocumentImageSection: FunctionComponent<
         closeConfirmationModal={closeConfirmationModal}
       />
       <ConfirmationModal
-        heading={"Are you sure you want to delete this Image?"}
+        heading={"Are you sure you want to delete this image?"}
         description={
           "All transcripts associated with this image will also be deleted. This cannot be undone."
         }

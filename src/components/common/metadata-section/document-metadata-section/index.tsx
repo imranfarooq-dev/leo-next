@@ -3,13 +3,12 @@ import Image from "next/image";
 import Equalizer from "@/assets/icon/equalizer.svg";
 import BlackCross from "@/assets/icon/black-cross.svg";
 import VerticalMove from "@/assets/icon/vertical-move.svg";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { useResizable } from "@/hooks/useResizable";
 import { MetaData } from "@/components/common/metadata-section/document-metadata-section/MetaData";
 import { ImageMetaDataSection } from "@/components/common/metadata-section/document-metadata-section/ImageMetaDataSection";
 import { FunctionComponent, PropsWithChildren, useCallback } from "react";
-import { DocumentAction } from "@/contexts/actions";
 import { LocalStorageKey } from "@/shared/constants";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   isDocument: boolean;
@@ -18,7 +17,7 @@ type Props = {
 export const DocumentMetaDataSection: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ isDocument }) => {
-  const { dispatch } = useDocumentContext();
+  const { setShowDocumentMetadata } = useDocumentStore();
   const { resizableRef, dimensions, handleMouseDown } = useResizable({
     size: { minHeight: 32, maxHeight: "80%", initialHeight: 300 },
     panelKey: LocalStorageKey.DocumentMetaData,
@@ -26,8 +25,8 @@ export const DocumentMetaDataSection: FunctionComponent<
   });
 
   const closeDrawer = useCallback(() => {
-    dispatch({ type: DocumentAction.SetShowDocumentMetadata, payload: null });
-  }, [dispatch]);
+    setShowDocumentMetadata(null);
+  }, [setShowDocumentMetadata]);
 
   return (
     <div

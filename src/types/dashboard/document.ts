@@ -56,7 +56,7 @@ export type AddDocumentImage = {
   images: File[];
   selectedImages: Map<string, File>;
   modalStage: AddImageDocumentStage;
-  selectedDocument: Document;
+  selectedDocument: DocumentSummary | null;
 };
 
 export type DocumentPagination = {

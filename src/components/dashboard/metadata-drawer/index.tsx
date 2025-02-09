@@ -9,8 +9,8 @@ import { MetaDataSection } from "@/components/common/metadata-section";
 import Image from "next/image";
 import VerticalMove from "@/assets/icon/vertical-move.svg";
 import { useResizable } from "@/hooks/useResizable";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { LocalStorageKey } from "@/shared/constants";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -19,9 +19,7 @@ export const MetaDataDrawer: FunctionComponent<
 > = () => {
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [isOpen, setOpen] = useState<boolean>(false);
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
   const { resizableRef, dimensions, handleMouseDown } = useResizable({
     horizontalDragDirection: "right",
     size: { minWidth: 363, initialWidth: 398, maxWidth: "38%" },
