@@ -35,7 +35,10 @@ export const FAQAccordion: FunctionComponent<PropsWithChildren<Props>> = () => {
           isActive={activeAccordion === `${faq.title}-${index}`}
           handleToggleAccordion={handleAccordion}
         >
-          {faq.description}
+          <div
+            className="prose"
+            dangerouslySetInnerHTML={{ __html: faq.description }}
+          />
         </Accordion>
       ))}
     </div>

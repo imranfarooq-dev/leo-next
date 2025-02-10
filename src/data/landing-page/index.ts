@@ -27,19 +27,35 @@ import ExportPopularFormat from "@/assets/images/landing-page/new/export-your-co
 
 export const FAQs: FAQ[] = [
   {
+    title: "Why the name Leo?",
+    description:
+      'Leo, our namesake mascot, after the Latin word for lion, symbolizes strength, dependability, and insight. It’s also short for paleography, the study of deciphering historical manuscripts, derived from the Greek roots <i>palaiós</i> (old) <i>gráphein</i> (to write). And in Spanish, <i>leo</i> means "I read," aligning with our mission to help you interpret the past with ease.',
+  },
+  {
+    title: "Who’s behind Leo?",
+    description:
+      "A team of two co-founders are behind Leo. Jon Cooper holds a BA in History and an MSc in the History and Philosophy of Science from Cambridge, where he developed an interest in early modern Britain and its empire. He is currently a PhD candidate at Stanford, writing a dissertation that reinterprets the rise of economic theory in the early seventeenth century through the lens of monetary history. Jack Weston holds a Master's in Physics from Oxford and a PhD in Physics from Cambridge. His doctoral research focused on developing novel machine learning methods for interpreting particle physics data. He is also formerly the co-founder and Chief Technology Officer of an AI biotechnology startup. Jon and Jack met at Cambridge and came up with the idea of collaborating on Leo at the Mill Road Winter Fair in December 2022.",
+  },
+  {
+    title: "How does Leo work?",
+    description:
+      'Leo is powered by a state-of-the-art AI model built on Transformer technology, the same architecture as general-purpose language models like ChatGPT and Claude, but fine-tuned to accurately extract text from images of historical documents. It runs as a program on a special computer called a GPU (Graphics Processing Unit), which interprets the input that the user uploads as generalized statistical data before sending meaningful text back to their computer. Guided by vast amounts of training data, it breaks down the image of a document into numerical patterns, recognizing relationships between different parts of the text. The key mechanism that enables this is called attention—specifically, "self-attention." For instance, a human reader might read a challenging manuscript by using context from the surrounding words to infer what an unclear letter or word should be. Transformers do something similar, mathematically weighing how important each part of the text is in relation to the rest. The final output is the model’s best estimate of what was written. Through repeated refinement, it will learn to recognize patterns more effectively and so improve its accuracy over time.',
+  },
+
+  {
     title: "Why should I choose Leo over alternative services?",
     description:
-      "Leo uses the latest advancements in AI and machine learning technology, allowing us to provide a service that’s more accurate, affordable, and pleasant to use. Unlike other platforms, there’s no hard learning curve.",
+      "Leo uses the latest advancements in AI and machine learning technology to provide a service that’s more accurate, affordable, and intuitive to use than alternatives. In contrast to other platforms, it delivers remarkably accurate results without requiring users to train their own custom models.",
   },
   {
     title: "Will Leo work for my documents?",
     description:
-      "Leo’s transcription system is trained to work for books, newspapers, and other printed materials, as well as manuscripts written in cursive handwriting like secretary hand or Italic script. This includes the vast majority of English texts produced over the past half millennium, with the exception of manuscripts written in less common hands, such as those used in some clerical and legal contexts. Our model also works well for texts written in Latin, French, German, Spanish, and other major European languages. We’re hard at work improving our support for these languages, as well as older and non-European scripts.",
+      "Leo is trained to work for books, newspapers, and other printed materials, as well as manuscripts written in handwriting such as secretary or cursive hand. This includes the vast majority of English texts produced over the past half millennium, with the exception of manuscripts written in less common hands, such as those used in some clerical and legal contexts. Our model also works very well for texts written in Latin, French, German, Spanish, and other major European languages. We’re hard at work improving our support for these languages, as well as older and non-Latin scripts.",
   },
   {
     title: "How do you store and use my data?",
     description:
-      "Your data is stored securely and used solely to monitor and improve our transcription services. We prioritize your privacy and adhere to all applicable data protection regulations.",
+      "Your data is stored securely and used solely to monitor and improve the performance of our transcription services. We prioritize your privacy and adhere to all applicable data protection regulations. We will never sell your data to third parties (including to advertisers, data brokers, or anybody else) nor share data with external parties unless you explicitly authorize it or we are required by law. In addition, we collect and process all personal information in adherence to both the UK and EU General Data Protection Regulation (GDPR) standards.",
   },
 ];
 
