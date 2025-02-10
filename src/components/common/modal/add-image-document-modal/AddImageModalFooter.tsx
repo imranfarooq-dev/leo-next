@@ -29,6 +29,7 @@ export const AddImageModalFooter: FunctionComponent<
     setShowAddImageDocumentModal,
     setImagesTranscribed,
     addImagesToDocument,
+    resetAddImageDocument,
   } = useDocumentStore();
   const {
     image_limits,
@@ -69,11 +70,8 @@ export const AddImageModalFooter: FunctionComponent<
   const closeModalAndReset = useCallback(() => {
     setShowAddImageDocumentModal(false);
     if (!addImageDocument) return;
-    setAddImageDocument({
-      ...addImageDocument,
-      modalStage: AddImageDocumentStage.UploadImage,
-    });
-  }, [addImageDocument, setAddImageDocument, setShowAddImageDocumentModal]);
+    resetAddImageDocument();
+  }, [addImageDocument, resetAddImageDocument, setShowAddImageDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
     async (selectedImages: Map<string, File>, images: ImageSummary[]) => {

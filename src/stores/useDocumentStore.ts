@@ -26,6 +26,7 @@ interface DocumentState {
   deleteImage: (imageId: string) => void;
   setImagesTranscribed: (imageIds: string[]) => void;
   addImagesToDocument: (documentId: string, images: ImageSummary[]) => void;
+  resetAddImageDocument: () => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({
@@ -107,4 +108,14 @@ export const useDocumentStore = create<DocumentState>((set) => ({
       }
       return state;
     }),
+
+  resetAddImageDocument: () =>
+    set((state) => ({
+      addImageDocument: {
+        modalStage: AddImageDocumentStage.UploadImage,
+        selectedImages: new Map(),
+        images: [],
+        selectedDocument: null,
+      },
+    })),
 }));

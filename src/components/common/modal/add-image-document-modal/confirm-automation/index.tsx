@@ -1,20 +1,18 @@
 import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { Popover } from "@/components/ui/Popover";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import MutedInfo from "@/assets/icon/muted-info.svg";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { calculateUpdatedCredits } from "@/shared/utils";
-
+import { useDocumentStore } from "@/stores/useDocumentStore";
 type Props = {};
 
 export const ConfirmAutomation: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const {
-    state: { addImageDocument },
-  } = useDocumentContext();
+  const { addImageDocument } = useDocumentStore();
+
   const { lifetime_credits, monthly_credits } = useSubscriptionStore();
 
   const confirmationInfo = useMemo(() => {
