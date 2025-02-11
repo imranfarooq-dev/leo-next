@@ -41,18 +41,21 @@ export const APIS = {
   },
   image: {
     addImageToDocument: IMAGE_PATH,
+    fetchImageById: (id: string) => `${IMAGE_PATH}/${id}`,
     updateImage: (id: string) => `${IMAGE_PATH}/${id}`,
     deleteImageFromDocument: (id: string) => `${IMAGE_PATH}/${id}`,
     updateImageOrder: (documentId: string) =>
       `${IMAGE_PATH}/update-order/${documentId}`,
   },
   transcription: {
-    createOrUpdateTranscription: TRANSCRIPTION_PATH,
+    fetchTranscription: (imageId: string) => `${TRANSCRIPTION_PATH}/${imageId}`,
+    createOrUpdateTranscription: (imageId: string) =>
+      `${TRANSCRIPTION_PATH}/${imageId}`,
     transcribeImage: `${TRANSCRIPTION_PATH}/ai`,
     status: `${TRANSCRIPTION_PATH}/status`,
   },
   note: {
-    createOrUpdateNote: NOTE_PATH,
+    createOrUpdateNote: (imageId: string) => `${NOTE_PATH}/${imageId}`,
   },
   gotenberg: {
     exportImage: (imageId: string) => `${GOTENBERG_PATH}/${imageId}`,

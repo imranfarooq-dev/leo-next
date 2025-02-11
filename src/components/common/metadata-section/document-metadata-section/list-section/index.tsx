@@ -9,7 +9,6 @@ import {
 } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import classNames from "classnames";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { useAuth } from "@clerk/nextjs";
 import {
   fetchDocumentLists,
@@ -22,7 +21,7 @@ import ChevronDown from "@/assets/icon/chevron-down.svg";
 import Image from "next/image";
 import { DropdownListItem } from "@/components/common/metadata-section/document-metadata-section/list-section/DropdownListItem";
 import { useListStore } from "@/stores/useListStore";
-
+import { useDocumentStore } from "@/stores/useDocumentStore";
 type Props = {};
 
 export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
@@ -34,9 +33,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
     [key: string]: { checked: boolean; list: ListTree };
   }>({});
 
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
   const { lists } = useListStore();
   const { getToken } = useAuth();
 
@@ -61,7 +58,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         if (!token) return;
 
         const lists: List[] = await fetchDocumentLists(
-          { document_id },
+          document_id,
           token,
           signal,
         );
@@ -116,32 +113,24 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       if (!addListIds.length && !removeListIds.length) return;
 
-      const response = await updateDocumentLists(
+      await updateDocumentLists(
+        showDocumentMetadata.id,
         {
-          document_id: showDocumentMetadata.id,
           add_list_ids: addListIds,
           remove_list_ids: removeListIds,
         },
         token,
       );
 
-      if (!response) return;
-
       setDocumentLists((prevDocumentLists) => {
         const documentSet = new Set(prevDocumentLists);
 
-        // Process documentAdded
-        response.documentAdded.forEach((item) => {
-          if (item.created) {
-            documentSet.add(item.list_id);
-          }
+        addListIds.forEach((list_id) => {
+          documentSet.add(list_id);
         });
 
-        // Process documentRemoved
-        response.documentRemoved.forEach((item) => {
-          if (item.deleted) {
-            documentSet.delete(item.list_id);
-          }
+        removeListIds.forEach((list_id) => {
+          documentSet.delete(list_id);
         });
 
         return Array.from(documentSet);

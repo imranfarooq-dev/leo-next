@@ -23,8 +23,6 @@ import Image from "next/image";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { TableActionButton } from "@/components/dashboard/document-table-section/document-table/TableActionButton";
 import { TableTitle } from "@/components/dashboard/document-table-section/document-table/TableTitle";
-import { useTableContext } from "@/contexts/useTableContext";
-import { TableAction } from "@/contexts/actions";
 import { formatDate } from "@/shared/utils";
 import {
   TablePageNavigator,
@@ -38,6 +36,7 @@ import { LocalStorageKey } from "@/shared/constants";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { fetchDocumentById } from "@/services/document-service";
 import { useAuth } from "@clerk/nextjs";
+import { useTableStore } from "@/stores/useTableStore";
 
 type Props = {
   tableRef: MutableRefObject<Table<DocumentSummary> | null>;
@@ -188,9 +187,12 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
   } = useDocumentStore();
 
   const {
-    state: { selectedDocuments, pagination, documentCount },
-    dispatch: tableDispatch,
-  } = useTableContext();
+    selectedDocuments,
+    pagination,
+    documentCount,
+    setSelectedDocuments,
+    setPagination,
+  } = useTableStore();
 
   const router = useRouter();
   const { getToken } = useAuth();
@@ -202,12 +204,9 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
           ? updaterOrValue(selectedDocuments)
           : updaterOrValue;
 
-      tableDispatch({
-        type: TableAction.SetSelectedDocuments,
-        payload: newSelection,
-      });
+      setSelectedDocuments(newSelection);
     },
-    [selectedDocuments, tableDispatch],
+    [selectedDocuments, setSelectedDocuments],
   );
 
   const handleRowClick = useCallback(
@@ -239,12 +238,9 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
           ? updaterOrValue(pagination)
           : updaterOrValue;
 
-      tableDispatch({
-        type: TableAction.SetPagination,
-        payload: newPagination,
-      });
+      setPagination(newPagination);
     },
-    [tableDispatch, pagination],
+    [pagination, setPagination],
   );
 
   const table: Table<DocumentSummary> = useReactTable({

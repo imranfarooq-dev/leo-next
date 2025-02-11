@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import MutedTranscript from "@/assets/icon/muted-transcribe.svg";
 import MutedExport from "@/assets/icon/muted-export.svg";
-import { useTableContext } from "@/contexts/useTableContext";
 import { useAuth } from "@clerk/nextjs";
 import {
   FunctionComponent,
@@ -24,6 +23,7 @@ import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { ImageSummary } from "@/types/dashboard/image";
+import { useTableStore } from "@/stores/useTableStore";
 
 type Props = {
   tableRef: MutableRefObject<Table<DocumentSummary> | null>;
@@ -36,9 +36,7 @@ export const DocumentTableHeader: FunctionComponent<
     string | null
   >(null);
 
-  const {
-    state: { selectedDocuments },
-  } = useTableContext();
+  const { selectedDocuments } = useTableStore();
 
   const {
     state: { documents },

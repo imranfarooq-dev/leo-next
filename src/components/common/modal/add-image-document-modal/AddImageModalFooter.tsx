@@ -51,7 +51,6 @@ export const AddImageModalFooter: FunctionComponent<
   }, [addImageDocument?.modalStage, addImageDocument?.selectedImages.size]);
 
   const disableNext = useMemo(() => {
-    console.log("Disable next", addImageDocument);
     const currentStage = addImageDocument?.modalStage;
     if (currentStage === AddImageDocumentStage.UploadImage) {
       return !addImageDocument?.images.length;

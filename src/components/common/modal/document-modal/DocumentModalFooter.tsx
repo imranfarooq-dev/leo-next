@@ -8,13 +8,13 @@ import {
   useState,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { AddDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
 import { DocumentAction } from "@/contexts/actions";
 import { addDocument as addNewDocument } from "@/services/document-service";
 import { Document } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -24,9 +24,13 @@ export const DocumentModalFooter: FunctionComponent<
   const [isLoading, setLoading] = useState<boolean>(false);
 
   const {
-    state: { documents, addDocument },
-    dispatch,
-  } = useDocumentContext();
+    addDocument,
+    setShowAddDocumentModal,
+    setAddDocument,
+    resetAddDocument,
+    setImagesTranscribed,
+  } = useDocumentStore();
+
   const {
     image_limits,
     lifetime_credits,
@@ -59,18 +63,15 @@ export const DocumentModalFooter: FunctionComponent<
 
   const updateStage = useCallback(
     (stage: AddDocumentStage) => {
-      dispatch({
-        type: DocumentAction.SetAddDocument,
-        payload: { ...addDocument, modalStage: stage },
-      });
+      setAddDocument({ ...addDocument, modalStage: stage });
     },
-    [addDocument, dispatch],
+    [addDocument, setAddDocument],
   );
 
   const closeModalAndReset = useCallback(() => {
-    dispatch({ type: DocumentAction.SetShowAddDocumentModal, payload: false });
-    dispatch({ type: DocumentAction.ResetAddDocument });
-  }, [dispatch]);
+    setShowAddDocumentModal(false);
+    resetAddDocument();
+  }, [resetAddDocument, setShowAddDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
     async (selectedImages: Map<string, File>, document: Document) => {
@@ -90,19 +91,11 @@ export const DocumentModalFooter: FunctionComponent<
         const token = await getToken();
         if (!token) return;
 
-        const transcribedImagesDocuments: Document[] = await transcribeImage(
-          token,
-          {
-            imageIds: imagesIds,
-          },
-        );
-
-        // TODO: FIXME
-        // TODO(jaw)
-        dispatch({
-          type: DocumentAction.SetDocument,
-          payload: [...documents, ...transcribedImagesDocuments],
+        const transcribedImageIds: string[] = await transcribeImage(token, {
+          imageIds: imagesIds,
         });
+
+        setImagesTranscribed(transcribedImageIds);
       } catch (error) {
         console.error(error);
       } finally {
@@ -112,7 +105,7 @@ export const DocumentModalFooter: FunctionComponent<
         setLoading(false);
       }
     },
-    [dispatch, documents, fetchSubscriptionData, getToken],
+    [setImagesTranscribed, fetchSubscriptionData, getToken],
   );
 
   const handleAddDocument = useCallback(async () => {
@@ -127,19 +120,13 @@ export const DocumentModalFooter: FunctionComponent<
       const allowedImages = image_limits - numberOfImages;
 
       if (currentCredits < cost) {
-        dispatch({
-          type: DocumentAction.SetShowAddDocumentModal,
-          payload: false,
-        });
+        setShowAddDocumentModal(false);
         setCreditsWarningModal(true);
         return;
       }
 
       if (allowedImages < addDocument.images.length) {
-        dispatch({
-          type: DocumentAction.SetShowAddDocumentModal,
-          payload: false,
-        });
+        setShowAddDocumentModal(false);
         setStorageWarningModal(true);
         return;
       }

@@ -36,11 +36,8 @@ export const DocumentImageSection: FunctionComponent<
   } = useDocumentStore();
 
   const openAddImageModal = useCallback(() => {
-    console.log("openAddImageModal");
     if (!addImageDocument) return;
-    console.log("addImageDocument", addImageDocument);
     if (!showDocumentMetadata) return;
-    console.log("showDocumentMetadata", showDocumentMetadata);
 
     setAddImageDocument({
       ...addImageDocument,

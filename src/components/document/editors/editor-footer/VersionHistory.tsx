@@ -14,11 +14,9 @@ import OriginalVersion from "@/assets/icon/original-version.svg";
 import { Button } from "@/components/ui/Button";
 import Refresh from "@/assets/icon/refresh.svg";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { updateTranscription } from "@/services/transcription-service";
 import { useAuth } from "@clerk/nextjs";
-import { Document, Image as ImageType } from "@/types/dashboard";
-import { DocumentAction } from "@/contexts/actions";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -28,17 +26,15 @@ export const VersionHistory: FunctionComponent<
   const [isLoading, setLoading] = useState<boolean>(false);
   const [openConfirmRestoreModal, setConfirmRestoreModal] =
     useState<boolean>(false);
-  const {
-    state: { selectedImage, showDocumentMetadata },
-    dispatch,
-  } = useDocumentContext();
+  const { selectedImage, showDocumentMetadata, updateImage } =
+    useDocumentStore();
 
   const { getToken } = useAuth();
 
   const showRestore = useMemo(
     () =>
-      !!(selectedImage as ImageType)?.transcription_id &&
-      !!(selectedImage as ImageType)?.ai_transcription_text,
+      !!selectedImage?.transcription_id &&
+      !!selectedImage?.ai_transcription_text,
     [selectedImage],
   );
 
@@ -53,34 +49,13 @@ export const VersionHistory: FunctionComponent<
 
       if (!token || !selectedImage || !showDocumentMetadata) return;
 
-      const updatedTranscription = await updateTranscription(token, {
+      await updateTranscription(token, {
         image_id: selectedImage.id,
         current_transcription_text: null,
       });
 
-      if (!updatedTranscription) return;
-
-      const updateImage: ImageType = {
-        ...selectedImage,
-        transcription_id: updatedTranscription.id,
-        ai_transcription_text: updatedTranscription.ai_transcription_text,
-      };
-
-      const updatedImages: ImageType[] = showDocumentMetadata.images.map(
-        (image) =>
-          image.id === updateImage.id ? updateImage : (image as ImageType),
-      );
-
-      const updatedDocument: Document = {
-        ...showDocumentMetadata,
-        images: updatedImages,
-      };
-
-      dispatch({ type: DocumentAction.SetSelectedImage, payload: updateImage });
-
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: updatedDocument,
+      updateImage(selectedImage.id, {
+        current_transcription_text: null,
       });
     } catch (error) {
       console.error(error);
@@ -89,11 +64,11 @@ export const VersionHistory: FunctionComponent<
       toggleConfirmationModal();
     }
   }, [
-    dispatch,
     getToken,
     selectedImage,
     showDocumentMetadata,
     toggleConfirmationModal,
+    updateImage,
   ]);
 
   return (

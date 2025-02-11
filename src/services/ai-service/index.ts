@@ -20,7 +20,7 @@ export const transcribeImage = async (
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error(response.data?.message || "Failed to update document");
+      throw new Error(response.data?.message || "Failed to update item");
     }
 
     const responseData = response.data;

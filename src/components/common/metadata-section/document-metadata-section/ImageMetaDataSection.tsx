@@ -5,13 +5,9 @@ import {
   FunctionComponent,
   PropsWithChildren,
   useCallback,
-  useEffect,
   useMemo,
-  useState,
 } from "react";
-import { getImageSizeString } from "@/shared/utils/imageHelper";
 import { ImageSelector } from "@/components/common/metadata-section/document-metadata-section/ImageSelector";
-import { Image as ImageType } from "@/types/dashboard/image";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
@@ -19,7 +15,6 @@ type Props = {};
 export const ImageMetaDataSection: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const [imageSize, setImageSize] = useState<string>("");
   const { showDocumentMetadata, selectedImageId, setSelectedImageId } =
     useDocumentStore();
 
@@ -47,7 +42,6 @@ export const ImageMetaDataSection: FunctionComponent<
             showDocumentMetadata?.date &&
             new Date(showDocumentMetadata.date).toDateString(),
         },
-        { title: "Size", value: imageSize || "Loading..." },
         {
           title: "Date added",
           value: formatDateToCustomString(showDocumentMetadata.created_at),
@@ -58,24 +52,7 @@ export const ImageMetaDataSection: FunctionComponent<
         },
       ],
     };
-  }, [imageSize, selectedImageId, showDocumentMetadata]);
-
-  useEffect(() => {
-    const fetchImageSize = async () => {
-      if (!showDocumentMetadata?.images) return;
-      const selectedImage = showDocumentMetadata.images.find(
-        (image) => image.id === selectedImageId,
-      );
-      if (!selectedImage) return;
-
-      const size = await getImageSizeString(
-        (selectedImage as ImageType).image_url,
-      );
-      setImageSize(size);
-    };
-
-    fetchImageSize();
-  }, [showDocumentMetadata, selectedImageId]);
+  }, [selectedImageId, showDocumentMetadata]);
 
   return (
     <div className={classNames("border-t py-3")}>

@@ -11,70 +11,85 @@ import { useRouter } from "next/router";
 import { ImageViewer } from "@/components/document/image-viewer";
 import { ResizableMetaDataSection } from "@/components/document/resizable-metadata-section";
 import { Editors } from "@/components/document/editors";
-import { DocumentAction } from "@/contexts/actions";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { fetchDocumentById } from "@/services/document-service";
 import { toast } from "sonner";
 import { Image as ImageType } from "@/types/dashboard/image";
+import { fetchImageById } from "@/services/image-service";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+
 type Props = {};
 
 export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { getToken } = useAuth();
   const router = useRouter();
   const {
-    state: { showDocumentMetadata },
-    dispatch,
-  } = useDocumentContext();
-  const { documentId, imageId } = useMemo(() => router.query, [router.query]);
+    showDocumentMetadata,
+    setShowDocumentMetadata,
+    setSelectedImage,
+    selectedImage,
+  } = useDocumentStore();
+  const { documentId } = useMemo(() => router.query, [router.query]);
+
+  // TODO: Check that we are only calling APIs once (I think we fetch images twice).
 
   const getDocumentById = useCallback(
-    async (documentId: string, imageId: string, signal: AbortSignal) => {
+    async (documentId: string, signal: AbortSignal) => {
       const token = await getToken();
-
       if (!token) return;
 
       const document = await fetchDocumentById(token, documentId, signal);
-
       if (!document) return;
 
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: document,
-      });
+      setShowDocumentMetadata(document);
+    },
+    [getToken, setSelectedImage, setShowDocumentMetadata],
+  );
 
-      if (document?.images && document?.images.length) {
-        const image = imageId
-          ? document.images.find((image) => image.id.toString() === imageId)
-          : document.images[0];
+  const getImageById = useCallback(
+    async (signal: AbortSignal) => {
+      if (showDocumentMetadata?.images && showDocumentMetadata?.images.length) {
+        const token = await getToken();
+        if (!token) return;
+
+        const finalImageId: string = selectedImage?.id
+          ? selectedImage?.id
+          : showDocumentMetadata?.images[0].id;
+        const image: ImageType | undefined = await fetchImageById(
+          token,
+          finalImageId,
+          signal,
+        );
 
         if (image) {
-          dispatch({
-            type: DocumentAction.SetSelectedImage,
-            payload: image as ImageType,
-          });
+          setSelectedImage(image);
         }
       } else {
-        toast.info("No images in this document");
+        toast.info("No images in this item");
       }
     },
-    [dispatch, getToken],
+    [getToken, setSelectedImage, selectedImage?.id, showDocumentMetadata],
   );
 
   useEffect(() => {
-    if (!documentId || showDocumentMetadata?.id === (documentId as string))
-      return;
-
+    if (!documentId) return;
     const abortController = new AbortController();
-    getDocumentById(
-      documentId as string,
-      imageId as string,
-      abortController.signal,
-    );
+
+    getDocumentById(documentId as string, abortController.signal);
 
     return () => {
       abortController.abort();
     };
-  }, [documentId, getDocumentById, imageId, showDocumentMetadata]);
+  }, [documentId, getDocumentById]);
+
+  useEffect(() => {
+    if (!showDocumentMetadata) return;
+    const abortController = new AbortController();
+    getImageById(abortController.signal);
+
+    return () => {
+      abortController.abort();
+    };
+  }, [selectedImage?.id, getImageById, showDocumentMetadata]);
 
   return (
     showDocumentMetadata && (

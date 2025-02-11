@@ -3,15 +3,18 @@ import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Document } from "@/types/dashboard";
-import { DocumentPagination } from "@/types/dashboard/document";
+import {
+  DocumentPagination,
+  DocumentSummary,
+} from "@/types/dashboard/document";
 
 export const addDocument = async (
   session: string,
   data: FormData,
   signal?: AbortSignal,
-): Promise<Document | undefined> => {
+): Promise<DocumentSummary | undefined> => {
   try {
-    toast.loading("Creating document...");
+    toast.loading("Creating item...");
     const response: AxiosResponse = await axios.post(
       APIS.document.createDocument,
       data,
@@ -22,11 +25,11 @@ export const addDocument = async (
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error(response.data?.message || "Failed to create document");
+      throw new Error(response.data?.message || "Failed to create item");
     }
 
     const responseData = response.data;
-    toast.success("Created document");
+    toast.success("Created item");
 
     return {
       ...responseData.data.document,
@@ -87,11 +90,11 @@ export const fetchDocumentById = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(response.data?.message || "Failed to fetch document");
+      throw new Error(response.data?.message || "Failed to fetch item");
     }
 
     const responseData = response.data;
-    toast.success(responseData.message || "Fetched document");
+    toast.success(responseData.message || "Fetched item");
 
     return responseData.data;
   } catch (error) {
@@ -107,7 +110,7 @@ export const updateDocument = async (
   body: Record<keyof Document, string>,
   signal?: AbortSignal,
 ) => {
-  toast.loading("Updating document...");
+  toast.loading("Updating item...");
   try {
     const response: AxiosResponse = await axios.put(
       APIS.document.updateDocument(documentId),
@@ -119,11 +122,11 @@ export const updateDocument = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(response.data?.message || "Failed to update document");
+      throw new Error(response.data?.message || "Failed to update item");
     }
 
     const { data } = response;
-    toast.success(data.message || "Updated document");
+    toast.success(data.message || "Updated item");
   } catch (error) {
     handleAxiosError(error);
   } finally {
@@ -136,7 +139,7 @@ export const deleteDocument = async (
   documentId: string,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
-  toast.loading("Deleting document...");
+  toast.loading("Deleting item...");
   try {
     const response: AxiosResponse = await axios.delete(
       APIS.document.deleteDocument(documentId),
@@ -147,11 +150,11 @@ export const deleteDocument = async (
     );
 
     if (response.status !== HttpStatusCode.Ok) {
-      throw new Error(response.data?.message || "Failed to delete document");
+      throw new Error(response.data?.message || "Failed to delete item");
     }
 
     const { data } = response;
-    toast.success(data.message || "Deleted document");
+    toast.success(data.message || "Deleted item");
 
     return data.data.document;
   } catch (error) {

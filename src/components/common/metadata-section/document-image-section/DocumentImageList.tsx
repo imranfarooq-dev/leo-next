@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import Image, { StaticImageData } from "next/image";
 import Move from "@/assets/icon/move.svg";
-import { Image as ImageType, Document } from "@/types/dashboard";
+import { Image as ImageType } from "@/types/dashboard";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import More from "@/assets/icon/more.svg";
 import React, {
@@ -20,9 +20,7 @@ import MutedNote from "@/assets/icon/muted-note.svg";
 import Edit from "@/assets/icon/edit.svg";
 import Trash from "@/assets/icon/trash.svg";
 import { useRouter } from "next/router";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { TranscriptionStatus } from "@/shared/constants";
-import { DocumentAction } from "@/contexts/actions";
 import { useSortable } from "@dnd-kit/sortable";
 import { UniqueIdentifier } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
@@ -33,8 +31,9 @@ import { Button } from "@/components/ui/Button";
 import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
-import { updateImage } from "@/services/image-service";
+import { updateImage as updateImageService } from "@/services/image-service";
 import { ImageSummary } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -67,10 +66,9 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const [openRenameModal, setRenameModal] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
-  const {
-    state: { showDocumentMetadata, selectedImage, documents },
-    dispatch,
-  } = useDocumentContext();
+
+  const { showDocumentMetadata, selectedImage, setSelectedImage, updateImage } =
+    useDocumentStore();
   const router = useRouter();
 
   const { getToken } = useAuth();
@@ -91,16 +89,19 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const redirectTranscription = useCallback(
     (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
       event.stopPropagation();
-      dispatch({
-        type: DocumentAction.SetSelectedImage,
-        payload: image,
-      });
+      setSelectedImage(image);
       router.push(
         `${ROUTES.document}/${showDocumentMetadata?.id}?imageId=${id}`,
       );
       closeConfirmationModal();
     },
-    [closeConfirmationModal, dispatch, image, router, showDocumentMetadata?.id],
+    [
+      closeConfirmationModal,
+      image,
+      router,
+      showDocumentMetadata?.id,
+      setSelectedImage,
+    ],
   );
 
   const handleSelectImage = useCallback(() => {
@@ -108,8 +109,8 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       router.push(`${ROUTES.document}/${showDocumentMetadata?.id}`);
     }
 
-    dispatch({ type: DocumentAction.SetSelectedImage, payload: image });
-  }, [dispatch, image, isDocument, router, showDocumentMetadata?.id]);
+    setSelectedImage(image);
+  }, [image, isDocument, router, showDocumentMetadata?.id, setSelectedImage]);
 
   const handleExport = useCallback(
     async (
@@ -163,40 +164,11 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token || !openRenameModal || !showDocumentMetadata) return;
 
-      const image = await updateImage(token, {
-        image_id: openRenameModal,
+      await updateImageService(token, openRenameModal, {
         image_name: name,
       });
 
-      if (!image) return;
-
-      const oldImage: ImageSummary = showDocumentMetadata.images.find(
-        (image: ImageSummary) => image.id === openRenameModal,
-      )!;
-
-      const updatedImage: ImageSummary = {
-        ...oldImage,
-        image_name: image.image_name,
-      };
-
-      const updatedImages: ImageSummary[] = showDocumentMetadata.images.map(
-        (image) => (image.id === openRenameModal ? updatedImage : image),
-      );
-
-      const updatedDocument: Document = {
-        ...showDocumentMetadata,
-        images: updatedImages,
-      };
-
-      const updatedDocuments = documents.map((document) =>
-        document.id === updatedDocument.id ? updatedDocument : document,
-      );
-
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: updatedDocument,
-      });
-      dispatch({ type: DocumentAction.SetDocument, payload: updatedDocuments });
+      updateImage(openRenameModal, { image_name: name });
     } catch (error) {
       console.error(error);
     } finally {
@@ -204,13 +176,12 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       handleCloseRenameModal();
     }
   }, [
-    dispatch,
-    documents,
     getToken,
     handleCloseRenameModal,
     name,
     openRenameModal,
     showDocumentMetadata,
+    updateImage,
   ]);
 
   const menuItems: MenuItem[] = useMemo(
@@ -366,7 +337,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           <Modal isOpen={!!openRenameModal}>
             <div className={classNames("flex flex-col gap-6")}>
               <div className={classNames("flex items-center justify-between")}>
-                <p className={classNames("text-2xl font-bold")}>Rename Image</p>
+                <p className={classNames("text-2xl font-bold")}>Rename image</p>
                 <Button
                   onClick={handleCloseRenameModal}
                   variant={"icon"}
@@ -382,7 +353,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
                 </Button>
               </div>
               <Input
-                placeholder={"Enter Image Name"}
+                placeholder={"Enter new image name"}
                 inputStyle={classNames("px-3 py-2 font-normal")}
                 onChange={handleInputChange}
               />

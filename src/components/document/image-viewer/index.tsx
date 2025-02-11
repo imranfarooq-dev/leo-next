@@ -1,7 +1,7 @@
 import { FunctionComponent, PropsWithChildren, useMemo, useRef } from "react";
 import classNames from "classnames";
 import { ControlPanel } from "@/components/document/image-viewer/control-panel";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Viewer } from "openseadragon";
 import dynamic from "next/dynamic";
 
@@ -21,9 +21,7 @@ const OpenseaViewer = dynamic(
 type Props = {};
 
 export const ImageViewer: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const {
-    state: { selectedImage },
-  } = useDocumentContext();
+  const { selectedImage } = useDocumentStore();
   const viewerRef = useRef<Viewer | null>(null);
 
   const imageUrl: string = useMemo(

@@ -3,7 +3,36 @@ import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { ImageSummary } from "@/types/dashboard";
-import { ImageOrder } from "@/types/dashboard/image";
+import { ImageOrder, Image } from "@/types/dashboard/image";
+
+export const fetchImageById = async (
+  session: string,
+  imageId: string,
+  signal?: AbortSignal,
+): Promise<Image | undefined> => {
+  toast.loading("Fetching image...", {
+    dismissible: true,
+  });
+  try {
+    const response = await axios.get(APIS.image.fetchImageById(imageId), {
+      headers: { session },
+      signal,
+    });
+
+    if (response.status !== HttpStatusCode.Ok) {
+      throw new Error(response.data?.message || "Failed to fetch image");
+    }
+
+    const responseData = response.data;
+    toast.success(responseData.message || "Fetched image");
+
+    return responseData.data;
+  } catch (error) {
+    handleAxiosError(error);
+  } finally {
+    toast.dismiss();
+  }
+};
 
 export const addImageToDocument = async (
   session: string,
@@ -11,7 +40,7 @@ export const addImageToDocument = async (
   signal?: AbortSignal,
 ): Promise<ImageSummary[] | undefined> => {
   try {
-    toast.loading("Adding image to document...");
+    toast.loading("Adding image to item...");
 
     const response: AxiosResponse = await axios.post(
       APIS.image.addImageToDocument,
@@ -27,7 +56,7 @@ export const addImageToDocument = async (
     }
 
     const responseData = response.data;
-    toast.success("Added image to document");
+    toast.success("Added image to item");
 
     return responseData.data;
   } catch (error: unknown) {
@@ -65,14 +94,15 @@ export const updateImageOrder = async (
 
 export const updateImage = async (
   session: string,
-  data: { image_id: string; image_name: string },
+  imageId: string,
+  data: { image_name: string },
   signal?: AbortSignal,
 ) => {
   try {
     toast.loading("Updating image...");
 
     const response: AxiosResponse = await axios.put(
-      APIS.image.updateImage,
+      APIS.image.updateImage(imageId),
       data,
       { headers: { session }, signal },
     );
@@ -81,10 +111,7 @@ export const updateImage = async (
       throw new Error(response.data?.message || "Failed to update image");
     }
 
-    const responseData = response.data;
     toast.success("Updated image");
-
-    return responseData.image;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {
@@ -98,7 +125,7 @@ export const deleteImage = async (
   signal?: AbortSignal,
 ): Promise<ImageOrder[] | undefined> => {
   try {
-    toast.loading("Deleting image from document...");
+    toast.loading("Deleting image from item...");
 
     const response: AxiosResponse = await axios.delete(
       APIS.image.deleteImageFromDocument(imageId),
@@ -110,7 +137,7 @@ export const deleteImage = async (
     }
 
     const responseData = response.data;
-    toast.success("Deleted image from document");
+    toast.success("Deleted image from item");
 
     return responseData.data;
   } catch (error: unknown) {

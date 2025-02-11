@@ -29,17 +29,11 @@ import Table from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
 import TableHeader from "@tiptap/extension-table-header";
 import TableRow from "@tiptap/extension-table-row";
-import { useEditorContext } from "@/contexts/useEditorContext";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { EditorMode } from "@/shared/constants";
 import { debounce } from "lodash";
 import { updateTranscription } from "@/services/transcription-service";
 import { updateNote } from "@/services/note-service";
-import {
-  Document as DocumentType,
-  Image as ImageType,
-} from "@/types/dashboard";
-import { DocumentAction, EditorAction } from "@/contexts/actions";
+import { Image as ImageType } from "@/types/dashboard";
 import { TranscriptionLoader } from "@/components/document/editors/transcription-loader";
 import { handleAxiosError } from "@/shared/utils";
 import { ToggleEditor } from "@/components/document/editors/toggle-editor";
@@ -48,6 +42,8 @@ import Image from "next/image";
 import { HyperlinkTooltip } from "@/components/document/editors/text-editor/HyperlinkTooltip";
 import TextStyle from "@tiptap/extension-text-style";
 import { FontSize } from "@/shared/utils";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { useEditorStore } from "@/stores/useEditorStore";
 
 type Props = {
   isLoading: boolean;
@@ -67,14 +63,9 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const handleUpdateEditorRef =
     useRef<(editor: Editor | null) => Promise<void>>();
-  const {
-    state: { editorMode },
-    dispatch: editorDispatch,
-  } = useEditorContext();
-  const {
-    state: { selectedImage, showDocumentMetadata, documents },
-    dispatch,
-  } = useDocumentContext();
+  const { editorMode, setEditorMode } = useEditorStore();
+  const { selectedImage, showDocumentMetadata, updateImage } =
+    useDocumentStore();
 
   const { getToken } = useAuth();
 
@@ -175,57 +166,38 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
       try {
         const token = await getToken();
-
         if (!token) return;
 
-        // Determine the API call based on mode (isTranscribe or isNote)
-        const updateField = isTranscribe
-          ? await updateTranscription(
-              token,
-              {
-                image_id: selectedImage.id,
+        if (isTranscribe) {
+          await updateTranscription(
+            token,
+            selectedImage.id,
+            {
+              current_transcription_text: htmlTranscription,
+            },
+            abortController.signal,
+          );
+        } else {
+          await updateNote(
+            token,
+            selectedImage.id,
+            {
+              notes_text: htmlTranscription,
+            },
+            abortController.signal,
+          );
+        }
+
+        updateImage(
+          selectedImage.id,
+          isTranscribe
+            ? {
                 current_transcription_text: htmlTranscription,
-              },
-              abortController.signal,
-            )
-          : await updateNote(
-              token,
-              {
-                image_id: selectedImage.id,
+              }
+            : {
                 notes_text: htmlTranscription,
               },
-              abortController.signal,
-            );
-
-        if (!updateField) return;
-
-        // Create updatedImage by merging the new field (transcription/notes)
-        const updatedImage: ImageType = {
-          ...selectedImage,
-          [isTranscribe ? "transcriptions" : "notes"]: updateField,
-        };
-
-        // Update the document with the new image
-        const updatedDocument: DocumentType = {
-          ...showDocumentMetadata,
-          images: showDocumentMetadata.images.map((image) =>
-            image.id === updatedImage.id ? updatedImage : image,
-          ),
-        };
-
-        // Update all documents in the list
-        const updatedDocuments: DocumentType[] = documents.map((document) =>
-          document.id === updatedDocument.id ? updatedDocument : document,
         );
-
-        dispatch({
-          type: DocumentAction.UpdateDocumentMetadata,
-          payload: {
-            documents: updatedDocuments,
-            selectedImage: updatedImage,
-            showDocumentMetadata: updatedDocument,
-          },
-        });
       } catch (error) {
         handleAxiosError(error);
       } finally {
@@ -234,12 +206,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     },
     [
       checkUnsavedChanged,
-      dispatch,
-      documents,
       getToken,
       isTranscribe,
       selectedImage,
       showDocumentMetadata,
+      updateImage,
     ],
   );
 
@@ -253,9 +224,9 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         await handleUpdateEditorRef.current?.(editor);
       }
 
-      editorDispatch({ type: EditorAction.SetEditorMode, payload: mode });
+      setEditorMode(mode);
     },
-    [checkUnsavedChanged, editor, editorDispatch, editorMode],
+    [checkUnsavedChanged, editor, editorMode, setEditorMode],
   );
 
   const handleBeforeUnload = useCallback(

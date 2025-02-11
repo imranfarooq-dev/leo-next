@@ -31,10 +31,10 @@ import DeleteColumn from "@/assets/icon/delete-column.svg";
 import { StatusDropdown } from "@/components/document/editors/status-dropdown";
 import { toast } from "sonner";
 import { EditorMode } from "@/shared/constants";
-import { useEditorContext } from "@/contexts/useEditorContext";
 import { HyperLinkModal } from "@/components/document/editors/text-editor/HyperLinkModal";
 import { ToolTip } from "@/components/ui/tooltip";
 import { FontSizeDropdown } from "@/components/document/editors/fontsize-dropdown";
+import { useEditorStore } from "@/stores/useEditorStore";
 
 type Props = {
   editor: Editor | null;
@@ -46,9 +46,7 @@ export const EditorMenuBar: FunctionComponent<PropsWithChildren<Props>> = ({
   const [isHyperLinkModalOpen, setIsHyperLinkModalOpen] =
     useState<boolean>(false);
 
-  const {
-    state: { editorMode },
-  } = useEditorContext();
+  const { editorMode } = useEditorStore();
 
   const toggleBold = useCallback(() => {
     if (!editor) return;

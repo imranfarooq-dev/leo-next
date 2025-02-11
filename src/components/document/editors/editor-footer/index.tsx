@@ -10,11 +10,10 @@ import Image from "next/image";
 import MutedExport from "@/assets/icon/muted-export.svg";
 import AI from "@/assets/icon/ai.svg";
 import { VersionHistory } from "@/components/document/editors/editor-footer/VersionHistory";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { useAuth } from "@clerk/nextjs";
-import { Image as ImageType } from "@/types/dashboard/image";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   isLoading: boolean;
@@ -25,16 +24,13 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
   isLoading,
   handleTranscribe,
 }) => {
-  const {
-    state: { selectedImage, showDocumentMetadata },
-  } = useDocumentContext();
+  const { selectedImage, showDocumentMetadata } = useDocumentStore();
 
   const { getToken } = useAuth();
 
   const isDisabled = useMemo(() => {
     return !(
-      (selectedImage as ImageType)?.transcription_id ||
-      (selectedImage as ImageType)?.ai_transcription_text
+      selectedImage?.transcription_id || selectedImage?.ai_transcription_text
     );
   }, [selectedImage]);
 

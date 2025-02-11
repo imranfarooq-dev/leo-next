@@ -8,7 +8,7 @@ export const handleExportImage = async (
   image_id: string,
   signal?: AbortSignal,
 ) => {
-  toast.loading("Exporting document...", {
+  toast.loading("Exporting item...", {
     dismissible: true,
   });
   try {
@@ -23,7 +23,7 @@ export const handleExportImage = async (
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error("Failed to export document");
+      throw new Error("Failed to export item");
     }
 
     return response;

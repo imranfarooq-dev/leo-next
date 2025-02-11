@@ -14,7 +14,6 @@ import DragHandle from "@/assets/icon/move.svg";
 import { ListItemDropDown } from "./ListItemDropDown";
 import { ListTree } from "@/types/dashboard";
 import { findDepthByListId } from "@/shared/utils/listTreeHelper";
-import { TableAction } from "@/contexts/actions";
 import { useLocalStorage } from "usehooks-ts";
 import { LocalStorageKey } from "@/shared/constants";
 import {
@@ -34,11 +33,11 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { useDimension } from "@/hooks/useDimension";
-import { useTableContext } from "@/contexts/useTableContext";
 import { useAuth } from "@clerk/nextjs";
 import { updateListOrder as updateListOrderService } from "@/services/list-service";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { useListStore } from "@/stores/useListStore";
+import { useTableStore } from "@/stores/useTableStore";
 
 type Props = {
   item: ListTree;
@@ -60,7 +59,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const { lists, updateListOrder, selectedList, setSelectedList } =
     useListStore();
-  const { dispatch: tableDispatch } = useTableContext();
+  const { resetTable } = useTableStore();
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
@@ -126,8 +125,8 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleListClick = useCallback(() => {
     setSelectedList(item);
-    tableDispatch({ type: TableAction.ResetTable });
-  }, [item, setSelectedList, tableDispatch]);
+    resetTable();
+  }, [item, setSelectedList, resetTable]);
 
   const toggleOpenList = useCallback(
     (event: MouseEvent<HTMLImageElement>) => {

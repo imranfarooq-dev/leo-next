@@ -10,13 +10,12 @@ import classNames from "classnames";
 import { useAuth } from "@clerk/nextjs";
 import { NoDocument } from "@/components/dashboard/NoDocument";
 import { DocumentTableSection } from "@/components/dashboard/document-table-section";
-import { useTableContext } from "@/contexts/useTableContext";
-import { DocumentAction, TableAction } from "@/contexts/actions";
 import { fetchDocuments } from "@/services/document-service";
 import { fetchDocumentByList } from "@/services/lists-documents-service";
 import { DocumentsLoader } from "@/components/dashboard/loader";
 import { useListStore } from "@/stores/useListStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { useTableStore } from "@/stores/useTableStore";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
@@ -24,10 +23,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
 
   const { documentSummaries, setDocumentSummaries } = useDocumentStore();
 
-  const {
-    state: { pagination },
-    dispatch: tableDispatch,
-  } = useTableContext();
+  const { pagination, setDocumentCount } = useTableStore();
   const { selectedList } = useListStore();
 
   const isInitialMount = useRef<boolean>(true);
@@ -57,10 +53,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
 
         if (response) {
           setDocumentSummaries(response.documents);
-          tableDispatch({
-            type: TableAction.SetDocumentCount,
-            payload: response.totalDocuments,
-          });
+          setDocumentCount(response.totalDocuments);
         }
       } catch (error) {
         console.error(error);
@@ -73,8 +66,8 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       pagination.pageIndex,
       pagination.pageSize,
       selectedList,
-      tableDispatch,
       setDocumentSummaries,
+      setDocumentCount,
     ],
   );
 

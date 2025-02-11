@@ -11,17 +11,6 @@ export enum DocumentAction {
   ResetAddImageDocument = "ResetAddImageDocument",
 }
 
-export enum EditorAction {
-  SetEditorMode = "SetEditorMode",
-}
-
-export enum TableAction {
-  SetSelectedDocuments = "SetSelectedDocuments",
-  SetPagination = "SetPagination",
-  SetDocumentCount = "SetDocumentCount",
-  ResetTable = "ResetTable",
-}
-
 export enum SearchAction {
   SetLoading = "SetLoading",
   SetSearchValue = "SetSearchValue",

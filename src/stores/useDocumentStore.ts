@@ -4,8 +4,10 @@ import {
   Document,
   AddDocumentImage,
   ImageSummary,
+  Image,
+  AddDocument,
 } from "@/types/dashboard";
-import { AddImageDocumentStage } from "@/shared/constants";
+import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
 interface DocumentState {
   documentSummaries: DocumentSummary[];
@@ -13,9 +15,13 @@ interface DocumentState {
   selectedImageId: string | null;
   addImageDocument: AddDocumentImage;
   showAddImageDocumentModal: boolean;
+  showAddDocumentModal: boolean;
+  addDocument: AddDocument;
+  selectedImage: Image | null;
   setDocumentSummaries: (documentSummaries: DocumentSummary[]) => void;
   setShowDocumentMetadata: (showDocumentMetadata: Document | null) => void;
   setSelectedImageId: (selectedImageId: string | null) => void;
+  setSelectedImage: (selectedImage: Image | null) => void;
   deleteDocument: (documentId: string) => void;
   updateDocumentMetadata: (
     documentId: string,
@@ -23,16 +29,21 @@ interface DocumentState {
   ) => void;
   setAddImageDocument: (addImageDocument: AddDocumentImage) => void;
   setShowAddImageDocumentModal: (showAddImageDocumentModal: boolean) => void;
+  setShowAddDocumentModal: (showAddDocumentModal: boolean) => void;
+  setAddDocument: (addDocument: AddDocument) => void;
   deleteImage: (imageId: string) => void;
   setImagesTranscribed: (imageIds: string[]) => void;
   addImagesToDocument: (documentId: string, images: ImageSummary[]) => void;
   resetAddImageDocument: () => void;
+  updateImage: (imageId: string, properties: Partial<Image>) => void;
+  resetAddDocument: () => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({
   documentSummaries: [],
   showDocumentMetadata: null,
   selectedImageId: null,
+  selectedImage: null,
   addImageDocument: {
     images: [],
     selectedImages: new Map(),
@@ -40,6 +51,26 @@ export const useDocumentStore = create<DocumentState>((set) => ({
     selectedDocument: null,
   },
   showAddImageDocumentModal: false,
+  showAddDocumentModal: false,
+  addDocument: {
+    images: [],
+    selectedImages: new Map(),
+    selectedLists: [] as string[],
+    modalStage: AddDocumentStage.UploadImage,
+    documentDetail: {
+      document_name: "",
+      creator_name: "",
+      date: "",
+      rights: "",
+    },
+    additionalDocumentDetail: {
+      archive: "",
+      collection: "",
+      box: "",
+      folder: "",
+      identifier: "",
+    },
+  },
 
   setDocumentSummaries: (documentSummaries) => set({ documentSummaries }),
 
@@ -47,6 +78,8 @@ export const useDocumentStore = create<DocumentState>((set) => ({
     set({ showDocumentMetadata }),
 
   setSelectedImageId: (selectedImageId) => set({ selectedImageId }),
+
+  setSelectedImage: (selectedImage) => set({ selectedImage }),
 
   deleteDocument: (documentId) =>
     set((state) => ({
@@ -73,6 +106,11 @@ export const useDocumentStore = create<DocumentState>((set) => ({
     }),
 
   setAddImageDocument: (addImageDocument) => set({ addImageDocument }),
+
+  setShowAddDocumentModal: (showAddDocumentModal) =>
+    set({ showAddDocumentModal }),
+
+  setAddDocument: (addDocument) => set({ addDocument }),
 
   setShowAddImageDocumentModal: (showAddImageDocumentModal) =>
     set({ showAddImageDocumentModal }),
@@ -116,6 +154,42 @@ export const useDocumentStore = create<DocumentState>((set) => ({
         selectedImages: new Map(),
         images: [],
         selectedDocument: null,
+      },
+    })),
+
+  updateImage: (imageId, properties) =>
+    set((state) => {
+      if (!state.showDocumentMetadata) return {};
+
+      state.showDocumentMetadata.images = state.showDocumentMetadata.images.map(
+        (image) => (image.id === imageId ? { ...image, ...properties } : image),
+      );
+
+      return {
+        showDocumentMetadata: state.showDocumentMetadata,
+      };
+    }),
+
+  resetAddDocument: () =>
+    set((state) => ({
+      addDocument: {
+        images: [],
+        selectedImages: new Map(),
+        selectedLists: [] as string[],
+        modalStage: AddDocumentStage.UploadImage,
+        documentDetail: {
+          document_name: "",
+          creator_name: "",
+          date: "",
+          rights: "",
+        },
+        additionalDocumentDetail: {
+          archive: "",
+          collection: "",
+          box: "",
+          folder: "",
+          identifier: "",
+        },
       },
     })),
 }));

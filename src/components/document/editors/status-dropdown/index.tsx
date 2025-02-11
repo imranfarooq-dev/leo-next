@@ -14,10 +14,8 @@ import {
 import { useAuth } from "@clerk/nextjs";
 import { TranscriptionStatus } from "@/shared/constants";
 import { Editor } from "@tiptap/react";
-import { Document, Transcription, Image as ImageType } from "@/types/dashboard";
 import { updateTranscription } from "@/services/transcription-service";
-import { DocumentAction } from "@/contexts/actions";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   editor: Editor | null;
@@ -38,67 +36,30 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const { getToken } = useAuth();
 
-  const {
-    state: { selectedImage, showDocumentMetadata, documents },
-    dispatch,
-  } = useDocumentContext();
+  const { selectedImage, showDocumentMetadata, updateImage } =
+    useDocumentStore();
 
   const handleUpdateStatus = useCallback(
     async (status: TranscriptionStatus) => {
       if (!editor || !selectedImage || !showDocumentMetadata) return;
 
       const token = await getToken();
-
       if (!token) return;
 
-      const transcription: Transcription | undefined =
-        await updateTranscription(token, {
-          image_id: selectedImage.id,
-          transcription_status: status,
-        });
-
-      if (!transcription) return;
-
-      const updatedImage: ImageType = {
-        ...selectedImage,
-        transcription_id: transcription.id,
-        transcription_status: transcription.transcription_status,
-      };
-
-      const updatedDocument: Document = {
-        ...showDocumentMetadata,
-        images: showDocumentMetadata.images.map((image) =>
-          image.id === updatedImage.id ? updatedImage : image,
-        ),
-      };
-
-      const updatedDocuments: Document[] = documents.map((document) =>
-        document.id === updatedDocument.id ? updatedDocument : document,
-      );
+      await updateTranscription(token, {
+        image_id: selectedImage.id,
+        transcription_status: status,
+      });
 
       setImageTranscriptionStatus(status);
 
-      dispatch({
-        type: DocumentAction.UpdateDocumentMetadata,
-        payload: {
-          documents: updatedDocuments,
-          selectedImage: updatedImage,
-          showDocumentMetadata: updatedDocument,
-        },
-      });
+      updateImage(selectedImage.id, { transcription_status: status });
     },
-    [
-      editor,
-      selectedImage,
-      showDocumentMetadata,
-      getToken,
-      documents,
-      dispatch,
-    ],
+    [editor, selectedImage, showDocumentMetadata, getToken, updateImage],
   );
 
   useEffect(() => {
-    const status = (selectedImage as ImageType).transcription_status;
+    const status = selectedImage?.transcription_status;
     if (!status) return;
 
     setImageTranscriptionStatus(status);

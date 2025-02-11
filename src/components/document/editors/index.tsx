@@ -19,18 +19,15 @@ import {
   LocalStorageKey,
   TRANSCRIBE_COST,
   TranscriptionJobStatus,
-  TranscriptionStatus,
 } from "@/shared/constants";
-import { useEditorContext } from "@/contexts/useEditorContext";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { imageUrlToFile } from "@/shared/utils/imageHelper";
-import { updateTranscription } from "@/services/transcription-service";
-import { Document, Image as ImageType } from "@/types/dashboard/index";
-import { DocumentAction } from "@/contexts/actions";
+import { Transcription } from "@/types/dashboard/index";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { Alert } from "@/components/ui/alert";
 import Tick from "@/assets/icon/black-tick.svg";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { fetchTranscription } from "@/services/transcription-service";
+import { useEditorStore } from "@/stores/useEditorStore";
 
 type Props = {};
 
@@ -50,13 +47,10 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     transcriptionFailed: false,
   });
 
-  const {
-    state: { selectedImage, showDocumentMetadata },
-    dispatch,
-  } = useDocumentContext();
-  const {
-    state: { editorMode },
-  } = useEditorContext();
+  const { selectedImage, showDocumentMetadata, updateImage } =
+    useDocumentStore();
+
+  const { editorMode } = useEditorStore();
   const {
     lifetime_credits,
     monthly_credits,
@@ -94,7 +88,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
   // Update loading state when image changes or has IN_PROGRESS status
   useEffect(() => {
     if (
-      (selectedImage as ImageType)?.transcription_job_status ===
+      selectedImage?.transcription_job_status ===
       TranscriptionJobStatus.InProgress
     ) {
       setLoading(true);
@@ -117,33 +111,26 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       }
 
       const imageId = selectedImage?.id;
+      const transcribedImageIds: string[] = await transcribeImage(token, {
+        imageIds: [imageId],
+      });
 
-      const transcribedImageDocument: Document[] = await transcribeImage(
+      if (!transcribedImageIds) {
+        throw new Error("Transcription failed");
+      }
+
+      const transcription: Transcription | undefined = await fetchTranscription(
         token,
-        { imageIds: [imageId] },
+        transcribedImageIds[0],
       );
 
-      if (!transcribedImageDocument) {
+      if (!transcription) {
         throw new Error("Transcription failed");
       }
 
-      const transcribedImage: ImageType | undefined =
-        transcribedImageDocument[0].images.find(
-          (image) => image.id === imageId,
-        ) as ImageType;
-
-      if (!transcribedImage) {
-        throw new Error("Transcription failed");
-      }
-
-      // TODO: FIXME
-      dispatch({
-        type: DocumentAction.SetSelectedImage,
-        payload: transcribedImage,
-      });
-      dispatch({
-        type: DocumentAction.SetShowDocumentMetadata,
-        payload: transcribedImageDocument[0],
+      updateImage(imageId, {
+        transcription_job_status: transcription.job_status,
+        ai_transcription_text: transcription.ai_transcription_text,
       });
     } catch (error) {
       console.error("Failed to transcribe:", error);
@@ -156,11 +143,11 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       setLoading(false);
     }
   }, [
-    dispatch,
     fetchSubscriptionData,
     getToken,
     selectedImage,
     showDocumentMetadata,
+    updateImage,
   ]);
 
   const handleTranscribe = useCallback(async () => {
@@ -173,12 +160,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       return;
     }
 
-    if ((selectedImage as ImageType)?.ai_transcription_text) {
+    if (selectedImage?.ai_transcription_text) {
       toggleModal("alreadyTranscribed");
       return;
     }
 
-    if ((selectedImage as ImageType)?.current_transcription_text) {
+    if (selectedImage?.current_transcription_text) {
       toggleModal("loseManualTranscribe");
       return;
     }

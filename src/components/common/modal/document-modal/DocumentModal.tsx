@@ -1,8 +1,6 @@
 import { FunctionComponent, PropsWithChildren, useCallback } from "react";
 import Modal from "@/components/ui/Modal";
 import classNames from "classnames";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { DocumentAction } from "@/contexts/actions";
 import MutedCross from "@/assets/icon/muted-cross.svg";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
@@ -12,19 +10,18 @@ import { AddDocumentStage } from "@/shared/constants";
 import { DocumentDetailBody } from "@/components/common/modal/document-modal/document-detail";
 import { ConfirmAutomation } from "@/components/common/modal/document-modal/confirm-automation";
 
+import { useDocumentStore } from "@/stores/useDocumentStore";
 type Props = {};
 
 export const DocumentModal: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const {
-    state: { showAddDocumentModal, addDocument },
-    dispatch,
-  } = useDocumentContext();
+  const { setShowAddDocumentModal, showAddDocumentModal, addDocument } =
+    useDocumentStore();
 
   const closeDocumentModal = useCallback(() => {
-    dispatch({ type: DocumentAction.SetShowAddDocumentModal, payload: false });
-  }, [dispatch]);
+    setShowAddDocumentModal(false);
+  }, [setShowAddDocumentModal]);
 
   return (
     <Modal isOpen={showAddDocumentModal}>
