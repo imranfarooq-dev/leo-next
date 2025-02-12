@@ -4,17 +4,16 @@ import Document from "@/assets/icon/document.svg";
 import WhiteAdd from "@/assets/icon/white-add.svg";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { DocumentAction } from "@/contexts/actions";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
 export const NoDocument: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const { dispatch } = useDocumentContext();
+  const { setShowAddDocumentModal } = useDocumentStore();
 
   const openAddDocumentModal = useCallback(() => {
-    dispatch({ type: DocumentAction.SetShowAddDocumentModal, payload: true });
-  }, [dispatch]);
+    setShowAddDocumentModal(true);
+  }, [setShowAddDocumentModal]);
 
   return (
     <div className={classNames("flex flex-col items-center gap-5")}>

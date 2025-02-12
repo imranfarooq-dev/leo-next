@@ -1,36 +1,37 @@
 import classNames from "classnames";
 import { FunctionComponent, useCallback, useMemo } from "react";
 import { DocumentListItem } from "@/components/search/transcript-note-section/document-list-section/DocumentListItem";
-import { useSearchContext } from "@/contexts/useSearchContext";
 import { TranscriptSearch } from "@/types/dashboard/search";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { SearchAction } from "@/contexts/actions";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
 
 export const DocumentList: FunctionComponent<Props> = () => {
   const {
-    state: { isLoading, searchedResults, selectedDocument },
-    dispatch,
-  } = useSearchContext();
+    isLoading,
+    resultsTranscript,
+    selectedDocument,
+    setSelectedDocument,
+  } = useSearchStore();
 
   const documents = useMemo(
     () =>
-      (searchedResults as TranscriptSearch[]).map(
+      (resultsTranscript as TranscriptSearch[]).map(
         (result: TranscriptSearch) => ({
           id: result?.id,
           document_name: result?.document_name,
           count: result?.images?.length,
         }),
       ),
-    [searchedResults],
+    [resultsTranscript],
   );
 
   const handleDocumentClick = useCallback(
     (documentId: string) => {
-      dispatch({ type: SearchAction.SetSelectedDocument, payload: documentId });
+      setSelectedDocument(documentId);
     },
-    [dispatch],
+    [setSelectedDocument],
   );
 
   return (
@@ -56,7 +57,7 @@ export const DocumentList: FunctionComponent<Props> = () => {
           />
         ))
       )}
-      {!isLoading && !searchedResults.length && (
+      {!isLoading && !resultsTranscript.length && (
         <div className={classNames("text-center text-sm text-gray-500")}>
           No results found
         </div>

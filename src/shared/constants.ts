@@ -94,14 +94,14 @@ export enum SubscriptionInterval {
   Year = "year",
 }
 
-export enum SearchMode {
-  Item = "item",
-  Transcript = "transcript",
-  Note = "note",
-}
-
 export enum TranscriptionJobStatus {
   InProgress = "IN_PROGRESS",
   Completed = "COMPLETED",
   Failed = "FAILED",
+}
+
+export enum SearchMode {
+  Item = "item",
+  Transcript = "transcript",
+  Note = "note",
 }

@@ -49,8 +49,7 @@ export const VersionHistory: FunctionComponent<
 
       if (!token || !selectedImage || !showDocumentMetadata) return;
 
-      await updateTranscription(token, {
-        image_id: selectedImage.id,
+      await updateTranscription(token, selectedImage.id, {
         current_transcription_text: null,
       });
 

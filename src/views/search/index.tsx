@@ -1,17 +1,15 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
-import { useSearchContext } from "@/contexts/useSearchContext";
 import { SearchModeSelector } from "@/components/search/SearchModeSelector";
 import { ItemSection } from "@/components/search/item-section/ItemSection";
 import { SearchMode } from "@/shared/constants";
 import { TranscriptNoteSection } from "@/components/search/transcript-note-section";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
 
 export const SearchView: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const {
-    state: { searchMode },
-  } = useSearchContext();
+  const { searchMode } = useSearchStore();
 
   return (
     <div
@@ -23,6 +21,6 @@ export const SearchView: FunctionComponent<PropsWithChildren<Props>> = () => {
       {searchMode === SearchMode.Item && <ItemSection />}
       {(searchMode === SearchMode.Transcript ||
         searchMode === SearchMode.Note) && <TranscriptNoteSection />}
-    </div>
+    </div> // ATTN: Should we split transcript/note section into two components?
   );
 };

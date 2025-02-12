@@ -46,8 +46,7 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!token) return;
 
-      await updateTranscription(token, {
-        image_id: selectedImage.id,
+      await updateTranscription(token, selectedImage.id, {
         transcription_status: status,
       });
 

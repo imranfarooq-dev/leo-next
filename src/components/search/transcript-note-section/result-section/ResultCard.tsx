@@ -12,10 +12,9 @@ import {
   TranscriptSearch,
 } from "@/types/dashboard/search";
 import { extractTextFromHtml, findTextSnippets } from "@/shared/utils";
-import { useSearchContext } from "@/contexts/useSearchContext";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/shared/routes";
-import { SearchAction } from "@/contexts/actions";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {
   image: TranscriptionSearchImage | NoteSearchImage;
@@ -26,10 +25,7 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
   image,
   document,
 }) => {
-  const {
-    state: { searchValue },
-    dispatch,
-  } = useSearchContext();
+  const { searchValue, resetSearch } = useSearchStore();
   const router = useRouter();
 
   const isTranscriptSearch = (
@@ -74,8 +70,8 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleClick = useCallback(() => {
     router.push(`${ROUTES.document}/${document?.id}?imageId=${image.id}`);
-    dispatch({ type: SearchAction.ResetSearch });
-  }, [dispatch, document?.id, image.id, router]);
+    resetSearch();
+  }, [document?.id, image.id, router, resetSearch]);
 
   return (
     <div

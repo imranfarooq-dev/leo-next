@@ -9,13 +9,12 @@ import {
 } from "react";
 import { ListTree } from "@/types/dashboard";
 import { ListChip } from "@/components/common/metadata-section/document-metadata-section/list-section/ListChip";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import classNames from "classnames";
 import { DropdownListItem } from "@/components/common/metadata-section/document-metadata-section/list-section/DropdownListItem";
 import Image from "next/image";
 import ChevronDown from "@/assets/icon/black-chevron-down.svg";
-import { DocumentAction } from "@/contexts/actions";
 import { useListStore } from "@/stores/useListStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -27,10 +26,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
   const { lists, selectedList: listSectionSelectedList } = useListStore();
 
-  const {
-    state: { addDocument },
-    dispatch,
-  } = useDocumentContext();
+  const { addDocument, setAddDocument } = useDocumentStore();
 
   const selectedItems = useMemo(
     () =>
@@ -69,12 +65,9 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         .filter((item) => item.checked)
         .map((listTree) => listTree.list.id);
 
-      dispatch({
-        type: DocumentAction.SetAddDocument,
-        payload: { ...addDocument, selectedLists },
-      });
+      setAddDocument({ ...addDocument, selectedLists });
     },
-    [selectedList, addDocument, dispatch, lists],
+    [selectedList, addDocument, setAddDocument, lists],
   );
 
   const handleUpdateSelection = useCallback(
@@ -84,12 +77,9 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         .filter((item) => item.checked)
         .map((listTree) => listTree.list.id);
 
-      dispatch({
-        type: DocumentAction.SetAddDocument,
-        payload: { ...addDocument, selectedLists },
-      });
+      setAddDocument({ ...addDocument, selectedLists });
     },
-    [addDocument, dispatch],
+    [addDocument, setAddDocument],
   );
 
   useEffect(() => {
@@ -101,12 +91,12 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
       },
     };
     setSelectedList(selectedList);
-    dispatch({
-      type: DocumentAction.SetAddDocument,
-      payload: { ...addDocument, selectedLists: [listSectionSelectedList.id] },
+    setAddDocument({
+      ...addDocument,
+      selectedLists: [listSectionSelectedList.id],
     });
     // EsLint is ignored as we don't want to add addDocument to the dependency array to avoid re-rendering
-  }, [dispatch, listSectionSelectedList]); // eslint-disable-line
+  }, [listSectionSelectedList]); // eslint-disable-line
 
   return (
     <div className={classNames("flex w-full rounded-md border p-2")}>

@@ -1,16 +1,26 @@
 import { handleAxiosError } from "@/shared/utils";
 import axios, { HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
-import { SearchMode } from "@/shared/constants";
+import {
+  SearchDocumentAndList,
+  SearchTranscription,
+  SearchUserNote,
+} from "@/types/dashboard/search";
 
 export const search = async (
   session: string,
   params: {
     search_keyword: string;
-    search_mode: SearchMode;
   },
   signal?: AbortSignal,
-) => {
+): Promise<
+  | {
+      items: SearchDocumentAndList[];
+      notes: SearchUserNote[];
+      transcripts: SearchTranscription[];
+    }
+  | undefined
+> => {
   try {
     const response = await axios.get(APIS.search.searchDocumentAndList, {
       headers: { session },
@@ -21,6 +31,8 @@ export const search = async (
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to search");
     }
+
+    console.log(response.data.search);
 
     return response.data.search;
   } catch (error: unknown) {

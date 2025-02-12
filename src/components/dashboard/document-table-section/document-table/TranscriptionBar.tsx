@@ -2,7 +2,7 @@ import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { CellContext } from "@tanstack/table-core";
 import { DocumentSummary } from "@/types/dashboard";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
   info: CellContext<
@@ -18,9 +18,8 @@ type Props = {
 export const TranscriptionBar: FunctionComponent<PropsWithChildren<Props>> = ({
   info,
 }) => {
-  const {
-    state: { showDocumentMetadata },
-  } = useDocumentContext();
+  const { showDocumentMetadata } = useDocumentStore();
+
   const {
     number_of_images_draft,
     number_of_images_transcribed,

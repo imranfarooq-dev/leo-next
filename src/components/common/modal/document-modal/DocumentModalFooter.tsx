@@ -9,9 +9,11 @@ import {
 } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { AddDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
-import { DocumentAction } from "@/contexts/actions";
-import { addDocument as addNewDocument } from "@/services/document-service";
-import { Document } from "@/types/dashboard";
+import {
+  addDocument as addNewDocumentService,
+  fetchDocumentById,
+} from "@/services/document-service";
+import { Document, DocumentSummary } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
@@ -29,6 +31,7 @@ export const DocumentModalFooter: FunctionComponent<
     setAddDocument,
     resetAddDocument,
     setImagesTranscribed,
+    addNewDocument,
   } = useDocumentStore();
 
   const {
@@ -74,9 +77,23 @@ export const DocumentModalFooter: FunctionComponent<
   }, [resetAddDocument, setShowAddDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
-    async (selectedImages: Map<string, File>, document: Document) => {
+    async (
+      selectedImages: Map<string, File>,
+      documentSummary: DocumentSummary,
+    ) => {
       try {
         setLoading(true);
+
+        const token = await getToken();
+        if (!token) return;
+
+        // TODO: Avoid this step. When we make a document, the BE should have an option for transcribing it.
+
+        const document: Document | undefined = await fetchDocumentById(
+          token,
+          documentSummary.id,
+        );
+        if (!document) return;
 
         const imagesIds: string[] = document.images
           .map((image) =>
@@ -88,14 +105,12 @@ export const DocumentModalFooter: FunctionComponent<
           )
           .filter((id) => id !== null) as string[];
 
-        const token = await getToken();
-        if (!token) return;
-
         const transcribedImageIds: string[] = await transcribeImage(token, {
           imageIds: imagesIds,
         });
 
-        setImagesTranscribed(transcribedImageIds);
+        // The document is not yet in the store, not sure what we need to do here.
+        // setImagesTranscribed(transcribedImageIds);
       } catch (error) {
         console.error(error);
       } finally {
@@ -161,7 +176,8 @@ export const DocumentModalFooter: FunctionComponent<
 
       if (!token) return;
 
-      const documentAdded = await addNewDocument(token, formData);
+      const documentAdded: DocumentSummary | undefined =
+        await addNewDocumentService(token, formData);
 
       if (!documentAdded) {
         closeModalAndReset();
@@ -172,11 +188,7 @@ export const DocumentModalFooter: FunctionComponent<
         handleAddTranscribedImage(addDocument.selectedImages, documentAdded);
       }
 
-      dispatch({
-        type: DocumentAction.SetDocument,
-        payload: [...documents, documentAdded],
-      });
-
+      addNewDocument(documentAdded);
       closeModalAndReset();
     } catch (error) {
       console.error(error);
@@ -190,7 +202,6 @@ export const DocumentModalFooter: FunctionComponent<
     addDocument.selectedImages,
     addDocument.selectedLists,
     closeModalAndReset,
-    documents,
     getToken,
     handleAddTranscribedImage,
     image_limits,
@@ -199,7 +210,7 @@ export const DocumentModalFooter: FunctionComponent<
     numberOfImages,
     setCreditsWarningModal,
     setStorageWarningModal,
-    dispatch,
+    addNewDocument,
   ]);
 
   const handleNext = useCallback(async () => {

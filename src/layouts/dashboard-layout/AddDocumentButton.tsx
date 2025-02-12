@@ -2,20 +2,19 @@ import classNames from "classnames";
 import Image from "next/image";
 import Add from "@/assets/icon/add.svg";
 import { Button } from "@/components/ui/Button";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 import { FunctionComponent, PropsWithChildren, useCallback } from "react";
-import { DocumentAction } from "@/contexts/actions";
 
 type Props = {};
 
 export const AddDocumentButton: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const { dispatch } = useDocumentContext();
+  const { setShowAddDocumentModal } = useDocumentStore();
 
   const openAddDocumentModal = useCallback(() => {
-    dispatch({ type: DocumentAction.SetShowAddDocumentModal, payload: true });
-  }, [dispatch]);
+    setShowAddDocumentModal(true);
+  }, [setShowAddDocumentModal]);
 
   return (
     <Button

@@ -9,10 +9,9 @@ import BulletList from "@/assets/icon/bullet-list.svg";
 import File from "@/assets/icon/file.svg";
 import { ROUTES } from "@/shared/routes";
 import { findListItemById } from "@/shared/utils/listTreeHelper";
-import { SearchAction } from "@/contexts/actions";
 import { useRouter } from "next/router";
 import { useListStore } from "@/stores/useListStore";
-import { useSearchContext } from "@/contexts/useSearchContext";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {
   item: SearchDocumentAndList;
@@ -23,10 +22,7 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const router = useRouter();
   const { lists, setSelectedList } = useListStore();
-  const {
-    state: { searchValue },
-    dispatch: searchDispatch,
-  } = useSearchContext();
+  const { searchValue, resetSearch } = useSearchStore();
 
   const handleClick = useCallback(
     async (item: SearchDocumentAndList) => {
@@ -49,9 +45,9 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
           console.warn(`Unknown item type: ${item.type}`);
       }
 
-      searchDispatch({ type: SearchAction.ResetSearch });
+      resetSearch();
     },
-    [lists, router, searchDispatch, setSelectedList],
+    [lists, router, setSelectedList, resetSearch],
   );
 
   const highlightMatch = useCallback((text: string, search: string) => {

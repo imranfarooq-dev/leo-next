@@ -9,8 +9,6 @@ import {
 import classNames from "classnames";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Input } from "@/components/ui/Input";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
-import { DocumentAction } from "@/contexts/actions";
 import { DocumentDetail, Document } from "@/types/dashboard";
 import { ListSection } from "@/components/common/modal/document-modal/document-detail/list-section";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +17,7 @@ import Image from "next/image";
 import Add from "@/assets/icon/add.svg";
 import Trash from "@/assets/icon/trash.svg";
 import { AdditionalDocumentDetail } from "@/types/dashboard/document";
+import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
 
@@ -33,10 +32,7 @@ export type InputField = {
 export const DocumentDetailBody: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const {
-    state: { addDocument },
-    dispatch,
-  } = useDocumentContext();
+  const { addDocument, setAddDocument } = useDocumentStore();
 
   const [additionalFields, setAdditionalFields] = useState<InputField[]>([]);
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false);
@@ -132,12 +128,9 @@ export const DocumentDetailBody: FunctionComponent<
         formData.entries(),
       ) as DocumentDetail;
 
-      dispatch({
-        type: DocumentAction.SetAddDocument,
-        payload: { ...addDocument, documentDetail: formEntries },
-      });
+      setAddDocument({ ...addDocument, documentDetail: formEntries });
     },
-    [addDocument, dispatch],
+    [addDocument, setAddDocument],
   );
 
   const handleAdditionalDocumentDetailForm = useCallback(
@@ -148,12 +141,9 @@ export const DocumentDetailBody: FunctionComponent<
         formData.entries(),
       ) as AdditionalDocumentDetail;
 
-      dispatch({
-        type: DocumentAction.SetAddDocument,
-        payload: { ...addDocument, additionalDocumentDetail: formEntries },
-      });
+      setAddDocument({ ...addDocument, additionalDocumentDetail: formEntries });
     },
-    [addDocument, dispatch],
+    [addDocument, setAddDocument],
   );
 
   const handleAddFields = (field: InputField) => {

@@ -28,13 +28,8 @@ export const addDocument = async (
       throw new Error(response.data?.message || "Failed to create item");
     }
 
-    const responseData = response.data;
     toast.success("Created item");
-
-    return {
-      ...responseData.data.document,
-      images: responseData.data.images,
-    };
+    return response.data.data;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

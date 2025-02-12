@@ -14,10 +14,8 @@ import { search } from "@/services/search-service";
 import { useDebounce } from "use-debounce";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/shared/routes";
-import { SearchAction } from "@/contexts/actions";
-import { useSearchContext } from "@/contexts/useSearchContext";
 import { SearchDropdown } from "@/components/search/search-dropdown";
-import { SearchMode } from "@/shared/constants";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
 
@@ -25,9 +23,17 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { getToken } = useAuth();
   const router = useRouter();
   const {
-    state: { isLoading, searchValue, searchMode, searchedResults },
-    dispatch,
-  } = useSearchContext();
+    isLoading,
+    searchValue,
+    resultsDocumentAndList,
+    resultsTranscript,
+    resultsNote,
+    setLoading,
+    setSearchValue,
+    setResultsDocumentAndList,
+    setResultsTranscript,
+    setResultsNote,
+  } = useSearchStore();
 
   const isSearchPage = useMemo(
     () => router.pathname === ROUTES.search,
@@ -35,50 +41,84 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
   const showDropdown = useMemo(
     () =>
-      isLoading || (searchValue && (searchedResults.length > 0 || !isLoading)),
-    [isLoading, searchValue, searchedResults.length],
+      isLoading ||
+      (searchValue &&
+        (resultsDocumentAndList.length +
+          resultsTranscript.length +
+          resultsNote.length >
+          0 ||
+          !isLoading)),
+    [
+      isLoading,
+      searchValue,
+      resultsDocumentAndList.length,
+      resultsTranscript.length,
+      resultsNote.length,
+    ],
   );
   const [searchQuery] = useDebounce(searchValue, 500);
 
   const fetchSearchResult = useCallback(
     async (value: string) => {
       if (!value) {
-        dispatch({ type: SearchAction.SetSearchResults, payload: [] });
+        setResultsDocumentAndList([]);
+        setResultsTranscript([]);
+        setResultsNote([]);
         return;
       }
 
       try {
-        dispatch({ type: SearchAction.SetLoading, payload: true });
+        setLoading(true);
         const token = await getToken();
         if (!token) {
-          dispatch({ type: SearchAction.SetSearchResults, payload: [] });
+          setResultsDocumentAndList([]);
+          setResultsTranscript([]);
+          setResultsNote([]);
           return;
         }
 
-        const searchResults = await search(token, {
-          search_keyword: value,
-          search_mode: isSearchPage ? searchMode : SearchMode.Item,
-        });
+        const searchResult = await search(token, { search_keyword: value });
+        if (!searchResult) {
+          setResultsDocumentAndList([]);
+          setResultsTranscript([]);
+          setResultsNote([]);
+          return;
+        }
 
-        dispatch({
-          type: SearchAction.SetSearchResults,
-          payload: searchResults.length ? searchResults : [],
-        });
+        const {
+          items: documentSearchResults,
+          transcripts: transcriptSearchResults,
+          notes: noteSearchResults,
+        } = searchResult;
+
+        setResultsDocumentAndList(
+          documentSearchResults.length ? documentSearchResults : [],
+        );
+        setResultsTranscript(
+          transcriptSearchResults.length ? transcriptSearchResults : [],
+        );
+        setResultsNote(noteSearchResults.length ? noteSearchResults : []);
       } catch (error) {
         console.error(error);
       } finally {
-        dispatch({ type: SearchAction.SetLoading, payload: false });
+        setLoading(false);
       }
     },
-    [dispatch, getToken, isSearchPage, searchMode],
+    [
+      getToken,
+      setLoading,
+      setResultsDocumentAndList,
+      setResultsTranscript,
+      setResultsNote,
+    ],
   );
 
   const handleSearchChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
       const newValue = event.target.value;
-      dispatch({ type: SearchAction.SetSearchValue, payload: newValue });
+      setSearchValue(newValue);
     },
-    [dispatch],
+    [setSearchValue],
   );
 
   const handleKeyPress = useCallback(

@@ -229,7 +229,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       <div
         className={classNames(
           "group box-border flex flex-row items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 transition",
-          (isDragging || selectedImage?.id === (image as ImageType).id) &&
+          (isDragging || selectedImage?.id === image.id) &&
             "border border-primary !bg-light-foreground shadow-2xl shadow-light-foreground",
           draggingItemId === null &&
             "hover:cursor-pointer hover:border-primary hover:!bg-light-foreground hover:shadow-2xl hover:shadow-light-foreground",
@@ -246,8 +246,8 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         />
         <div className="relative size-8 flex-shrink-0">
           <Image
-            src={(image as ImageType).thumbnail_url ?? ""}
-            alt={(image as ImageType).image_name ?? ""}
+            src={image.thumbnail_url ?? ""}
+            alt={image.image_name ?? ""}
             fill
             className={classNames("rounded object-cover")}
             sizes="32px"
@@ -260,7 +260,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             isDragging ? "text-primary" : "text-muted-secondary",
           )}
         >
-          {(image as ImageType).image_name}
+          {image.image_name}
         </p>
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
@@ -282,9 +282,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
               {menuItems.map((menu, index) => (
                 <DropdownMenu.Item
                   key={index}
-                  onClick={(event) =>
-                    menu.onClick?.(event, (image as ImageType).id)
-                  }
+                  onClick={(event) => menu.onClick?.(event, image.id)}
                   className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-muted-secondary last:text-error hover:bg-light-foreground focus:outline-none"
                 >
                   <Image
@@ -318,18 +316,15 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             "rounded-full p-1",
             {
               "bg-success":
-                (image as ImageType)?.transcription_status ===
-                TranscriptionStatus.Transcribed,
+                image?.transcription_status === TranscriptionStatus.Transcribed,
             },
             {
               "bg-orange":
-                (image as ImageType)?.transcription_status ===
-                TranscriptionStatus.Draft,
+                image?.transcription_status === TranscriptionStatus.Draft,
             },
             {
               "bg-primary":
-                (image as ImageType)?.transcription_status ===
-                TranscriptionStatus.Finalised,
+                image?.transcription_status === TranscriptionStatus.Finalised,
             },
           )}
         />

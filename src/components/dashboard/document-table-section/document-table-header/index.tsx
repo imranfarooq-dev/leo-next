@@ -12,11 +12,13 @@ import {
   useCallback,
   useState,
 } from "react";
-import { DocumentSummary, Image as ImageType } from "@/types/dashboard";
+import {
+  DocumentSummary,
+  Document,
+  Image as ImageType,
+} from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
-import { DocumentAction } from "@/contexts/actions";
 import { handleDocumentExport } from "@/services/gotenberg-service";
-import { useDocumentContext } from "@/contexts/useDocumentContext";
 import { Table } from "@tanstack/react-table";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { TRANSCRIBE_COST } from "@/shared/constants";
@@ -24,6 +26,8 @@ import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { ImageSummary } from "@/types/dashboard/image";
 import { useTableStore } from "@/stores/useTableStore";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { fetchDocumentById } from "@/services/document-service";
 
 type Props = {
   tableRef: MutableRefObject<Table<DocumentSummary> | null>;
@@ -37,11 +41,8 @@ export const DocumentTableHeader: FunctionComponent<
   >(null);
 
   const { selectedDocuments } = useTableStore();
+  const { documentSummaries } = useDocumentStore();
 
-  const {
-    state: { documents },
-    dispatch,
-  } = useDocumentContext();
   const {
     lifetime_credits,
     monthly_credits,
@@ -70,38 +71,28 @@ export const DocumentTableHeader: FunctionComponent<
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 
-      // Filter non-transcribed images
-      const nonTranscribedImages: ImageSummary[] = selectedRows.flatMap(
-        (document) =>
-          document.images.filter(
-            (image) =>
-              !(
-                (image as ImageType)?.transcription_id ??
-                (image as ImageType)?.ai_transcription_text
-              ),
-          ),
+      // For now, let's do this inefficient operation. We will replace DocumentSummaries with Document in the future.
+      // Loop over documentSummaries and get the document from fetchDocumentById
+      const documents = await Promise.all(
+        selectedRows.map((documentSummary) =>
+          fetchDocumentById(token, documentSummary.id),
+        ),
       );
 
-      const nonTranscribedImageIds = nonTranscribedImages.map(
-        (image) => image.id,
-      );
+      // Get all image IDs.
+      const imageIds = documents
+        .filter(
+          (document): document is NonNullable<typeof document> =>
+            document !== undefined,
+        )
+        .flatMap((document) => document.images.map((image) => image.id));
 
-      const transcribedImagesDocuments = await transcribeImage(token, {
-        imageIds: nonTranscribedImageIds,
+      // TODO: Add option to not re-transcribe images that have already been transcribed.
+      const transcribedImageIds: string[] = await transcribeImage(token, {
+        imageIds,
       });
 
-      const transcribedImagesDocumentsMap = new Map(
-        transcribedImagesDocuments.map((document) => [document.id, document]),
-      );
-
-      const updatedDocuments = documents.map(
-        (document) =>
-          transcribedImagesDocumentsMap.get(document.id) ?? document,
-      );
-
-      // TODO: FIXME
-      // TODO(jaw)
-      dispatch({ type: DocumentAction.SetDocument, payload: updatedDocuments });
+      // TODO: What to do when we have transcribed images? Probably should update the transcription statuses.
     } catch (error) {
       console.error(error);
     } finally {
@@ -109,30 +100,43 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
       fetchSubscriptionData(token);
     }
-  }, [dispatch, documents, fetchSubscriptionData, getToken, tableRef]);
+  }, [documentSummaries, fetchSubscriptionData, getToken, tableRef]);
 
-  const handleTranscription = useCallback(() => {
+  const handleTranscription = useCallback(async () => {
     if (!tableRef.current) return;
 
     // Get selected rows and map them to documents
-    const selectedRows: Document[] = tableRef.current
+    const selectedRows: DocumentSummary[] = tableRef.current
       .getSelectedRowModel()
       .rows.map((row) => row.original);
 
-    // Filter non-transcribed images
-    const nonTranscribedImages: ImageSummary[] = selectedRows.flatMap(
-      (document) =>
-        document.images.filter(
-          (image) =>
-            !(
-              (image as ImageType)?.transcription_id ??
-              (image as ImageType)?.ai_transcription_text
-            ),
+    const token = await getToken();
+    if (!token) return;
+
+    const documents: Document[] = (
+      await Promise.all(
+        selectedRows.map((documentSummary) =>
+          fetchDocumentById(token, documentSummary.id),
         ),
+      )
+    ).filter(
+      (document): document is NonNullable<typeof document> =>
+        document !== undefined,
+    );
+
+    // Filter non-transcribed images
+    const nonTranscribedImages: ImageSummary[] = documents.flatMap((document) =>
+      document.images.filter(
+        (image) =>
+          !(
+            (image as ImageType)?.transcription_id ??
+            (image as ImageType)?.ai_transcription_text
+          ),
+      ),
     );
 
     // Make Sure user have enough credits and storage limit
-    const totalImages = selectedRows.flatMap((document) =>
+    const totalImages = documents.flatMap((document) =>
       document.images.map((image) => image),
     ).length;
     const imageToBeTranscribed = nonTranscribedImages.length;
@@ -168,7 +172,7 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
 
       // Get selected rows and map them to documents
-      const selectedRows: Document[] = tableRef.current
+      const selectedRows: DocumentSummary[] = tableRef.current
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 
@@ -197,7 +201,7 @@ export const DocumentTableHeader: FunctionComponent<
         onClick={tableRef.current?.getToggleAllPageRowsSelectedHandler()}
       />
       <p className={classNames("text-sm text-muted-foreground")}>
-        {`${documents.length} item${documents.length == 0 || documents.length > 1 ? "s" : ""} in this view`}
+        {`${documentSummaries.length} item${documentSummaries.length == 0 || documentSummaries.length > 1 ? "s" : ""} in this view`}
       </p>
       <div className={classNames("flex gap-4")}>
         <Button

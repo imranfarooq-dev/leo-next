@@ -37,6 +37,7 @@ interface DocumentState {
   resetAddImageDocument: () => void;
   updateImage: (imageId: string, properties: Partial<Image>) => void;
   resetAddDocument: () => void;
+  addNewDocument: (document: DocumentSummary) => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({
@@ -191,5 +192,10 @@ export const useDocumentStore = create<DocumentState>((set) => ({
           identifier: "",
         },
       },
+    })),
+
+  addNewDocument: (document) =>
+    set((state) => ({
+      documentSummaries: [document, ...state.documentSummaries],
     })),
 }));

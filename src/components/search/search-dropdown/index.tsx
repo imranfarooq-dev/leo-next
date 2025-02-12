@@ -2,16 +2,14 @@ import { FunctionComponent, PropsWithChildren } from "react";
 import classNames from "classnames";
 import { SearchDocumentAndList } from "@/types/dashboard/search";
 import { ItemList } from "@/components/search/search-dropdown/ItemList";
-import { useSearchContext } from "@/contexts/useSearchContext";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
 
 export const SearchDropdown: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const {
-    state: { isLoading, searchedResults },
-  } = useSearchContext();
+  const { isLoading, resultsDocumentAndList } = useSearchStore();
 
   return (
     <div
@@ -34,13 +32,11 @@ export const SearchDropdown: FunctionComponent<
         </div>
       )}
       {!isLoading &&
-        !!searchedResults.length &&
-        (searchedResults as SearchDocumentAndList[]).map(
-          (item: SearchDocumentAndList) => (
-            <ItemList key={item.id} item={item} />
-          ),
-        )}
-      {!isLoading && !searchedResults.length && (
+        !!resultsDocumentAndList.length &&
+        resultsDocumentAndList.map((item: SearchDocumentAndList) => (
+          <ItemList key={item.id} item={item} />
+        ))}
+      {!isLoading && !resultsDocumentAndList.length && (
         <div className={classNames("text-center text-sm text-gray-500")}>
           No results found
         </div>

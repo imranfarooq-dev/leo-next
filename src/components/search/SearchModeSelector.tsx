@@ -1,8 +1,7 @@
 import { FunctionComponent, useCallback } from "react";
 import classNames from "classnames";
-import { useSearchContext } from "@/contexts/useSearchContext";
 import { SearchMode } from "@/shared/constants";
-import { SearchAction } from "@/contexts/actions";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
 
@@ -14,16 +13,29 @@ const searchModeTabs = [
 
 export const SearchModeSelector: FunctionComponent<Props> = () => {
   const {
-    state: { searchMode, searchedResults },
-    dispatch,
-  } = useSearchContext();
+    searchMode,
+    resultsDocumentAndList,
+    resultsTranscript,
+    resultsNote,
+    setSearchMode,
+    setResultsDocumentAndList,
+    setResultsTranscript,
+    setResultsNote,
+  } = useSearchStore();
 
   const handleSearchModeChange = useCallback(
     (searchMode: SearchMode) => {
-      dispatch({ type: SearchAction.SetSearchResults, payload: [] });
-      dispatch({ type: SearchAction.SetSearchMode, payload: searchMode });
+      setResultsDocumentAndList([]);
+      setResultsTranscript([]);
+      setResultsNote([]);
+      setSearchMode(searchMode);
     },
-    [dispatch],
+    [
+      setResultsDocumentAndList,
+      setResultsTranscript,
+      setResultsNote,
+      setSearchMode,
+    ],
   );
   return (
     <div className={classNames("flex h-fit gap-6 border-b text-sm")}>
@@ -42,7 +54,11 @@ export const SearchModeSelector: FunctionComponent<Props> = () => {
               "rounded bg-light-secondary px-1 py-0.5 text-muted-subtle",
             )}
           >
-            {searchMode === item.value ? searchedResults.length : 0}
+            {searchMode === item.value
+              ? resultsDocumentAndList.length +
+                resultsTranscript.length +
+                resultsNote.length
+              : 0}
           </p>
         </div>
       ))}

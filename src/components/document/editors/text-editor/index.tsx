@@ -130,7 +130,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     if (!editor || !selectedImage) return;
 
     const { notes_text, current_transcription_text, ai_transcription_text } =
-      selectedImage as ImageType;
+      selectedImage;
     const htmlContent = editor?.getHTML();
 
     const savedTranscription =
@@ -309,7 +309,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
     if (isTranscribe && selectedImage.transcription_id) {
       const { ai_transcription_text, current_transcription_text } =
-        selectedImage as ImageType;
+        selectedImage;
 
       // Set current_transcription_text if both are available, otherwise fallback to ai_transcription_text or current_transcription_text
       editor.commands.setContent(
