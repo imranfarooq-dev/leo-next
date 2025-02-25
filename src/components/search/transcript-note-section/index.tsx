@@ -2,7 +2,10 @@ import classNames from "classnames";
 import { FunctionComponent, PropsWithChildren, useEffect } from "react";
 import { DocumentList } from "@/components/search/transcript-note-section/document-list-section";
 import { ResultSection } from "@/components/search/transcript-note-section/result-section";
-import { NoteSearch, TranscriptSearch } from "@/types/dashboard/search";
+import {
+  NoteSearchByDocument,
+  TranscriptSearchByDocument,
+} from "@/types/dashboard/search";
 import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {};
@@ -18,10 +21,9 @@ export const TranscriptNoteSection: FunctionComponent<
       return;
     }
 
-    const firstDocument: TranscriptSearch | NoteSearch =
-      resultsTranscript[0] || (resultsNote[0] as TranscriptSearch | NoteSearch);
-
-    setSelectedDocument(firstDocument.id);
+    const firstDocument: TranscriptSearchByDocument | NoteSearchByDocument =
+      resultsTranscript[0] || resultsNote[0];
+    setSelectedDocument(firstDocument.document_id);
   }, [setSelectedDocument, resultsTranscript, resultsNote]);
   return (
     <div className={classNames("grid grid-cols-3 gap-5 overflow-hidden")}>

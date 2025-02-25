@@ -4,7 +4,6 @@ import ImageIcon from "@/assets/icon/image.svg";
 import BlackAdd from "@/assets/icon/black-add.svg";
 import React, {
   FunctionComponent,
-  PropsWithChildren,
   useCallback,
   useState,
   MouseEvent,
@@ -16,13 +15,7 @@ import { deleteImage as deleteImageService } from "@/services/image-service";
 import { SortableImageList } from "@/components/common/metadata-section/document-image-section/SortableImageList";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
-type Props = {
-  isDocument: boolean;
-};
-
-export const DocumentImageSection: FunctionComponent<
-  PropsWithChildren<Props>
-> = ({ isDocument }) => {
+export const DocumentImageSection: FunctionComponent = () => {
   const [isConfirmationModalOpen, setConfirmationModalOpen] = useState<
     string | null
   >(null);
@@ -133,7 +126,6 @@ export const DocumentImageSection: FunctionComponent<
         </Button>
       </div>
       <SortableImageList
-        isDocument={isDocument}
         openConfirmationModal={openConfirmationModal}
         closeConfirmationModal={closeConfirmationModal}
       />

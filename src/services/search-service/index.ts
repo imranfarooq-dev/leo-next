@@ -3,8 +3,8 @@ import axios, { HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import {
   SearchDocumentAndList,
-  SearchTranscription,
-  SearchUserNote,
+  TranscriptSearchByDocument,
+  NoteSearchByDocument,
 } from "@/types/dashboard/search";
 
 export const search = async (
@@ -16,8 +16,8 @@ export const search = async (
 ): Promise<
   | {
       items: SearchDocumentAndList[];
-      notes: SearchUserNote[];
-      transcripts: SearchTranscription[];
+      notes: NoteSearchByDocument[];
+      transcripts: TranscriptSearchByDocument[];
     }
   | undefined
 > => {

@@ -22,6 +22,7 @@ type Props = {};
 export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { getToken } = useAuth();
   const router = useRouter();
+
   const {
     isLoading,
     searchValue,
@@ -117,17 +118,36 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
     (event: ChangeEvent<HTMLInputElement>) => {
       const newValue = event.target.value;
       setSearchValue(newValue);
+
+      // Only update URL if we're on the search page
+      if (router.pathname === ROUTES.search) {
+        const params = new URLSearchParams(window.location.search);
+        if (newValue) {
+          params.set("q", newValue);
+        } else {
+          params.delete("q");
+        }
+
+        const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
+        window.history.pushState({}, "", newUrl);
+      }
     },
-    [setSearchValue],
+    [setSearchValue, router.pathname],
   );
 
   const handleKeyPress = useCallback(
     (event: React.KeyboardEvent<HTMLInputElement>) => {
       if (event.key === "Enter") {
-        router.push(ROUTES.search);
+        const params = new URLSearchParams();
+        if (searchValue) {
+          params.set("q", searchValue);
+        }
+        router.push(
+          `${ROUTES.search}${params.toString() ? `?${params.toString()}` : ""}`,
+        );
       }
     },
-    [router],
+    [router, searchValue],
   );
 
   useEffect(() => {

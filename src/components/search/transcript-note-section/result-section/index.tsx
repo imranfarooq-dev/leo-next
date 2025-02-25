@@ -1,25 +1,30 @@
 import { FunctionComponent, PropsWithChildren, useMemo } from "react";
 import classNames from "classnames";
 import { ResultCard } from "@/components/search/transcript-note-section/result-section/ResultCard";
-import { NoteSearch, TranscriptSearch } from "@/types/dashboard/search";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSearchStore } from "@/stores/useSearchStore";
+import { SearchMode } from "@/shared/constants";
 
 type Props = {};
 
 export const ResultSection: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const { resultsTranscript, resultsNote, selectedDocument, isLoading } =
-    useSearchStore();
+  const {
+    resultsTranscript,
+    resultsNote,
+    selectedDocument,
+    isLoading,
+    searchMode,
+  } = useSearchStore();
 
   const document = useMemo(
     () =>
-      (resultsTranscript as TranscriptSearch[] | NoteSearch[]).find(
-        // TODO: This ain't right
-        (result) => result.id === selectedDocument,
-      ),
-    [selectedDocument, resultsTranscript, resultsNote],
+      (searchMode === SearchMode.Transcript
+        ? resultsTranscript
+        : resultsNote
+      ).find((result) => result.document_id === selectedDocument),
+    [selectedDocument, resultsTranscript, resultsNote, searchMode],
   );
 
   const selectedDocumentResult = useMemo(() => {

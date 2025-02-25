@@ -6,10 +6,10 @@ import {
 } from "react";
 import classNames from "classnames";
 import {
-  NoteSearch,
+  NoteSearchByDocument,
   NoteSearchImage,
-  TranscriptionSearchImage,
-  TranscriptSearch,
+  TranscriptSearchImage,
+  TranscriptSearchByDocument,
 } from "@/types/dashboard/search";
 import { extractTextFromHtml, findTextSnippets } from "@/shared/utils";
 import { useRouter } from "next/router";
@@ -17,8 +17,8 @@ import { ROUTES } from "@/shared/routes";
 import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {
-  image: TranscriptionSearchImage | NoteSearchImage;
-  document: TranscriptSearch | NoteSearch | undefined;
+  image: TranscriptSearchImage | NoteSearchImage;
+  document: TranscriptSearchByDocument | NoteSearchByDocument | undefined;
 };
 
 export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -29,18 +29,17 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
   const router = useRouter();
 
   const isTranscriptSearch = (
-    item: TranscriptionSearchImage | NoteSearchImage,
-  ): item is TranscriptionSearchImage => {
-    return "transcription" in item;
+    item: TranscriptSearchImage | NoteSearchImage,
+  ): item is TranscriptSearchImage => {
+    return "current_transcription_text" in item;
   };
 
   const displayText = useMemo(() => {
     const isTranscriptMode = isTranscriptSearch(image);
 
     const text = isTranscriptMode
-      ? image.transcription.current_transcription_text ||
-        image.transcription.ai_transcription_text
-      : image.note.notes_text;
+      ? image.current_transcription_text || image.ai_transcription_text
+      : image.notes_text;
 
     const extractedText = extractTextFromHtml(text);
     return findTextSnippets(extractedText, searchValue);
@@ -69,9 +68,11 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
   }, []);
 
   const handleClick = useCallback(() => {
-    router.push(`${ROUTES.document}/${document?.id}?imageId=${image.id}`);
+    router.push(
+      `${ROUTES.document}/${document?.document_id}?imageId=${image.id}`,
+    ); // Does this work?
     resetSearch();
-  }, [document?.id, image.id, router, resetSearch]);
+  }, [document?.document_id, image.id, router, resetSearch]);
 
   return (
     <div
@@ -85,7 +86,7 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
       >
         <p>{document?.document_name}</p>
         <p>/</p>
-        <p>{image.image_name}</p>
+        <p>{image.name}</p>
       </div>
       <div className={classNames("flex flex-col gap-2 text-sm")}>
         {displayText.map((text: string) => (

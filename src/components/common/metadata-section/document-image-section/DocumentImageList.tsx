@@ -47,7 +47,6 @@ type MenuItem = {
 
 type Props = {
   image: ImageType;
-  isDocument: boolean;
   draggingItemId: UniqueIdentifier | null;
   openConfirmationModal: (
     event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
@@ -58,7 +57,6 @@ type Props = {
 
 export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   image,
-  isDocument,
   draggingItemId,
   openConfirmationModal,
   closeConfirmationModal,
@@ -105,12 +103,10 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleSelectImage = useCallback(() => {
-    if (!isDocument) {
-      router.push(`${ROUTES.document}/${showDocumentMetadata?.id}`);
-    }
-
-    setSelectedImage(image);
-  }, [image, isDocument, router, showDocumentMetadata?.id, setSelectedImage]);
+    router.push(
+      `${ROUTES.document}/${showDocumentMetadata?.id}?imageId=${image.id}`,
+    );
+  }, [image, router, showDocumentMetadata?.id]);
 
   const handleExport = useCallback(
     async (

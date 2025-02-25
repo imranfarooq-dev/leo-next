@@ -11,40 +11,30 @@ export type SearchDocumentAndList = {
   type: SearchDocumentAndListTypeEnum;
 };
 
-export type TranscriptionSearchTranscription = {
+export type TranscriptSearchImage = {
   id: string;
+  name: string;
+  image_url: string;
   current_transcription_text: string | null;
   ai_transcription_text: string;
   transcription_status: TranscriptionStatus;
 };
 
-export type NoteSearchNote = {
-  id: string;
-  notes_text: string;
+export type TranscriptSearchByDocument = {
+  document_id: string;
+  document_name: string;
+  images: TranscriptSearchImage[];
 };
 
 export type NoteSearchImage = {
   id: string;
-  image_name: string;
+  name: string;
   image_url: string;
-  note: NoteSearchNote;
+  notes_text: string;
 };
 
-export type TranscriptionSearchImage = {
-  id: string;
-  image_name: string;
-  image_url: string;
-  transcription: TranscriptionSearchTranscription;
-};
-
-export type TranscriptSearch = {
-  id: string;
-  document_name: string;
-  images: TranscriptionSearchImage[];
-};
-
-export type NoteSearch = {
-  id: string;
+export type NoteSearchByDocument = {
+  document_id: string;
   document_name: string;
   images: NoteSearchImage[];
 };

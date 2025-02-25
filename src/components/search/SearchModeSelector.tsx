@@ -6,7 +6,7 @@ import { useSearchStore } from "@/stores/useSearchStore";
 type Props = {};
 
 const searchModeTabs = [
-  { label: "Items", value: SearchMode.Item },
+  { label: "Items & lists", value: SearchMode.Item },
   { label: "Transcripts", value: SearchMode.Transcript },
   { label: "Notes", value: SearchMode.Note },
 ];
@@ -18,24 +18,13 @@ export const SearchModeSelector: FunctionComponent<Props> = () => {
     resultsTranscript,
     resultsNote,
     setSearchMode,
-    setResultsDocumentAndList,
-    setResultsTranscript,
-    setResultsNote,
   } = useSearchStore();
 
   const handleSearchModeChange = useCallback(
     (searchMode: SearchMode) => {
-      setResultsDocumentAndList([]);
-      setResultsTranscript([]);
-      setResultsNote([]);
       setSearchMode(searchMode);
     },
-    [
-      setResultsDocumentAndList,
-      setResultsTranscript,
-      setResultsNote,
-      setSearchMode,
-    ],
+    [setSearchMode],
   );
   return (
     <div className={classNames("flex h-fit gap-6 border-b text-sm")}>
@@ -54,11 +43,17 @@ export const SearchModeSelector: FunctionComponent<Props> = () => {
               "rounded bg-light-secondary px-1 py-0.5 text-muted-subtle",
             )}
           >
-            {searchMode === item.value
-              ? resultsDocumentAndList.length +
-                resultsTranscript.length +
-                resultsNote.length
-              : 0}
+            {item.value === SearchMode.Item
+              ? resultsDocumentAndList.length
+              : item.value === SearchMode.Transcript
+                ? resultsTranscript.reduce(
+                    (sum, item) => sum + (item.images?.length || 0),
+                    0,
+                  )
+                : resultsNote.reduce(
+                    (sum, item) => sum + (item.images?.length || 0),
+                    0,
+                  )}
           </p>
         </div>
       ))}

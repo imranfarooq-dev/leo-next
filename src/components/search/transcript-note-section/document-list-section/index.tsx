@@ -1,9 +1,13 @@
 import classNames from "classnames";
 import { FunctionComponent, useCallback, useMemo } from "react";
 import { DocumentListItem } from "@/components/search/transcript-note-section/document-list-section/DocumentListItem";
-import { TranscriptSearch } from "@/types/dashboard/search";
+import {
+  TranscriptSearchByDocument,
+  NoteSearchByDocument,
+} from "@/types/dashboard/search";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useSearchStore } from "@/stores/useSearchStore";
+import { SearchMode } from "@/shared/constants";
 
 type Props = {};
 
@@ -11,20 +15,23 @@ export const DocumentList: FunctionComponent<Props> = () => {
   const {
     isLoading,
     resultsTranscript,
+    resultsNote,
+    searchMode,
     selectedDocument,
     setSelectedDocument,
   } = useSearchStore();
 
   const documents = useMemo(
     () =>
-      (resultsTranscript as TranscriptSearch[]).map(
-        (result: TranscriptSearch) => ({
-          id: result?.id,
-          document_name: result?.document_name,
-          count: result?.images?.length,
-        }),
-      ),
-    [resultsTranscript],
+      (searchMode === SearchMode.Transcript
+        ? resultsTranscript
+        : resultsNote
+      ).map((result: TranscriptSearchByDocument | NoteSearchByDocument) => ({
+        id: result?.document_id,
+        document_name: result?.document_name,
+        count: result?.images?.length,
+      })),
+    [resultsTranscript, resultsNote, searchMode],
   );
 
   const handleDocumentClick = useCallback(

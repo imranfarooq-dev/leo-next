@@ -21,6 +21,6 @@ export const SearchView: FunctionComponent<PropsWithChildren<Props>> = () => {
       {searchMode === SearchMode.Item && <ItemSection />}
       {(searchMode === SearchMode.Transcript ||
         searchMode === SearchMode.Note) && <TranscriptNoteSection />}
-    </div> // ATTN: Should we split transcript/note section into two components?
+    </div>
   );
 };

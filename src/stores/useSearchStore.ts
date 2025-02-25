@@ -1,8 +1,8 @@
 import { create } from "zustand";
 import {
-  NoteSearch,
+  NoteSearchByDocument,
   SearchDocumentAndList,
-  TranscriptSearch,
+  TranscriptSearchByDocument,
 } from "@/types/dashboard/search";
 import { SearchMode } from "@/shared/constants";
 
@@ -12,8 +12,8 @@ interface SearchState {
   searchMode: SearchMode;
   selectedDocument: string | null;
   resultsDocumentAndList: SearchDocumentAndList[];
-  resultsTranscript: TranscriptSearch[];
-  resultsNote: NoteSearch[];
+  resultsTranscript: TranscriptSearchByDocument[];
+  resultsNote: NoteSearchByDocument[];
   setLoading: (isLoading: boolean) => void;
   setSearchValue: (searchValue: string) => void;
   setSearchMode: (searchMode: SearchMode) => void;
@@ -21,8 +21,10 @@ interface SearchState {
   setResultsDocumentAndList: (
     resultsDocumentAndList: SearchDocumentAndList[],
   ) => void;
-  setResultsTranscript: (resultsTranscript: TranscriptSearch[]) => void;
-  setResultsNote: (resultsNote: NoteSearch[]) => void;
+  setResultsTranscript: (
+    resultsTranscript: TranscriptSearchByDocument[],
+  ) => void;
+  setResultsNote: (resultsNote: NoteSearchByDocument[]) => void;
   resetSearch: () => void;
 }
 
@@ -42,9 +44,9 @@ export const useSearchStore = create<SearchState>((set) => ({
   setResultsDocumentAndList: (
     resultsDocumentAndList: SearchDocumentAndList[],
   ) => set({ resultsDocumentAndList }),
-  setResultsTranscript: (resultsTranscript: TranscriptSearch[]) =>
+  setResultsTranscript: (resultsTranscript: TranscriptSearchByDocument[]) =>
     set({ resultsTranscript }),
-  setResultsNote: (resultsNote: NoteSearch[]) => set({ resultsNote }),
+  setResultsNote: (resultsNote: NoteSearchByDocument[]) => set({ resultsNote }),
   resetSearch: () =>
     set({
       isLoading: false,

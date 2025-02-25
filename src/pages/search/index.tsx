@@ -1,11 +1,22 @@
 import { SearchView } from "@/views/search";
 import { NextPageWithLayout } from "@/pages/_app";
-import { ReactElement } from "react";
+import { ReactElement, useEffect } from "react";
 import { DashboardLayout } from "@/layouts/dashboard-layout";
 import { DashboardLayoutPage } from "@/shared/constants";
 import Head from "next/head";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 export const Search: NextPageWithLayout = () => {
+  const { setSearchValue } = useSearchStore();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const queryParam = params.get("q");
+    if (queryParam) {
+      setSearchValue(queryParam);
+    }
+  }, [setSearchValue]);
+
   return (
     <div>
       <Head>

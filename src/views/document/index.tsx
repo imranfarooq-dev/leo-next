@@ -28,7 +28,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
     setSelectedImage,
     selectedImage,
   } = useDocumentStore();
-  const { documentId } = useMemo(() => router.query, [router.query]);
+  const { documentId, imageId } = useMemo(() => router.query, [router.query]);
 
   // TODO: Check that we are only calling APIs once (I think we fetch images twice).
 
@@ -46,13 +46,13 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   const getImageById = useCallback(
-    async (signal: AbortSignal) => {
+    async (imageId: string, signal: AbortSignal) => {
       if (showDocumentMetadata?.images && showDocumentMetadata?.images.length) {
         const token = await getToken();
         if (!token) return;
 
-        const finalImageId: string = selectedImage?.id
-          ? selectedImage?.id
+        const finalImageId: string = imageId
+          ? imageId
           : showDocumentMetadata?.images[0].id;
         const image: ImageType | undefined = await fetchImageById(
           token,
@@ -67,7 +67,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
         toast.info("No images in this item");
       }
     },
-    [getToken, setSelectedImage, selectedImage?.id, showDocumentMetadata],
+    [getToken, setSelectedImage, showDocumentMetadata],
   );
 
   useEffect(() => {
@@ -84,12 +84,12 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   useEffect(() => {
     if (!showDocumentMetadata) return;
     const abortController = new AbortController();
-    getImageById(abortController.signal);
+    getImageById(imageId as string, abortController.signal);
 
     return () => {
       abortController.abort();
     };
-  }, [selectedImage?.id, getImageById, showDocumentMetadata]);
+  }, [imageId, getImageById, showDocumentMetadata]);
 
   return (
     showDocumentMetadata && (

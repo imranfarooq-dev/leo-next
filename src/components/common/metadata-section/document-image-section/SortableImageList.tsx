@@ -31,7 +31,6 @@ import { ImageSummary } from "@/types/dashboard/image";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
-  isDocument: boolean;
   openConfirmationModal: (
     event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
     id: string,
@@ -40,7 +39,6 @@ type Props = {
 };
 
 export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
-  isDocument,
   openConfirmationModal,
   closeConfirmationModal,
 }) => {
@@ -129,7 +127,6 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
               draggingItemId={draggingItemId}
               openConfirmationModal={openConfirmationModal}
               closeConfirmationModal={closeConfirmationModal}
-              isDocument={isDocument}
             />
           ))}
         </SortableContext>
