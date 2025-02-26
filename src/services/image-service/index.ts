@@ -2,7 +2,6 @@ import axios, { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import { ImageSummary } from "@/types/dashboard";
 import { ImageOrder, Image } from "@/types/dashboard/image";
 
 export const fetchImageById = async (
@@ -38,7 +37,7 @@ export const addImageToDocument = async (
   session: string,
   data: FormData,
   signal?: AbortSignal,
-): Promise<ImageSummary[] | undefined> => {
+): Promise<Image[] | undefined> => {
   try {
     toast.loading("Adding image to item...");
 

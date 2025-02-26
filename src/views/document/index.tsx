@@ -13,8 +13,7 @@ import { ResizableMetaDataSection } from "@/components/document/resizable-metada
 import { Editors } from "@/components/document/editors";
 import { fetchDocumentById } from "@/services/document-service";
 import { toast } from "sonner";
-import { Image as ImageType } from "@/types/dashboard/image";
-import { fetchImageById } from "@/services/image-service";
+import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {};
@@ -30,44 +29,33 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   } = useDocumentStore();
   const { documentId, imageId } = useMemo(() => router.query, [router.query]);
 
-  // TODO: Check that we are only calling APIs once (I think we fetch images twice).
-
   const getDocumentById = useCallback(
     async (documentId: string, signal: AbortSignal) => {
       const token = await getToken();
       if (!token) return;
 
-      const document = await fetchDocumentById(token, documentId, signal);
-      if (!document) return;
+      let document: Document | undefined;
+      if (showDocumentMetadata?.id !== documentId) {
+        document = await fetchDocumentById(token, documentId, signal);
+        if (!document) return;
+        setShowDocumentMetadata(document);
+      } else {
+        document = showDocumentMetadata;
+      }
 
-      setShowDocumentMetadata(document);
-    },
-    [getToken, setSelectedImage, setShowDocumentMetadata],
-  );
+      if (document?.images && document?.images.length) {
+        const image = imageId
+          ? document.images.find((image) => image.id.toString() === imageId)
+          : document.images[0];
 
-  const getImageById = useCallback(
-    async (imageId: string, signal: AbortSignal) => {
-      if (showDocumentMetadata?.images && showDocumentMetadata?.images.length) {
-        const token = await getToken();
-        if (!token) return;
-
-        const finalImageId: string = imageId
-          ? imageId
-          : showDocumentMetadata?.images[0].id;
-        const image: ImageType | undefined = await fetchImageById(
-          token,
-          finalImageId,
-          signal,
-        );
-
-        if (image) {
+        if (image && image.id !== selectedImage?.id) {
           setSelectedImage(image);
         }
       } else {
-        toast.info("No images in this item");
+        toast.info("No images in this document");
       }
     },
-    [getToken, setSelectedImage, showDocumentMetadata],
+    [getToken, setSelectedImage, setShowDocumentMetadata, imageId],
   );
 
   useEffect(() => {
@@ -80,16 +68,6 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
       abortController.abort();
     };
   }, [documentId, getDocumentById]);
-
-  useEffect(() => {
-    if (!showDocumentMetadata) return;
-    const abortController = new AbortController();
-    getImageById(imageId as string, abortController.signal);
-
-    return () => {
-      abortController.abort();
-    };
-  }, [imageId, getImageById, showDocumentMetadata]);
 
   return (
     showDocumentMetadata && (

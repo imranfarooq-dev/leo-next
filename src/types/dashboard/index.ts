@@ -1,11 +1,10 @@
 export type {
-  DocumentSummary,
   Document,
   AddDocument,
   DocumentDetail,
   AddDocumentImage,
 } from "./document";
-export type { Image, ImageSummary } from "./image";
+export type { Image } from "./image";
 export type { Transcription } from "./transcription";
 export type { Note } from "./note";
 export type { ListTree, List } from "./list";

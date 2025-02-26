@@ -19,10 +19,10 @@ import Trash from "@/assets/icon/trash.svg";
 import { updateDocumentLists } from "@/services/lists-documents-service";
 import { useListStore } from "@/stores/useListStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-import { DocumentSummary } from "@/types/dashboard";
+import { Document } from "@/types/dashboard";
 
 type Props = {
-  data: DocumentSummary;
+  data: Document;
 };
 
 export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({

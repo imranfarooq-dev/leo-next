@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import Image, { StaticImageData } from "next/image";
 import Move from "@/assets/icon/move.svg";
-import { Image as ImageType } from "@/types/dashboard";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import More from "@/assets/icon/more.svg";
 import React, {
@@ -32,7 +31,7 @@ import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { updateImage as updateImageService } from "@/services/image-service";
-import { ImageSummary } from "@/types/dashboard/image";
+import { Image as ImageType } from "@/types/dashboard/image";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type MenuItem = {
@@ -117,7 +116,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       const token = await getToken();
       if (!showDocumentMetadata || !token) return;
 
-      const image: ImageSummary | undefined = showDocumentMetadata.images.find(
+      const image: ImageType | undefined = showDocumentMetadata.images.find(
         (image) => image.id === id,
       );
 

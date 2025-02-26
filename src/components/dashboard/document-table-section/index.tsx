@@ -3,7 +3,7 @@ import classNames from "classnames";
 import { DocumentTable } from "@/components/dashboard/document-table-section/document-table";
 import { MetaDataDrawer } from "../metadata-drawer";
 import { Table } from "@tanstack/react-table";
-import { DocumentSummary } from "@/types/dashboard";
+import { Document } from "@/types/dashboard";
 import { DocumentTableHeader } from "@/components/dashboard/document-table-section/document-table-header";
 import { NoCreditAlert } from "@/components/common/alert/NoCreditAlert";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
@@ -13,7 +13,7 @@ type Props = {};
 export const DocumentTableSection: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
-  const tableRef = useRef<Table<DocumentSummary> | null>(null);
+  const tableRef = useRef<Table<Document> | null>(null);
   const { showNoCreditAlert } = useSubscriptionStore();
 
   return (

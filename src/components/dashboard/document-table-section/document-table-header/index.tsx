@@ -12,11 +12,7 @@ import {
   useCallback,
   useState,
 } from "react";
-import {
-  DocumentSummary,
-  Document,
-  Image as ImageType,
-} from "@/types/dashboard";
+import { Document, Image as ImageType } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { Table } from "@tanstack/react-table";
@@ -24,13 +20,12 @@ import { downloadZipFromResponse } from "@/shared/utils";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
-import { ImageSummary } from "@/types/dashboard/image";
 import { useTableStore } from "@/stores/useTableStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { fetchDocumentById } from "@/services/document-service";
 
 type Props = {
-  tableRef: MutableRefObject<Table<DocumentSummary> | null>;
+  tableRef: MutableRefObject<Table<Document> | null>;
 };
 
 export const DocumentTableHeader: FunctionComponent<
@@ -67,7 +62,7 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
 
       // Get selected rows and map them to documents
-      const selectedRows: DocumentSummary[] = tableRef.current
+      const selectedRows: Document[] = tableRef.current
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 
@@ -82,10 +77,12 @@ export const DocumentTableHeader: FunctionComponent<
       // Get all image IDs.
       const imageIds = documents
         .filter(
-          (document): document is NonNullable<typeof document> =>
+          (document: Document | undefined): document is Document =>
             document !== undefined,
         )
-        .flatMap((document) => document.images.map((image) => image.id));
+        .flatMap((document: Document) =>
+          document.images.map((image) => image.id),
+        );
 
       // TODO: Add option to not re-transcribe images that have already been transcribed.
       const transcribedImageIds: string[] = await transcribeImage(token, {
@@ -106,7 +103,7 @@ export const DocumentTableHeader: FunctionComponent<
     if (!tableRef.current) return;
 
     // Get selected rows and map them to documents
-    const selectedRows: DocumentSummary[] = tableRef.current
+    const selectedRows: Document[] = tableRef.current
       .getSelectedRowModel()
       .rows.map((row) => row.original);
 
@@ -120,18 +117,14 @@ export const DocumentTableHeader: FunctionComponent<
         ),
       )
     ).filter(
-      (document): document is NonNullable<typeof document> =>
+      (document: Document | undefined): document is Document =>
         document !== undefined,
     );
 
     // Filter non-transcribed images
-    const nonTranscribedImages: ImageSummary[] = documents.flatMap((document) =>
+    const nonTranscribedImages: ImageType[] = documents.flatMap((document) =>
       document.images.filter(
-        (image) =>
-          !(
-            (image as ImageType)?.transcription_id ??
-            (image as ImageType)?.ai_transcription_text
-          ),
+        (image) => !(image?.transcription_id ?? image?.ai_transcription_text),
       ),
     );
 
@@ -172,7 +165,7 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
 
       // Get selected rows and map them to documents
-      const selectedRows: DocumentSummary[] = tableRef.current
+      const selectedRows: Document[] = tableRef.current
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 

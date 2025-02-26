@@ -27,7 +27,6 @@ import { Image } from "@/types/dashboard";
 import { updateImageOrder } from "@/services/image-service";
 import { useAuth } from "@clerk/nextjs";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { ImageSummary } from "@/types/dashboard/image";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type Props = {
@@ -46,7 +45,7 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const { getToken } = useAuth();
 
   // Don't assume the images are sorted by order
-  const [currentItems, setCurrentItems] = useState<ImageSummary[]>(
+  const [currentItems, setCurrentItems] = useState<Image[]>(
     showDocumentMetadata?.images.sort((a, b) => a.order - b.order) ?? [],
   );
   const [draggingItemId, setDraggingItemId] = useState<UniqueIdentifier | null>(
@@ -123,7 +122,7 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           {currentItems.map((image) => (
             <DocumentImageList
               key={image.id}
-              image={image as Image}
+              image={image}
               draggingItemId={draggingItemId}
               openConfirmationModal={openConfirmationModal}
               closeConfirmationModal={closeConfirmationModal}

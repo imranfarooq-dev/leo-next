@@ -1,24 +1,22 @@
 import { create } from "zustand";
 import {
-  DocumentSummary,
   Document,
   AddDocumentImage,
-  ImageSummary,
   Image,
   AddDocument,
 } from "@/types/dashboard";
 import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
 interface DocumentState {
-  documentSummaries: DocumentSummary[];
-  showDocumentMetadata: Document | null;
+  documentSummaries: Document[]; // TODO: Rename
+  showDocumentMetadata: Document | Document | null;
   selectedImageId: string | null;
   addImageDocument: AddDocumentImage;
   showAddImageDocumentModal: boolean;
   showAddDocumentModal: boolean;
   addDocument: AddDocument;
   selectedImage: Image | null;
-  setDocumentSummaries: (documentSummaries: DocumentSummary[]) => void;
+  setDocumentSummaries: (documentSummaries: Document[]) => void;
   setShowDocumentMetadata: (showDocumentMetadata: Document | null) => void;
   setSelectedImageId: (selectedImageId: string | null) => void;
   setSelectedImage: (selectedImage: Image | null) => void;
@@ -33,11 +31,11 @@ interface DocumentState {
   setAddDocument: (addDocument: AddDocument) => void;
   deleteImage: (imageId: string) => void;
   setImagesTranscribed: (imageIds: string[]) => void;
-  addImagesToDocument: (documentId: string, images: ImageSummary[]) => void;
+  addImagesToDocument: (documentId: string, images: Image[]) => void;
   resetAddImageDocument: () => void;
   updateImage: (imageId: string, properties: Partial<Image>) => void;
   resetAddDocument: () => void;
-  addNewDocument: (document: DocumentSummary) => void;
+  addNewDocument: (document: Document) => void;
 }
 
 export const useDocumentStore = create<DocumentState>((set) => ({

@@ -9,11 +9,8 @@ import {
 } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { AddDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
-import {
-  addDocument as addNewDocumentService,
-  fetchDocumentById,
-} from "@/services/document-service";
-import { Document, DocumentSummary } from "@/types/dashboard";
+import { addDocument as addNewDocumentService } from "@/services/document-service";
+import { Document } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
@@ -77,10 +74,7 @@ export const DocumentModalFooter: FunctionComponent<
   }, [resetAddDocument, setShowAddDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
-    async (
-      selectedImages: Map<string, File>,
-      documentSummary: DocumentSummary,
-    ) => {
+    async (selectedImages: Map<string, File>, document: Document) => {
       try {
         setLoading(true);
 
@@ -88,13 +82,6 @@ export const DocumentModalFooter: FunctionComponent<
         if (!token) return;
 
         // TODO: Avoid this step. When we make a document, the BE should have an option for transcribing it.
-
-        const document: Document | undefined = await fetchDocumentById(
-          token,
-          documentSummary.id,
-        );
-        if (!document) return;
-
         const imagesIds: string[] = document.images
           .map((image) =>
             image.image_name
@@ -176,8 +163,10 @@ export const DocumentModalFooter: FunctionComponent<
 
       if (!token) return;
 
-      const documentAdded: DocumentSummary | undefined =
-        await addNewDocumentService(token, formData);
+      const documentAdded: Document | undefined = await addNewDocumentService(
+        token,
+        formData,
+      );
 
       if (!documentAdded) {
         closeModalAndReset();

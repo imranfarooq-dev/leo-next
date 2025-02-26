@@ -3,16 +3,13 @@ import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Document } from "@/types/dashboard";
-import {
-  DocumentPagination,
-  DocumentSummary,
-} from "@/types/dashboard/document";
+import { DocumentPagination } from "@/types/dashboard/document";
 
 export const addDocument = async (
   session: string,
   data: FormData,
   signal?: AbortSignal,
-): Promise<DocumentSummary | undefined> => {
+): Promise<Document | undefined> => {
   try {
     toast.loading("Creating item...");
     const response: AxiosResponse = await axios.post(
@@ -90,6 +87,8 @@ export const fetchDocumentById = async (
 
     const responseData = response.data;
     toast.success(responseData.message || "Fetched item");
+
+    console.log(responseData.data);
 
     return responseData.data;
   } catch (error) {

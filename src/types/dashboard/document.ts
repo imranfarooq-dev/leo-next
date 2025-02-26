@@ -1,7 +1,7 @@
-import { ImageSummary } from "@/types/dashboard/image";
+import { Image } from "@/types/dashboard/image";
 import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
-export type DocumentSummary = {
+export type Document = {
   id: string;
   user_id: string;
   document_name: string;
@@ -14,19 +14,14 @@ export type DocumentSummary = {
   number_of_images_transcribed: number;
   number_of_images_finalised: number;
   thumbnail_url: string | null;
-};
-
-export type DocumentDetails = {
   archive: string | null;
   box: string | null;
   collection: string | null;
   folder: string | null;
   rights: string | null;
   type: string | null;
-  images: ImageSummary[];
+  images: Image[];
 };
-
-export type Document = DocumentSummary & DocumentDetails;
 
 export type DocumentDetail = {
   document_name: string;
@@ -56,11 +51,11 @@ export type AddDocumentImage = {
   images: File[];
   selectedImages: Map<string, File>;
   modalStage: AddImageDocumentStage;
-  selectedDocument: DocumentSummary | null;
+  selectedDocument: Document | null;
 };
 
 export type DocumentPagination = {
-  documents: DocumentSummary[];
+  documents: Document[];
   currentPage: number;
   totalPages: number;
   totalDocuments: number;

@@ -10,7 +10,7 @@ import {
 import { useAuth } from "@clerk/nextjs";
 import { AddImageDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
 import { addImageToDocument as addImageToDocumentService } from "@/services/image-service";
-import { ImageSummary } from "@/types/dashboard";
+import { Image } from "@/types/dashboard";
 import { transcribeImage } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
@@ -73,7 +73,7 @@ export const AddImageModalFooter: FunctionComponent<
   }, [addImageDocument, resetAddImageDocument, setShowAddImageDocumentModal]);
 
   const handleAddTranscribedImage = useCallback(
-    async (selectedImages: Map<string, File>, images: ImageSummary[]) => {
+    async (selectedImages: Map<string, File>, images: Image[]) => {
       try {
         setLoading(true);
 
@@ -148,8 +148,10 @@ export const AddImageModalFooter: FunctionComponent<
         formData.append("files", file);
       });
 
-      const addedImages: ImageSummary[] | undefined =
-        await addImageToDocumentService(token, formData);
+      const addedImages: Image[] | undefined = await addImageToDocumentService(
+        token,
+        formData,
+      );
 
       if (!addedImages) {
         closeModalAndReset();
