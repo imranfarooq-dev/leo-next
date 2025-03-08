@@ -71,7 +71,7 @@ export const Footer: FunctionComponent<PropsWithChildren<Props>> = () => {
           ) : (
             <Link
               className={classNames(
-                "rounded-lg bg-orange p-3 px-6 text-center text-white hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground lg:flex",
+                "rounded-lg bg-orange p-3 px-6 text-center text-white hover:bg-opacity-90 disabled:cursor-not-allowed disabled:bg-border disabled:text-muted-foreground",
               )}
               href={ROUTES.dashboard}
             >
