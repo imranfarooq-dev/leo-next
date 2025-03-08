@@ -25,6 +25,7 @@ type Props = {
   value: string | null | undefined;
   handleEditMode: (editField: keyof Document | null) => void;
   type?: HTMLInputTypeAttribute;
+  documentData: Document | null;
 };
 
 export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -35,26 +36,22 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
   handleEditMode,
   editField,
   type,
+  documentData,
 }) => {
   const [editValue, setEditValue] = useState<string>("");
 
   const inputRef = useRef<HTMLInputElement>(null);
   const { getToken } = useAuth();
-  const {
-    showDocumentMetadata,
-    documentSummaries,
-    setShowDocumentMetadata,
-    updateDocumentMetadata,
-  } = useDocumentStore();
+  const { documentSummaries, updateDocumentMetadata } = useDocumentStore();
 
   const handleUpdateMeta = useCallback(async () => {
-    if (!editField || !showDocumentMetadata) {
+    if (!editField || !documentData) {
       return;
     }
 
     if (
-      showDocumentMetadata[editField] === editValue ||
-      (showDocumentMetadata[editField] === null && !editValue)
+      documentData[editField] === editValue ||
+      (documentData[editField] === null && !editValue)
     ) {
       handleEditMode(null);
       return;
@@ -72,16 +69,16 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
         return;
       }
 
-      await updateDocument(token, showDocumentMetadata.id, body);
+      await updateDocument(token, documentData.id, body);
 
-      updateDocumentMetadata(showDocumentMetadata.id, {
+      updateDocumentMetadata(documentData.id, {
         [editField]: editValue,
       });
 
       handleEditMode(null);
     } catch (error) {
       handleEditMode(null);
-      setShowDocumentMetadata(null);
+      // setShowDocumentMetadata(null);
       console.error("Failed to update document:", error);
     }
   }, [
@@ -89,7 +86,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
     editValue,
     getToken,
     editField,
-    showDocumentMetadata,
+    documentData,
     handleEditMode,
   ]);
 

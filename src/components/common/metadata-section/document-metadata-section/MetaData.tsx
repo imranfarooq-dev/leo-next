@@ -13,7 +13,9 @@ import { Document } from "@/types/dashboard";
 import { ListSection } from "@/components/common/metadata-section/document-metadata-section/list-section";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
-type Props = {};
+type Props = {
+  isDocument?: boolean;
+};
 
 type DocumentMetaFieldData = {
   title: string;
@@ -23,73 +25,77 @@ type DocumentMetaFieldData = {
   type?: HTMLInputTypeAttribute;
 };
 
-export const MetaData: FunctionComponent<PropsWithChildren<Props>> = () => {
+export const MetaData: FunctionComponent<PropsWithChildren<Props>> = ({
+  isDocument = true,
+}) => {
   const [isEditable, setEditable] = useState<keyof Document | null>(null);
-  const { showDocumentMetadata } = useDocumentStore();
+  const { showDocumentMetadata, currentDocument } = useDocumentStore();
+
+  const documentData = isDocument ? currentDocument : showDocumentMetadata;
 
   const documentMetaFieldData: DocumentMetaFieldData[] = useMemo(
     () => [
       {
         title: "Document",
-        value: showDocumentMetadata?.document_name,
+        value: documentData?.document_name,
         editField: "document_name",
       },
       {
         title: "Creator",
-        value: showDocumentMetadata?.creator_name,
+        value: documentData?.creator_name,
         editField: "creator_name",
       },
       {
         title: "Date",
-        value: showDocumentMetadata?.date,
+        value: documentData?.date,
         placeholder: "YYYY-MM-DD",
         editField: "date",
       },
       {
         title: "Type",
-        value: showDocumentMetadata?.type,
+        value: documentData?.type,
         editField: "type",
       },
       {
         title: "Archive",
-        value: showDocumentMetadata?.archive,
+        value: documentData?.archive,
         editField: "archive",
       },
       {
         title: "Collection",
-        value: showDocumentMetadata?.collection,
+        value: documentData?.collection,
         editField: "collection",
       },
       {
         title: "Box",
-        value: showDocumentMetadata?.box,
+        value: documentData?.box,
         editField: "box",
       },
       {
         title: "Folder",
-        value: showDocumentMetadata?.folder,
+        value: documentData?.folder,
         editField: "folder",
       },
       {
         title: "Identifier",
-        value: showDocumentMetadata?.identifier,
+        value: documentData?.identifier,
         editField: "identifier",
       },
       {
         title: "Rights",
-        value: showDocumentMetadata?.rights,
+        value: documentData?.rights,
         editField: "rights",
       },
       {
         title: "Date added",
-        value: formatDateToCustomString(showDocumentMetadata?.created_at),
+        value: formatDateToCustomString(documentData?.created_at),
       },
       {
         title: "Date modified",
-        value: formatDateToCustomString(showDocumentMetadata?.updated_at) ?? "",
+        value: formatDateToCustomString(documentData?.updated_at) ?? "",
       },
     ],
-    [showDocumentMetadata],
+    [documentData],
   );
 
   const handleEditMode = useCallback(
@@ -103,7 +109,7 @@ export const MetaData: FunctionComponent<PropsWithChildren<Props>> = () => {
 
   return (
     <div className={classNames("mb-3 flex flex-col pr-1.5")}>
-      <ListSection />
+      <ListSection documentData={documentData} />
       {documentMetaFieldData.map((field: DocumentMetaFieldData, index) => (
         <MetaField
           key={index}
@@ -114,6 +120,7 @@ export const MetaData: FunctionComponent<PropsWithChildren<Props>> = () => {
           editField={field.editField}
           handleEditMode={handleEditMode}
           type={field.type}
+          documentData={documentData}
         />
       ))}
     </div>

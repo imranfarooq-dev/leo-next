@@ -32,8 +32,6 @@ export const search = async (
       throw new Error(response.data?.message || "Failed to search");
     }
 
-    console.log(response.data.search);
-
     return response.data.search;
   } catch (error: unknown) {
     handleAxiosError(error);

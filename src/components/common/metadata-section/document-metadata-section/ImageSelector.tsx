@@ -8,20 +8,22 @@ import { useDocumentStore } from "@/stores/useDocumentStore";
 type Props = {
   selectedImageId: string | null;
   handleUpdateSelectedImage: (imageId: string) => void;
+  isDocument?: boolean;
 };
 
 export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
   selectedImageId,
   handleUpdateSelectedImage,
+  isDocument = true,
 }) => {
   const [openListDropdown, setOpenListDropdown] = useState<boolean>(false);
-  const { showDocumentMetadata } = useDocumentStore();
+  const { showDocumentMetadata, currentDocument } = useDocumentStore();
+
+  const documentData = isDocument ? currentDocument : showDocumentMetadata;
 
   const selectedImageInfo = useMemo(() => {
-    return showDocumentMetadata?.images.find(
-      (image) => image.id === selectedImageId,
-    );
-  }, [selectedImageId, showDocumentMetadata?.images]);
+    return documentData?.images.find((image) => image.id === selectedImageId);
+  }, [selectedImageId, documentData?.images]);
 
   return (
     <div className={classNames("flex flex-1 flex-row items-center gap-3 py-1")}>
@@ -60,7 +62,7 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
               className="z-10 max-h-52 min-w-96 space-y-1 overflow-y-auto rounded-lg border bg-white p-1 shadow-2xl focus:outline-none"
               sideOffset={10}
             >
-              {showDocumentMetadata?.images.map((image) => (
+              {documentData?.images.map((image) => (
                 <DropdownMenu.Item
                   key={image.id}
                   onSelect={() => handleUpdateSelectedImage(image.id)}

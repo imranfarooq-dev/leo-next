@@ -24,7 +24,6 @@ export const AddImageModalFooter: FunctionComponent<
 
   const {
     addImageDocument,
-    showDocumentMetadata,
     setAddImageDocument,
     setShowAddImageDocumentModal,
     setImagesTranscribed,
@@ -88,7 +87,7 @@ export const AddImageModalFooter: FunctionComponent<
           .filter((id) => id !== null) as string[];
 
         const token = await getToken();
-        if (!token || !showDocumentMetadata) return;
+        if (!token) return;
 
         const transcribedImageIds: string[] = await transcribeImage(token, {
           imageIds: imagesIds,
@@ -104,12 +103,7 @@ export const AddImageModalFooter: FunctionComponent<
         setLoading(false);
       }
     },
-    [
-      setImagesTranscribed,
-      fetchSubscriptionData,
-      getToken,
-      showDocumentMetadata,
-    ],
+    [setImagesTranscribed, fetchSubscriptionData, getToken],
   );
 
   const handleAddImage = useCallback(async () => {

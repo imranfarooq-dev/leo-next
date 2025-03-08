@@ -21,13 +21,20 @@ const OpenseaViewer = dynamic(
 type Props = {};
 
 export const ImageViewer: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const { selectedImage } = useDocumentStore();
+  const { selectedImageId, currentDocument } = useDocumentStore();
   const viewerRef = useRef<Viewer | null>(null);
 
-  const imageUrl: string = useMemo(
-    () => (selectedImage ? selectedImage.image_url : ""),
-    [selectedImage],
-  );
+  const imageUrl: string = useMemo(() => {
+    if (!currentDocument?.images || !selectedImageId) return "";
+    const selectedImage = currentDocument.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    return selectedImage &&
+      "image_url" in selectedImage &&
+      selectedImage.image_url
+      ? selectedImage.image_url
+      : "";
+  }, [selectedImageId, currentDocument]);
 
   return (
     <div className={classNames("flex flex-1 flex-col bg-muted-accent")}>

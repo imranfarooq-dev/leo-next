@@ -14,7 +14,7 @@ import {
   fetchDocumentLists,
   updateDocumentLists,
 } from "@/services/lists-documents-service";
-import { List, ListTree } from "@/types/dashboard";
+import { List, ListTree, Document } from "@/types/dashboard";
 import { ListChip } from "@/components/common/metadata-section/document-metadata-section/list-section/ListChip";
 import { ListPlaceholder } from "@/components/common/metadata-section/document-metadata-section/list-section/ListPlaceholder";
 import ChevronDown from "@/assets/icon/chevron-down.svg";
@@ -22,9 +22,14 @@ import Image from "next/image";
 import { DropdownListItem } from "@/components/common/metadata-section/document-metadata-section/list-section/DropdownListItem";
 import { useListStore } from "@/stores/useListStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-type Props = {};
 
-export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
+type Props = {
+  documentData: Document | null;
+};
+
+export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
+  documentData,
+}) => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [openListDropdown, setOpenListDropdown] = useState<boolean>(false);
   const [documentLists, setDocumentLists] = useState<string[]>([]);
@@ -33,7 +38,6 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
     [key: string]: { checked: boolean; list: ListTree };
   }>({});
 
-  const { showDocumentMetadata } = useDocumentStore();
   const { lists } = useListStore();
   const { getToken } = useAuth();
 
@@ -79,11 +83,11 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         });
 
         setSelectedList(tempSelectedList);
+        setLoading(false);
       } catch (error) {
         console.error(error);
       } finally {
         previousListRef.current = document_id;
-        setLoading(false);
       }
     },
     [getToken],
@@ -94,7 +98,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
       setEditState(false);
 
       const token = await getToken();
-      if (!token || !showDocumentMetadata) return;
+      if (!token || !documentData) return;
 
       const selectedListIds = new Set(
         Object.values(selectedList)
@@ -114,7 +118,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
       if (!addListIds.length && !removeListIds.length) return;
 
       await updateDocumentLists(
-        showDocumentMetadata.id,
+        documentData.id,
         {
           add_list_ids: addListIds,
           remove_list_ids: removeListIds,
@@ -138,7 +142,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
     } catch (error) {
       console.error(error);
     }
-  }, [documentLists, getToken, selectedList, showDocumentMetadata]);
+  }, [documentLists, getToken, selectedList, documentData]);
 
   const handleRemoveSelectedList = useCallback(
     (id: string) => {
@@ -168,12 +172,12 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
 
   useEffect(() => {
-    if (!showDocumentMetadata) return;
+    if (!documentData) return;
     const abortController = new AbortController();
-    handleFetchDocumentLists(showDocumentMetadata.id, abortController.signal);
+    handleFetchDocumentLists(documentData.id, abortController.signal);
 
     return () => abortController.abort();
-  }, [handleFetchDocumentLists, showDocumentMetadata]);
+  }, [handleFetchDocumentLists, documentData]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -205,7 +209,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
       </p>
       {isLoading && (
         <p className={classNames("px-3 py-1 text-sm text-muted-secondary")}>
-          Loading Lists ...
+          Loading lists ...
         </p>
       )}
       {!isLoading && !isEditState && (

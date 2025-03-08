@@ -27,7 +27,7 @@ import { Image } from "@/types/dashboard";
 import { updateImageOrder } from "@/services/image-service";
 import { useAuth } from "@clerk/nextjs";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { useDocumentStore } from "@/stores/useDocumentStore";
+import { Document } from "@/types/dashboard";
 
 type Props = {
   openConfirmationModal: (
@@ -35,18 +35,19 @@ type Props = {
     id: string,
   ) => void;
   closeConfirmationModal: () => void;
+  documentData: Document;
 };
 
 export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   openConfirmationModal,
   closeConfirmationModal,
+  documentData,
 }) => {
-  const { showDocumentMetadata } = useDocumentStore();
   const { getToken } = useAuth();
 
   // Don't assume the images are sorted by order
   const [currentItems, setCurrentItems] = useState<Image[]>(
-    showDocumentMetadata?.images.sort((a, b) => a.order - b.order) ?? [],
+    documentData?.images.sort((a, b) => a.order - b.order) ?? [],
   );
   const [draggingItemId, setDraggingItemId] = useState<UniqueIdentifier | null>(
     null,
@@ -84,25 +85,25 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         const token = await getToken();
         if (!token) return;
 
-        if (!showDocumentMetadata) return;
-        const documentId: string | undefined = showDocumentMetadata?.id;
+        if (!documentData) return;
+        const documentId: string | undefined = documentData?.id;
         if (!documentId) return;
 
         await updateImageOrder(token, documentId, { updates: newImageOrder });
       } catch (error) {
-        setCurrentItems(showDocumentMetadata?.images ?? []);
+        setCurrentItems(documentData?.images ?? []);
       } finally {
         setDraggingItemId(null);
       }
     },
-    [currentItems, showDocumentMetadata],
+    [currentItems, documentData],
   );
 
   useEffect(() => {
-    if (!showDocumentMetadata) return;
+    if (!documentData) return;
 
-    setCurrentItems(showDocumentMetadata.images);
-  }, [showDocumentMetadata?.images]);
+    setCurrentItems(documentData.images);
+  }, [documentData?.images]);
 
   return (
     <div
@@ -126,6 +127,7 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
               draggingItemId={draggingItemId}
               openConfirmationModal={openConfirmationModal}
               closeConfirmationModal={closeConfirmationModal}
+              documentData={documentData}
             />
           ))}
         </SortableContext>

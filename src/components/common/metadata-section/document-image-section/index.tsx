@@ -15,7 +15,13 @@ import { deleteImage as deleteImageService } from "@/services/image-service";
 import { SortableImageList } from "@/components/common/metadata-section/document-image-section/SortableImageList";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
-export const DocumentImageSection: FunctionComponent = () => {
+type Props = {
+  isDocument: boolean;
+};
+
+export const DocumentImageSection: FunctionComponent<Props> = ({
+  isDocument,
+}) => {
   const [isConfirmationModalOpen, setConfirmationModalOpen] = useState<
     string | null
   >(null);
@@ -26,21 +32,24 @@ export const DocumentImageSection: FunctionComponent = () => {
     showDocumentMetadata,
     addImageDocument,
     deleteImage,
+    currentDocument,
   } = useDocumentStore();
+
+  const documentData = isDocument ? currentDocument : showDocumentMetadata;
 
   const openAddImageModal = useCallback(() => {
     if (!addImageDocument) return;
-    if (!showDocumentMetadata) return;
+    if (!documentData) return;
 
     setAddImageDocument({
       ...addImageDocument,
-      selectedDocument: showDocumentMetadata,
+      selectedDocument: documentData,
     });
     setShowAddImageDocumentModal(true);
   }, [
     setAddImageDocument,
     setShowAddImageDocumentModal,
-    showDocumentMetadata,
+    documentData,
     addImageDocument,
   ]);
 
@@ -63,7 +72,7 @@ export const DocumentImageSection: FunctionComponent = () => {
   );
 
   const handleImageDelete = useCallback(async () => {
-    if (!isConfirmationModalOpen || !showDocumentMetadata) return;
+    if (!isConfirmationModalOpen || !documentData) return;
 
     const token = await getToken();
 
@@ -84,7 +93,7 @@ export const DocumentImageSection: FunctionComponent = () => {
     deleteImage,
     getToken,
     isConfirmationModalOpen,
-    showDocumentMetadata,
+    documentData,
   ]);
 
   return (
@@ -109,7 +118,7 @@ export const DocumentImageSection: FunctionComponent = () => {
               "rounded bg-light-secondary px-2 py-0.5 text-sm text-muted-subtle",
             )}
           >
-            {showDocumentMetadata?.images?.length}
+            {documentData?.images?.length}
           </p>
         </div>
         <Button
@@ -125,10 +134,13 @@ export const DocumentImageSection: FunctionComponent = () => {
           />
         </Button>
       </div>
-      <SortableImageList
-        openConfirmationModal={openConfirmationModal}
-        closeConfirmationModal={closeConfirmationModal}
-      />
+      {documentData?.images?.length && documentData?.images?.length > 0 && (
+        <SortableImageList
+          openConfirmationModal={openConfirmationModal}
+          closeConfirmationModal={closeConfirmationModal}
+          documentData={documentData}
+        />
+      )}
       <ConfirmationModal
         heading={"Are you sure you want to delete this image?"}
         description={

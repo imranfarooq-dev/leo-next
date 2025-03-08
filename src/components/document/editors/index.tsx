@@ -47,8 +47,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     transcriptionFailed: false,
   });
 
-  const { selectedImage, showDocumentMetadata, updateImage } =
-    useDocumentStore();
+  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
+
+  const selectedImage = useMemo(() => {
+    if (!currentDocument?.images || !selectedImageId) return null;
+    return currentDocument.images.find((image) => image.id === selectedImageId);
+  }, [selectedImageId, currentDocument]);
 
   const { editorMode } = useEditorStore();
   const {
@@ -88,8 +92,10 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
   // Update loading state when image changes or has IN_PROGRESS status
   useEffect(() => {
     if (
+      selectedImage &&
+      "transcription_job_status" in selectedImage &&
       selectedImage?.transcription_job_status ===
-      TranscriptionJobStatus.InProgress
+        TranscriptionJobStatus.InProgress
     ) {
       setLoading(true);
     }
@@ -106,11 +112,11 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       const token = await getToken();
 
-      if (!token || !selectedImage || !showDocumentMetadata) {
+      if (!token || !selectedImage || !currentDocument) {
         throw new Error("Missing required data");
       }
 
-      const imageId = selectedImage?.id;
+      const imageId = selectedImage.id;
       const transcribedImageIds: string[] = await transcribeImage(token, {
         imageIds: [imageId],
       });
@@ -146,7 +152,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     fetchSubscriptionData,
     getToken,
     selectedImage,
-    showDocumentMetadata,
+    currentDocument,
     updateImage,
   ]);
 
@@ -160,12 +166,20 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       return;
     }
 
-    if (selectedImage?.ai_transcription_text) {
+    if (
+      selectedImage &&
+      "ai_transcription_text" in selectedImage &&
+      selectedImage.ai_transcription_text
+    ) {
       toggleModal("alreadyTranscribed");
       return;
     }
 
-    if (selectedImage?.current_transcription_text) {
+    if (
+      selectedImage &&
+      "current_transcription_text" in selectedImage &&
+      selectedImage.current_transcription_text
+    ) {
       toggleModal("loseManualTranscribe");
       return;
     }
@@ -259,7 +273,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       {modalStates.transcriptionFailed && (
         <ConfirmationModal
           heading={"Transcription failed"}
-          description={"You haven’t been charged a credit"}
+          description={"You haven't been charged a credit"}
           primaryButton={{
             label: "Got it",
             buttonVariant: "default",

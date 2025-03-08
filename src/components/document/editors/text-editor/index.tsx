@@ -64,8 +64,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleUpdateEditorRef =
     useRef<(editor: Editor | null) => Promise<void>>();
   const { editorMode, setEditorMode } = useEditorStore();
-  const { selectedImage, showDocumentMetadata, updateImage } =
-    useDocumentStore();
+  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
 
   const { getToken } = useAuth();
 
@@ -127,7 +126,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   });
 
   const checkUnsavedChanged = useCallback(() => {
-    if (!editor || !selectedImage) return;
+    if (!editor || !selectedImageId) return;
+    const selectedImage: ImageType | undefined = currentDocument?.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    if (!selectedImage) return;
 
     const { notes_text, current_transcription_text, ai_transcription_text } =
       selectedImage;
@@ -141,11 +144,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       (isTranscribe && htmlContent !== savedTranscription) ||
       (isNote && htmlContent !== savedNotes)
     );
-  }, [editor, isNote, isTranscribe, selectedImage]);
+  }, [editor, isNote, isTranscribe, selectedImageId, currentDocument]);
 
   handleUpdateEditorRef.current = useCallback(
     async (editor: Editor | null) => {
-      if (!editor || !selectedImage || !showDocumentMetadata) return;
+      if (!editor || !selectedImageId || !currentDocument) return;
 
       const unsavedChanges = checkUnsavedChanged();
       if (!unsavedChanges) return;
@@ -171,7 +174,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         if (isTranscribe) {
           await updateTranscription(
             token,
-            selectedImage.id,
+            selectedImageId,
             {
               current_transcription_text: htmlTranscription,
             },
@@ -180,7 +183,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         } else {
           await updateNote(
             token,
-            selectedImage.id,
+            selectedImageId,
             {
               notes_text: htmlTranscription,
             },
@@ -189,7 +192,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         }
 
         updateImage(
-          selectedImage.id,
+          selectedImageId,
           isTranscribe
             ? {
                 current_transcription_text: htmlTranscription,
@@ -208,8 +211,8 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       checkUnsavedChanged,
       getToken,
       isTranscribe,
-      selectedImage,
-      showDocumentMetadata,
+      selectedImageId,
+      currentDocument,
       updateImage,
     ],
   );
@@ -300,7 +303,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   }, [handleBeforeUnload]);
 
   useEffect(() => {
-    if (!selectedImage || !editor) return;
+    if (!selectedImageId || !editor) return;
+    const selectedImage: ImageType | undefined = currentDocument?.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    if (!selectedImage) return;
 
     if (isNote && selectedImage.notes_text) {
       editor.commands.setContent(selectedImage.notes_text);
@@ -313,14 +320,21 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
       // Set current_transcription_text if both are available, otherwise fallback to ai_transcription_text or current_transcription_text
       editor.commands.setContent(
-        current_transcription_text ?? ai_transcription_text,
+        current_transcription_text ?? ai_transcription_text ?? "",
       );
       return;
     }
 
     // Fallback
     editor.commands.setContent("");
-  }, [editor, editorMode, isNote, isTranscribe, selectedImage]);
+  }, [
+    editor,
+    editorMode,
+    isNote,
+    isTranscribe,
+    selectedImageId,
+    currentDocument,
+  ]);
 
   return (
     <div className={classNames("flex flex-1 flex-col overflow-hidden")}>

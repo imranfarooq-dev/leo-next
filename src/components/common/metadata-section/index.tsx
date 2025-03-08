@@ -23,7 +23,7 @@ export const MetaDataSection: FunctionComponent<PropsWithChildren<Props>> = ({
       )}
     >
       <DocumentMetaDataSection isDocument={isDocument} />
-      <DocumentImageSection />
+      <DocumentImageSection isDocument={isDocument} />
     </div>
   );
 };

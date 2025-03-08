@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useState,
+  useMemo,
 } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { TranscriptionStatus } from "@/shared/constants";
@@ -36,12 +37,16 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const { getToken } = useAuth();
 
-  const { selectedImage, showDocumentMetadata, updateImage } =
-    useDocumentStore();
+  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
+
+  const selectedImage = useMemo(() => {
+    if (!currentDocument?.images || !selectedImageId) return null;
+    return currentDocument.images.find((image) => image.id === selectedImageId);
+  }, [selectedImageId, currentDocument]);
 
   const handleUpdateStatus = useCallback(
     async (status: TranscriptionStatus) => {
-      if (!editor || !selectedImage || !showDocumentMetadata) return;
+      if (!editor || !selectedImage || !currentDocument) return;
 
       const token = await getToken();
       if (!token) return;
@@ -54,7 +59,7 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
 
       updateImage(selectedImage.id, { transcription_status: status });
     },
-    [editor, selectedImage, showDocumentMetadata, getToken, updateImage],
+    [editor, selectedImage, currentDocument, getToken, updateImage],
   );
 
   useEffect(() => {

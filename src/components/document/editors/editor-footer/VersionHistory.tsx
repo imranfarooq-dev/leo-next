@@ -17,6 +17,7 @@ import { ConfirmationModal } from "@/components/common/modal/confirmation-modal"
 import { updateTranscription } from "@/services/transcription-service";
 import { useAuth } from "@clerk/nextjs";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { Image as ImageType } from "@/types/dashboard";
 
 type Props = {};
 
@@ -26,17 +27,22 @@ export const VersionHistory: FunctionComponent<
   const [isLoading, setLoading] = useState<boolean>(false);
   const [openConfirmRestoreModal, setConfirmRestoreModal] =
     useState<boolean>(false);
-  const { selectedImage, showDocumentMetadata, updateImage } =
-    useDocumentStore();
+  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
 
   const { getToken } = useAuth();
 
-  const showRestore = useMemo(
-    () =>
+  const showRestore = useMemo(() => {
+    if (!currentDocument?.images || !selectedImageId) return false;
+    const selectedImage: ImageType | undefined = currentDocument.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    if (!selectedImage) return false;
+
+    return (
       !!selectedImage?.transcription_id &&
-      !!selectedImage?.ai_transcription_text,
-    [selectedImage],
-  );
+      !!selectedImage?.ai_transcription_text
+    );
+  }, [selectedImageId, currentDocument]);
 
   const toggleConfirmationModal = useCallback(() => {
     setConfirmRestoreModal((prev) => !prev);
@@ -47,7 +53,11 @@ export const VersionHistory: FunctionComponent<
       setLoading(true);
       const token = await getToken();
 
-      if (!token || !selectedImage || !showDocumentMetadata) return;
+      if (!token || !selectedImageId || !currentDocument) return;
+      const selectedImage: ImageType | undefined = currentDocument.images.find(
+        (image) => image.id === selectedImageId,
+      );
+      if (!selectedImage) return;
 
       await updateTranscription(token, selectedImage.id, {
         current_transcription_text: null,
@@ -64,11 +74,16 @@ export const VersionHistory: FunctionComponent<
     }
   }, [
     getToken,
-    selectedImage,
-    showDocumentMetadata,
+    selectedImageId,
+    currentDocument,
     toggleConfirmationModal,
     updateImage,
   ]);
+
+  const selectedImage = useMemo(() => {
+    if (!currentDocument?.images || !selectedImageId) return null;
+    return currentDocument.images.find((image) => image.id === selectedImageId);
+  }, [selectedImageId, currentDocument]);
 
   return (
     <div>

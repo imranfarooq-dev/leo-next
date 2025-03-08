@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { updateImage as updateImageService } from "@/services/image-service";
 import { Image as ImageType } from "@/types/dashboard/image";
+import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
 type MenuItem = {
@@ -52,6 +53,7 @@ type Props = {
     id: string,
   ) => void;
   closeConfirmationModal: () => void;
+  documentData: Document;
 };
 
 export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -59,12 +61,13 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   draggingItemId,
   openConfirmationModal,
   closeConfirmationModal,
+  documentData,
 }) => {
   const [openRenameModal, setRenameModal] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
 
-  const { showDocumentMetadata, selectedImage, setSelectedImage, updateImage } =
+  const { selectedImageId, setSelectedImageId, updateImage } =
     useDocumentStore();
   const router = useRouter();
 
@@ -75,10 +78,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     [draggingItemId, image.id],
   );
 
-  const showNotesIcon = useMemo(
-    () => !!image.notes_text?.length,
-    [image.notes_text],
-  );
+  const showNotesIcon = useMemo(() => image.note_exists, [image.note_exists]);
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: image.id });
@@ -86,26 +86,22 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const redirectTranscription = useCallback(
     (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
       event.stopPropagation();
-      setSelectedImage(image);
-      router.push(
-        `${ROUTES.document}/${showDocumentMetadata?.id}?imageId=${id}`,
-      );
+      setSelectedImageId(image.id.toString());
+      router.push(`${ROUTES.document}/${documentData?.id}?imageId=${id}`);
       closeConfirmationModal();
     },
     [
       closeConfirmationModal,
       image,
       router,
-      showDocumentMetadata?.id,
-      setSelectedImage,
+      documentData?.id,
+      setSelectedImageId,
     ],
   );
 
   const handleSelectImage = useCallback(() => {
-    router.push(
-      `${ROUTES.document}/${showDocumentMetadata?.id}?imageId=${image.id}`,
-    );
-  }, [image, router, showDocumentMetadata?.id]);
+    router.push(`${ROUTES.document}/${documentData?.id}?imageId=${image.id}`);
+  }, [image, router, documentData?.id]);
 
   const handleExport = useCallback(
     async (
@@ -114,16 +110,16 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     ) => {
       event.stopPropagation();
       const token = await getToken();
-      if (!showDocumentMetadata || !token) return;
+      if (!documentData || !token) return;
 
-      const image: ImageType | undefined = showDocumentMetadata.images.find(
+      const image: ImageType | undefined = documentData.images.find(
         (image) => image.id === id,
       );
 
       if (!image) return;
 
       const response = await handleExportImage(token, image.id);
-      const fileName = showDocumentMetadata.document_name;
+      const fileName = documentData.document_name;
 
       if (!response) return;
 
@@ -131,7 +127,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
       downloadZipFromResponse(blob, fileName);
     },
-    [getToken, showDocumentMetadata],
+    [getToken, documentData],
   );
 
   const handleOpenRenameModal = useCallback(
@@ -157,7 +153,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     try {
       setLoading(true);
       const token = await getToken();
-      if (!token || !openRenameModal || !showDocumentMetadata) return;
+      if (!token || !openRenameModal || !documentData) return;
 
       await updateImageService(token, openRenameModal, {
         image_name: name,
@@ -175,7 +171,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     handleCloseRenameModal,
     name,
     openRenameModal,
-    showDocumentMetadata,
+    documentData,
     updateImage,
   ]);
 
@@ -224,7 +220,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       <div
         className={classNames(
           "group box-border flex flex-row items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 transition",
-          (isDragging || selectedImage?.id === image.id) &&
+          (isDragging || selectedImageId === image.id.toString()) &&
             "border border-primary !bg-light-foreground shadow-2xl shadow-light-foreground",
           draggingItemId === null &&
             "hover:cursor-pointer hover:border-primary hover:!bg-light-foreground hover:shadow-2xl hover:shadow-light-foreground",

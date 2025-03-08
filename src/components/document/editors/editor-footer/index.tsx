@@ -14,7 +14,7 @@ import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { useAuth } from "@clerk/nextjs";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-
+import { Image as ImageType } from "@/types/dashboard";
 type Props = {
   isLoading: boolean;
   handleTranscribe: () => void;
@@ -24,30 +24,35 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
   isLoading,
   handleTranscribe,
 }) => {
-  const { selectedImage, showDocumentMetadata } = useDocumentStore();
+  const { selectedImageId, currentDocument } = useDocumentStore();
 
   const { getToken } = useAuth();
 
   const isDisabled = useMemo(() => {
+    const selectedImage: ImageType | undefined = currentDocument?.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    if (!selectedImage) return false;
+
     return !(
       selectedImage?.transcription_id || selectedImage?.ai_transcription_text
     );
-  }, [selectedImage]);
+  }, [selectedImageId, currentDocument]);
 
   const handleExportClick = useCallback(async () => {
-    if (!selectedImage || !showDocumentMetadata) return;
+    if (!selectedImageId || !currentDocument) return;
     const token = await getToken();
 
     if (!token) return;
 
-    const response = await handleExportImage(token, selectedImage.id);
+    const response = await handleExportImage(token, selectedImageId);
 
     if (!response) return;
-    const fileName = showDocumentMetadata.document_name;
+    const fileName = currentDocument.document_name;
     const blob = new Blob([response.data], { type: "application/zip" });
 
     downloadZipFromResponse(blob, fileName);
-  }, [getToken, selectedImage, showDocumentMetadata]);
+  }, [getToken, selectedImageId, currentDocument]);
 
   return (
     <div className={classNames("flex justify-between pt-6")}>

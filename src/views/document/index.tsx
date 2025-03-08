@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useState,
 } from "react";
 import classNames from "classnames";
 import { useAuth } from "@clerk/nextjs";
@@ -21,50 +22,75 @@ type Props = {};
 export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { getToken } = useAuth();
   const router = useRouter();
+  const [isInitialLoading, setIsInitialLoading] = useState(false);
   const {
-    showDocumentMetadata,
-    setShowDocumentMetadata,
-    setSelectedImage,
-    selectedImage,
+    currentDocument,
+    setCurrentDocument,
+    setSelectedImageId,
+    selectedImageId,
   } = useDocumentStore();
   const { documentId, imageId } = useMemo(() => router.query, [router.query]);
 
   const getDocumentById = useCallback(
     async (documentId: string, signal: AbortSignal) => {
-      const token = await getToken();
-      if (!token) return;
-
-      let document: Document | undefined;
-      if (showDocumentMetadata?.id !== documentId) {
-        document = await fetchDocumentById(token, documentId, signal);
-        if (!document) return;
-        setShowDocumentMetadata(document);
-      } else {
-        document = showDocumentMetadata;
-      }
-
-      if (document?.images && document?.images.length) {
-        const image = imageId
-          ? document.images.find((image) => image.id.toString() === imageId)
-          : document.images[0];
-
-        if (image && image.id !== selectedImage?.id) {
-          setSelectedImage(image);
+      try {
+        if (!currentDocument) {
+          setIsInitialLoading(true);
         }
-      } else {
-        toast.info("No images in this document");
+
+        const token = await getToken();
+        if (!token) {
+          console.error("No auth token available");
+          return;
+        }
+
+        let document: Document | undefined;
+
+        if (currentDocument?.id !== documentId) {
+          document = await fetchDocumentById(token, documentId, signal);
+          if (!document) {
+            console.error("Failed to fetch document");
+            return;
+          }
+          setCurrentDocument(document);
+        } else {
+          document = currentDocument;
+        }
+
+        if (document?.images && document?.images.length) {
+          const image = imageId
+            ? document.images.find((image) => image.id.toString() === imageId)
+            : document.images[0];
+
+          if (image && image.id.toString() !== selectedImageId) {
+            setSelectedImageId(image.id.toString());
+          }
+        } else {
+          toast.info("No images in this document");
+        }
+      } catch (error) {
+        console.error("Error fetching document:", error);
+        toast.error("Failed to load document");
+      } finally {
+        setIsInitialLoading(false);
       }
     },
-    [getToken, setSelectedImage, setShowDocumentMetadata, imageId],
+    [
+      getToken,
+      setSelectedImageId,
+      setCurrentDocument,
+      imageId,
+      currentDocument,
+    ],
   );
 
-  // Clear selected image and document metadata when component unmounts or documentId changes
+  // Clear selected image and document metadata when component unmounts
   useEffect(() => {
     return () => {
-      setSelectedImage(null);
-      setShowDocumentMetadata(null);
+      setSelectedImageId(null);
+      setCurrentDocument(null);
     };
-  }, [documentId, setSelectedImage, setShowDocumentMetadata]);
+  }, []);
 
   useEffect(() => {
     if (!documentId) return;
@@ -77,8 +103,16 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
     };
   }, [documentId, getDocumentById]);
 
+  if (isInitialLoading) {
+    return (
+      <div className={classNames("flex flex-1 items-center justify-center")}>
+        <div className="h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
   return (
-    showDocumentMetadata && (
+    currentDocument && (
       <div className={classNames("flex flex-1 overflow-y-auto")}>
         <ResizableMetaDataSection position={"left"} />
         <ImageViewer />

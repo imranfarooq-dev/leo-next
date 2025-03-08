@@ -62,8 +62,8 @@ export const DocumentMetaDataSection: FunctionComponent<
         }}
         className={classNames("flex flex-col overflow-hidden overflow-y-auto")}
       >
-        <MetaData />
-        <ImageMetaDataSection />
+        <MetaData isDocument={isDocument} />
+        <ImageMetaDataSection isDocument={isDocument} />
       </div>
       {/*Vertical Resizable Button*/}
       <div

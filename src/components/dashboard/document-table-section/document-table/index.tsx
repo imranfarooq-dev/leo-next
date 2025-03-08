@@ -193,15 +193,13 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleRowClick = useCallback(
     async (document: Document) => {
-      console.log(document);
-
       if (showDocumentMetadata?.id !== document.id) {
         setShowDocumentMetadata(document);
         return;
       }
 
       setSelectedImageId(document.images[0]?.id ?? null);
-      router.push(`${ROUTES.document}/${showDocumentMetadata?.id}`);
+      router.push(`${ROUTES.document}/${document.id}`);
     },
     [setShowDocumentMetadata, setSelectedImageId, router, showDocumentMetadata],
   );

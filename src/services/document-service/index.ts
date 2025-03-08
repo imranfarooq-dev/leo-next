@@ -88,8 +88,6 @@ export const fetchDocumentById = async (
     const responseData = response.data;
     toast.success(responseData.message || "Fetched item");
 
-    console.log(responseData.data);
-
     return responseData.data;
   } catch (error) {
     handleAxiosError(error);
