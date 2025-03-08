@@ -3,6 +3,7 @@ import {
   PropsWithChildren,
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import classNames from "classnames";
@@ -19,7 +20,7 @@ import { useTableStore } from "@/stores/useTableStore";
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
   const [isLoading, setLoading] = useState<boolean>(false);
-
+  const isInitialMount = useRef(true);
   const { documentSummaries, setDocumentSummaries } = useDocumentStore();
 
   const { pagination, setDocumentCount } = useTableStore();
@@ -69,6 +70,11 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   );
 
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
     const abortController = new AbortController();
     getDocuments(abortController.signal);
 

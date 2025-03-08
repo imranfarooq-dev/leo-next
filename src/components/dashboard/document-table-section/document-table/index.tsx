@@ -178,7 +178,6 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
   } = useTableStore();
 
   const router = useRouter();
-  const { getToken } = useAuth();
 
   const handleRowSelection: OnChangeFn<RowSelectionState> = useCallback(
     (updaterOrValue) => {
@@ -194,6 +193,8 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleRowClick = useCallback(
     async (document: Document) => {
+      console.log(document);
+
       if (showDocumentMetadata?.id !== document.id) {
         setShowDocumentMetadata(document);
         return;

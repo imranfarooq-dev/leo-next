@@ -58,6 +58,14 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
     [getToken, setSelectedImage, setShowDocumentMetadata, imageId],
   );
 
+  // Clear selected image and document metadata when component unmounts or documentId changes
+  useEffect(() => {
+    return () => {
+      setSelectedImage(null);
+      setShowDocumentMetadata(null);
+    };
+  }, [documentId, setSelectedImage, setShowDocumentMetadata]);
+
   useEffect(() => {
     if (!documentId) return;
     const abortController = new AbortController();
