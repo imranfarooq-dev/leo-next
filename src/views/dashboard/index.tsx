@@ -3,8 +3,8 @@ import {
   PropsWithChildren,
   useCallback,
   useEffect,
-  useRef,
   useState,
+  useRef,
 } from "react";
 import classNames from "classnames";
 import { useAuth } from "@clerk/nextjs";
@@ -19,19 +19,57 @@ import { useTableStore } from "@/stores/useTableStore";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
-  const [isLoading, setLoading] = useState<boolean>(false);
-  const isInitialMount = useRef(true);
-  const { documentSummaries, setDocumentSummaries } = useDocumentStore();
-
+  const [isLoading, setLoading] = useState<boolean>(true);
+  const [initialLoadComplete, setInitialLoadComplete] =
+    useState<boolean>(false);
+  const documentSummaries = useDocumentStore(
+    (state) => state.documentSummaries,
+  );
+  const setDocumentSummaries = useDocumentStore(
+    (state) => state.setDocumentSummaries,
+  );
   const { pagination, setDocumentCount } = useTableStore();
   const { selectedList } = useListStore();
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-  const getDocuments = useCallback(
-    async (signal: AbortSignal) => {
+  // Track previous values to detect changes
+  const prevDepsRef = useRef({
+    pageIndex: pagination.pageIndex,
+    pageSize: pagination.pageSize,
+    selectedListId: selectedList?.id,
+  });
+
+  useEffect(() => {
+    const changes = {
+      pageIndex: prevDepsRef.current.pageIndex !== pagination.pageIndex,
+      pageSize: prevDepsRef.current.pageSize !== pagination.pageSize,
+      selectedList: prevDepsRef.current.selectedListId !== selectedList?.id,
+    };
+
+    // Update previous values
+    prevDepsRef.current = {
+      pageIndex: pagination.pageIndex,
+      pageSize: pagination.pageSize,
+      selectedListId: selectedList?.id,
+    };
+
+    const fetchData = async () => {
+      // Clean up previous request if it exists
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
       setLoading(true);
+      abortControllerRef.current = new AbortController();
+      const { signal } = abortControllerRef.current;
+
       try {
         const token = await getToken();
-        if (!token) return;
+        if (!token) {
+          setLoading(false);
+          setInitialLoadComplete(true);
+          return;
+        }
 
         const response = selectedList
           ? await fetchDocumentByList(
@@ -45,43 +83,44 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
             )
           : await fetchDocuments(
               token,
-              { page: pagination.pageIndex, limit: pagination.pageSize },
+              {
+                page: pagination.pageIndex,
+                limit: pagination.pageSize,
+              },
               signal,
             );
 
-        if (response) {
+        if (!signal.aborted) {
           setDocumentSummaries(response.documents);
           setDocumentCount(response.totalDocuments);
         }
       } catch (error) {
-        console.error(error);
+        if (!signal.aborted) {
+          console.error("Fetch error:", error);
+        }
       } finally {
-        setLoading(false);
+        if (!signal.aborted) {
+          setLoading(false);
+          setInitialLoadComplete(true);
+        }
       }
-    },
-    [
-      getToken,
-      pagination.pageIndex,
-      pagination.pageSize,
-      selectedList,
-      setDocumentSummaries,
-      setDocumentCount,
-    ],
-  );
+    };
 
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-
-    const abortController = new AbortController();
-    getDocuments(abortController.signal);
+    fetchData();
 
     return () => {
-      abortController.abort();
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
-  }, [getDocuments]);
+  }, [
+    getToken,
+    pagination.pageIndex,
+    pagination.pageSize,
+    selectedList,
+    setDocumentSummaries,
+    setDocumentCount,
+  ]);
 
   return (
     <div
@@ -89,9 +128,14 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
         "flex h-[calc(100vh-95px)] flex-col items-center justify-center overflow-hidden",
       )}
     >
-      {isLoading && <DocumentsLoader />}
-      {!!documentSummaries.length && !isLoading && <DocumentTableSection />}
-      {!documentSummaries.length && !isLoading && <NoDocument />}
+      {isLoading ? (
+        <DocumentsLoader />
+      ) : (
+        <>
+          {!!documentSummaries.length && <DocumentTableSection />}
+          {!documentSummaries.length && initialLoadComplete && <NoDocument />}
+        </>
+      )}
     </div>
   );
 };
