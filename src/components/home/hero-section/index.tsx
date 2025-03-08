@@ -38,7 +38,7 @@ export const HeroSection: FunctionComponent<PropsWithChildren<Props>> = () => {
             Decipher your archive
           </p>
           <p className={classNames("text-xl leading-7 text-light")}>
-            Transcribe, organize, and store your documents with the power of AI
+            Store, organize, and transcribe your documents with the power of AI
           </p>
           <Button
             onClick={handleGetStartedClick}
@@ -62,6 +62,7 @@ export const HeroSection: FunctionComponent<PropsWithChildren<Props>> = () => {
           src={HeroImage}
           alt={"hero-image"}
           className={classNames("mt-10 w-full md:mt-14 md:max-w-5xl")}
+          priority
         />
       </div>
     </div>

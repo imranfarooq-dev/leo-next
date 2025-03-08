@@ -5,6 +5,8 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
+  useState,
 } from "react";
 import classNames from "classnames";
 import Image from "next/image";
@@ -20,6 +22,8 @@ import { useSearchStore } from "@/stores/useSearchStore";
 type Props = {};
 
 export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const { getToken } = useAuth();
   const router = useRouter();
 
@@ -42,14 +46,16 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   );
   const showDropdown = useMemo(
     () =>
-      isLoading ||
-      (searchValue &&
-        (resultsDocumentAndList.length +
-          resultsTranscript.length +
-          resultsNote.length >
-          0 ||
-          !isLoading)),
+      isDropdownVisible &&
+      (isLoading ||
+        (searchValue &&
+          (resultsDocumentAndList.length +
+            resultsTranscript.length +
+            resultsNote.length >
+            0 ||
+            !isLoading))),
     [
+      isDropdownVisible,
       isLoading,
       searchValue,
       resultsDocumentAndList.length,
@@ -118,6 +124,7 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
     (event: ChangeEvent<HTMLInputElement>) => {
       const newValue = event.target.value;
       setSearchValue(newValue);
+      setIsDropdownVisible(true);
 
       // Only update URL if we're on the search page
       if (router.pathname === ROUTES.search) {
@@ -150,6 +157,34 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
     [router, searchValue],
   );
 
+  const resetSearch = useCallback(() => {
+    setSearchValue("");
+    setResultsDocumentAndList([]);
+    setResultsTranscript([]);
+    setResultsNote([]);
+  }, [
+    setSearchValue,
+    setResultsDocumentAndList,
+    setResultsTranscript,
+    setResultsNote,
+  ]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownVisible(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   useEffect(() => {
     const abortController = new AbortController();
     fetchSearchResult(searchQuery);
@@ -160,7 +195,10 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   }, [fetchSearchResult, searchQuery]);
 
   return (
-    <div className={classNames("relative flex w-full max-w-136 items-center")}>
+    <div
+      ref={searchContainerRef}
+      className={classNames("relative flex w-full max-w-136 items-center")}
+    >
       <input
         type="text"
         id="search"

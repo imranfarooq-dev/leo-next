@@ -17,6 +17,14 @@ export const SearchDropdown: FunctionComponent<
         "absolute left-0 right-0 top-full z-50 mt-1 flex max-h-80 flex-col gap-2 overflow-y-auto rounded-lg border bg-white p-4 shadow-lg",
       )}
     >
+      <div
+        className={classNames(
+          "border-b pb-2 text-center text-sm text-gray-500",
+        )}
+      >
+        Press enter to search everything
+      </div>
+
       {isLoading && (
         <div
           className={classNames(

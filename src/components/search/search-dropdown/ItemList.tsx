@@ -50,21 +50,30 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
     [lists, router, setSelectedList, resetSearch],
   );
 
-  const highlightMatch = useCallback((text: string, search: string) => {
-    if (!search) return text;
-    const parts = text?.split(new RegExp(`(${search})`, "gi"));
-    return (
-      <>
-        {parts?.map((part, index) =>
-          part.toLowerCase() === search.toLowerCase() ? (
-            <strong key={index}>{part}</strong>
-          ) : (
-            part
-          ),
-        )}
-      </>
-    );
+  const escapeRegExp = useCallback((string: string) => {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   }, []);
+
+  const highlightMatch = useCallback(
+    (text: string, search: string) => {
+      if (!search) return text;
+      const escapedSearch = escapeRegExp(search);
+      const parts = text?.split(new RegExp(`(${escapedSearch})`, "gi"));
+      return (
+        <>
+          {parts?.map((part, index) =>
+            part.toLowerCase() === search.toLowerCase() ? (
+              <strong key={index}>{part}</strong>
+            ) : (
+              part
+            ),
+          )}
+        </>
+      );
+    },
+    [escapeRegExp],
+  );
+
   return (
     <div
       onClick={() => handleClick(item)}

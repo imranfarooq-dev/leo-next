@@ -40,6 +40,7 @@ export const TranscriptionLoader: FunctionComponent<
         height={100}
         width={100}
         unoptimized={true}
+        priority
       />
       <p
         className={classNames("max-w-48 text-center font-normal text-primary")}

@@ -104,14 +104,6 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
     };
   }, [documentId, getDocumentById]);
 
-  if (isInitialLoading) {
-    return (
-      <div className={classNames("flex flex-1 items-center justify-center")}>
-        <div className="h-32 w-32 animate-spin rounded-full border-b-2 border-t-2 border-gray-900"></div>
-      </div>
-    );
-  }
-
   return (
     currentDocument && (
       <div className={classNames("flex flex-1 overflow-y-auto")}>

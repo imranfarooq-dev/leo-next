@@ -9,6 +9,47 @@ const Home: NextPageWithLayout = () => {
     <div>
       <Head>
         <title>Leo | Decipher your archive</title>
+        <meta
+          name="description"
+          content="Store, organize, and transcribe your historical documents with the power of AI. Leo's AI-powered transcription system preserves strikethroughs, additions, margin notes and tables."
+        />
+
+        {/* Open Graph / Social Media Meta Tags */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Leo | Decipher your archive" />
+        <meta
+          property="og:description"
+          content="Store, organize, and transcribe your historical documents with the power of AI. Leo's AI-powered transcription system preserves strikethroughs, additions, margin notes and tables."
+        />
+        <meta property="og:url" content="https://tryleo.ai" />
+        <meta property="og:site_name" content="Leo" />
+
+        {/* Twitter Card Meta Tags */}
+        <meta name="twitter:title" content="Leo | Decipher your archive" />
+        <meta
+          name="twitter:description"
+          content="Store, organize, and transcribe your historical documents with the power of AI"
+        />
+
+        {/* Schema.org markup for Google */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "Leo",
+              description:
+                "AI-powered historical document transcription and management system",
+              applicationCategory: "DocumentManagement",
+              provider: {
+                "@type": "Organization",
+                name: "Leo",
+                url: "https://tryleo.ai",
+              },
+            }),
+          }}
+        />
         <link
           rel="icon"
           type="image/png"

@@ -212,8 +212,9 @@ export const DocumentTable: FunctionComponent<PropsWithChildren<Props>> = ({
           : updaterOrValue;
 
       setPagination(newPagination);
+      setShowDocumentMetadata(null);
     },
-    [pagination, setPagination],
+    [pagination, setPagination, setShowDocumentMetadata],
   );
 
   const table: Table<Document> = useReactTable({
