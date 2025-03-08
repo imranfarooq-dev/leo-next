@@ -3,7 +3,6 @@ import {
   PropsWithChildren,
   useCallback,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import classNames from "classnames";
@@ -25,8 +24,6 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
 
   const { pagination, setDocumentCount } = useTableStore();
   const { selectedList } = useListStore();
-
-  const isInitialMount = useRef<boolean>(true);
 
   const getDocuments = useCallback(
     async (signal: AbortSignal) => {
@@ -72,12 +69,6 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   );
 
   useEffect(() => {
-    // Skip if it's initial mount and fetchOnMount is false
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-
     const abortController = new AbortController();
     getDocuments(abortController.signal);
 
@@ -85,6 +76,7 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       abortController.abort();
     };
   }, [getDocuments]);
+
   return (
     <div
       className={classNames(
