@@ -97,7 +97,7 @@ export const DocumentTableHeader: FunctionComponent<
       if (!token) return;
       fetchSubscriptionData(token);
     }
-  }, [documentSummaries, fetchSubscriptionData, getToken, tableRef]);
+  }, [fetchSubscriptionData, getToken, tableRef]);
 
   const handleTranscription = useCallback(async () => {
     if (!tableRef.current) return;
@@ -124,7 +124,11 @@ export const DocumentTableHeader: FunctionComponent<
     // Filter non-transcribed images
     const nonTranscribedImages: ImageType[] = documents.flatMap((document) =>
       document.images.filter(
-        (image) => !(image?.transcription_id ?? image?.ai_transcription_text),
+        (image) =>
+          !(
+            ("transcription_id" in image && image.transcription_id) ||
+            ("ai_transcription_text" in image && image.ai_transcription_text)
+          ),
       ),
     );
 
@@ -155,6 +159,7 @@ export const DocumentTableHeader: FunctionComponent<
     monthly_credits,
     setCreditsWarningModal,
     tableRef,
+    getToken,
   ]);
 
   const handleExportSelectedDocument = useCallback(async () => {

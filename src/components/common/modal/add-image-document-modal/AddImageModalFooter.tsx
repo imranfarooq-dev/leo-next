@@ -178,6 +178,7 @@ export const AddImageModalFooter: FunctionComponent<
     numberOfImages,
     setCreditsWarningModal,
     setStorageWarningModal,
+    setShowAddImageDocumentModal,
   ]);
 
   const handleNext = useCallback(async () => {

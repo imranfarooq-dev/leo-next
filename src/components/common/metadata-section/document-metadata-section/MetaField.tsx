@@ -82,12 +82,12 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
       console.error("Failed to update document:", error);
     }
   }, [
-    documentSummaries,
     editValue,
     getToken,
     editField,
     documentData,
     handleEditMode,
+    updateDocumentMetadata,
   ]);
 
   const handleUpdateValue = useCallback(

@@ -81,6 +81,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
       setCurrentDocument,
       imageId,
       currentDocument,
+      selectedImageId,
     ],
   );
 
@@ -90,7 +91,7 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
       setSelectedImageId(null);
       setCurrentDocument(null);
     };
-  }, []);
+  }, [setSelectedImageId, setCurrentDocument]);
 
   useEffect(() => {
     if (!documentId) return;

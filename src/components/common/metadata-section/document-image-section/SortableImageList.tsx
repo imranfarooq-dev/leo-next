@@ -96,14 +96,14 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         setDraggingItemId(null);
       }
     },
-    [currentItems, documentData],
+    [currentItems, documentData, getToken],
   );
 
   useEffect(() => {
     if (!documentData) return;
 
     setCurrentItems(documentData.images);
-  }, [documentData?.images]);
+  }, [documentData?.images, documentData]);
 
   return (
     <div

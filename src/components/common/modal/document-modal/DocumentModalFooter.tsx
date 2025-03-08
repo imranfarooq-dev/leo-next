@@ -107,7 +107,7 @@ export const DocumentModalFooter: FunctionComponent<
         setLoading(false);
       }
     },
-    [setImagesTranscribed, fetchSubscriptionData, getToken],
+    [fetchSubscriptionData, getToken],
   );
 
   const handleAddDocument = useCallback(async () => {
@@ -200,6 +200,7 @@ export const DocumentModalFooter: FunctionComponent<
     setCreditsWarningModal,
     setStorageWarningModal,
     addNewDocument,
+    setShowAddDocumentModal,
   ]);
 
   const handleNext = useCallback(async () => {
