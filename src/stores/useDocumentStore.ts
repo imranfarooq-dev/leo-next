@@ -168,15 +168,26 @@ export const useDocumentStore = create<DocumentState>()(
 
     updateImage: (imageId, properties) =>
       set((state) => {
-        if (!state.showDocumentMetadata) return {};
+        if (state.showDocumentMetadata) {
+          state.showDocumentMetadata.images =
+            state.showDocumentMetadata.images.map((image) =>
+              image.id === imageId ? { ...image, ...properties } : image,
+            );
+        }
 
-        state.showDocumentMetadata.images =
-          state.showDocumentMetadata.images.map((image) =>
-            image.id === imageId ? { ...image, ...properties } : image,
+        if (state.currentDocument) {
+          state.currentDocument.images = state.currentDocument.images.map(
+            (image) =>
+              image.id === imageId ? { ...image, ...properties } : image,
           );
+        }
+
+        console.log(imageId, properties);
+        console.log("state.currentDocument", state.currentDocument);
 
         return {
           showDocumentMetadata: state.showDocumentMetadata,
+          currentDocument: state.currentDocument,
         };
       }),
 

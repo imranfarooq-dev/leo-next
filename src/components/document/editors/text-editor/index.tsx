@@ -134,15 +134,17 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
     const { notes_text, current_transcription_text, ai_transcription_text } =
       selectedImage;
-    const htmlContent = editor?.getHTML();
+
+    // Get current content - use same logic as save function
+    const currentContent = editor.getText().trim() ? editor.getHTML() : null;
 
     const savedTranscription =
       current_transcription_text ?? ai_transcription_text;
     const savedNotes = notes_text;
 
     return (
-      (isTranscribe && htmlContent !== savedTranscription) ||
-      (isNote && htmlContent !== savedNotes)
+      (isTranscribe && currentContent !== savedTranscription) ||
+      (isNote && currentContent !== savedNotes)
     );
   }, [editor, isNote, isTranscribe, selectedImageId, currentDocument]);
 
@@ -199,6 +201,9 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
               }
             : {
                 notes_text: htmlTranscription,
+                note_exists: Boolean(
+                  htmlTranscription && htmlTranscription.trim(),
+                ),
               },
         );
       } catch (error) {

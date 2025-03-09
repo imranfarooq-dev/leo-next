@@ -15,6 +15,8 @@ export const updateNote = async (
   try {
     toast.loading("Updating note...");
 
+    console.log("Updating note", imageId, data);
+
     const response: AxiosResponse = await axios.put(
       APIS.note.createOrUpdateNote(imageId),
       data,
