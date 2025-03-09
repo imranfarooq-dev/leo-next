@@ -1,5 +1,5 @@
 import { FunctionComponent, PropsWithChildren } from "react";
-import { PrivacyPolicy } from "@/data/legal";
+import { PrivacyPolicy, TermsAndConditions } from "@/data/legal";
 import classNames from "classnames";
 
 type Props = {};
@@ -20,49 +20,19 @@ export const PrivacyPolicyView: FunctionComponent<
       <h1 className={classNames("mb-6", "text-3xl", "font-bold")}>
         Privacy Policy
       </h1>
-      <p className={classNames("mb-4")}>Effective Date: 1st December</p>
+      <p className={classNames("mb-4", "prose", "prose-slate", "max-w-none")}>
+        Effective date: 09/March/2025
+      </p>
 
       {PrivacyPolicy.map(({ title, content }, index) => (
         <section key={index} className={classNames("mb-8")}>
           <h2 className={classNames("mb-4", "text-2xl", "font-semibold")}>
             {title}
           </h2>
-          {typeof content === "string" ? (
-            <p
-              className={classNames("mb-4")}
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
-          ) : (
-            <>
-              {content.text &&
-                content.text
-                  .split("\n\n")
-                  .map((paragraph, index) => (
-                    <p
-                      key={index}
-                      className={classNames("mb-4")}
-                      dangerouslySetInnerHTML={{ __html: paragraph }}
-                    />
-                  ))}
-              {content.items && (
-                <ul
-                  className={classNames(
-                    "mb-4",
-                    "list-disc",
-                    "space-y-2",
-                    "pl-6",
-                  )}
-                >
-                  {content.items.map((item, index) => (
-                    <li
-                      key={index}
-                      dangerouslySetInnerHTML={{ __html: item }}
-                    />
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
+          <div
+            className={classNames("prose", "prose-slate", "max-w-none")}
+            dangerouslySetInnerHTML={{ __html: content }}
+          />
         </section>
       ))}
     </div>

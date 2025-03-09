@@ -1,14 +1,14 @@
 import { NextPageWithLayout } from "@/pages/_app";
-import { TermsAndConditionView } from "@/views/legal/terms";
+import { TermsAndConditionsView } from "@/views/legal/terms";
 import { ReactElement } from "react";
 import { LegalLayout } from "@/layouts/legal-layout";
 import Head from "next/head";
 
-const TermsAndCondition: NextPageWithLayout = () => {
+const TermsAndConditions: NextPageWithLayout = () => {
   return (
     <div>
       <Head>
-        <title>Terms and Conditions | Leo</title>
+        <title>Terms of Service | Leo</title>
         <link
           rel="icon"
           type="image/png"
@@ -25,13 +25,13 @@ const TermsAndCondition: NextPageWithLayout = () => {
         <meta name="apple-mobile-web-app-title" content="Leo" />
         <link rel="manifest" href="/site.webmanifest" />
       </Head>
-      <TermsAndConditionView />
+      <TermsAndConditionsView />
     </div>
   );
 };
 
-TermsAndCondition.getLayout = function getLayout(page: ReactElement) {
+TermsAndConditions.getLayout = function getLayout(page: ReactElement) {
   return <LegalLayout>{page}</LegalLayout>;
 };
 
-export default TermsAndCondition;
+export default TermsAndConditions;
