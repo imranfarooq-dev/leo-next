@@ -80,7 +80,6 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
 
         // If no jobs returned, that's a valid case - nothing to update
         if (transcriptionJobs.length === 0) {
-          console.log("No job updates available");
           pollingTimeoutRef.current = setTimeout(
             pollTranscriptionStatuses,
             pollingInterval,
@@ -101,12 +100,10 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
 
           // Skip images with no job data - they may not have started processing yet
           if (!job || !job.status) {
-            console.log("No job status yet for image:", imageId);
             continue;
           }
 
           const newStatus = job.status;
-          console.log("Updating image", imageId, "to status", newStatus);
 
           if (newStatus && newStatus !== TranscriptionJobStatus.InProgress) {
             if (newStatus === TranscriptionJobStatus.Completed) {

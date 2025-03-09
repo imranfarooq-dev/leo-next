@@ -316,12 +316,6 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
         ),
       }));
 
-      console.log(
-        "Updated image",
-        imageId,
-        state.currentDocument?.images.find((image) => image.id === imageId),
-      );
-
       return {
         showDocumentMetadata: state.showDocumentMetadata,
         currentDocument: state.currentDocument,
