@@ -311,6 +311,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             },
             {
               "bg-orange":
+                !image?.transcription_status ||
                 image?.transcription_status === TranscriptionStatus.Draft,
             },
             {

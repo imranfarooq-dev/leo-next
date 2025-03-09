@@ -1,12 +1,15 @@
 import { create } from "zustand";
-// import { persist } from "zustand/middleware";
 import {
   Document,
   AddDocumentImage,
   Image,
   AddDocument,
 } from "@/types/dashboard";
-import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
+import {
+  AddDocumentStage,
+  AddImageDocumentStage,
+  TranscriptionStatus,
+} from "@/shared/constants";
 
 interface DocumentState {
   documentSummaries: Document[];
@@ -39,189 +42,263 @@ interface DocumentState {
   addNewDocument: (document: Document) => void;
 }
 
-export const useDocumentStore = create<DocumentState>()(
-  // persist(
-  (set) => ({
-    documentSummaries: [],
-    showDocumentMetadata: null,
-    currentDocument: null,
-    selectedImageId: null,
-    addImageDocument: {
-      images: [],
-      selectedImages: new Map(),
-      modalStage: AddImageDocumentStage.UploadImage,
-      selectedDocument: null,
+export const useDocumentStore = create<DocumentState>()((set) => ({
+  documentSummaries: [],
+  showDocumentMetadata: null,
+  currentDocument: null,
+  selectedImageId: null,
+  addImageDocument: {
+    images: [],
+    selectedImages: new Map(),
+    modalStage: AddImageDocumentStage.UploadImage,
+    selectedDocument: null,
+  },
+  showAddImageDocumentModal: false,
+  showAddDocumentModal: false,
+  addDocument: {
+    images: [],
+    selectedImages: new Map(),
+    selectedLists: [] as string[],
+    modalStage: AddDocumentStage.UploadImage,
+    documentDetail: {
+      document_name: "",
+      creator_name: "",
+      date: "",
+      rights: "",
     },
-    showAddImageDocumentModal: false,
-    showAddDocumentModal: false,
-    addDocument: {
-      images: [],
-      selectedImages: new Map(),
-      selectedLists: [] as string[],
-      modalStage: AddDocumentStage.UploadImage,
-      documentDetail: {
-        document_name: "",
-        creator_name: "",
-        date: "",
-        rights: "",
-      },
-      additionalDocumentDetail: {
-        archive: "",
-        collection: "",
-        box: "",
-        folder: "",
-        identifier: "",
-      },
+    additionalDocumentDetail: {
+      archive: "",
+      collection: "",
+      box: "",
+      folder: "",
+      identifier: "",
     },
+  },
 
-    setDocumentSummaries: (documentSummaries) => set({ documentSummaries }),
+  setDocumentSummaries: (documentSummaries) => set({ documentSummaries }),
 
-    setShowDocumentMetadata: (showDocumentMetadata) =>
-      set({ showDocumentMetadata }),
+  setShowDocumentMetadata: (showDocumentMetadata) =>
+    set({ showDocumentMetadata }),
 
-    setCurrentDocument: (currentDocument) => set({ currentDocument }),
+  setCurrentDocument: (currentDocument) => set({ currentDocument }),
 
-    setSelectedImageId: (selectedImageId) => set({ selectedImageId }),
+  setSelectedImageId: (selectedImageId) => set({ selectedImageId }),
 
-    deleteDocument: (documentId) =>
-      set((state) => ({
-        documentSummaries: state.documentSummaries.filter(
-          (document) => document.id !== documentId,
+  deleteDocument: (documentId) =>
+    set((state) => ({
+      documentSummaries: state.documentSummaries.filter(
+        (document) => document.id !== documentId,
+      ),
+    })),
+
+  updateDocumentMetadata: (documentId, metadata) =>
+    set((state) => {
+      if (documentId === state.showDocumentMetadata?.id) {
+        state.showDocumentMetadata = {
+          ...state.showDocumentMetadata,
+          ...metadata,
+        };
+      }
+      if (documentId === state.currentDocument?.id) {
+        state.currentDocument = {
+          ...state.currentDocument,
+          ...metadata,
+        };
+      }
+      state.documentSummaries = state.documentSummaries.map((document) =>
+        document.id === documentId ? { ...document, ...metadata } : document,
+      );
+      return {
+        documentSummaries: state.documentSummaries,
+        showDocumentMetadata: state.showDocumentMetadata,
+        currentDocument: state.currentDocument,
+      };
+    }),
+
+  setAddImageDocument: (addImageDocument) => set({ addImageDocument }),
+
+  setShowAddDocumentModal: (showAddDocumentModal) =>
+    set({ showAddDocumentModal }),
+
+  setAddDocument: (addDocument) => set({ addDocument }),
+
+  setShowAddImageDocumentModal: (showAddImageDocumentModal) =>
+    set({ showAddImageDocumentModal }),
+
+  deleteImage: (imageId) =>
+    set((state) => {
+      const updatedShowDocumentMetadata = state.showDocumentMetadata && {
+        ...state.showDocumentMetadata,
+        images: state.showDocumentMetadata.images.filter(
+          (image) => image.id !== imageId,
         ),
-      })),
+      };
 
-    updateDocumentMetadata: (documentId, metadata) =>
-      set((state) => {
-        if (documentId === state.showDocumentMetadata?.id) {
-          state.showDocumentMetadata = {
-            ...state.showDocumentMetadata,
-            ...metadata,
-          };
-        }
-        if (documentId === state.currentDocument?.id) {
-          state.currentDocument = {
-            ...state.currentDocument,
-            ...metadata,
-          };
-        }
-        state.documentSummaries = state.documentSummaries.map((document) =>
-          document.id === documentId ? { ...document, ...metadata } : document,
+      const updatedCurrentDocument = state.currentDocument && {
+        ...state.currentDocument,
+        images: state.currentDocument.images.filter(
+          (image) => image.id !== imageId,
+        ),
+      };
+
+      const updatedDocumentSummaries = state.documentSummaries.map(
+        (document) => ({
+          ...document,
+          images: document.images.filter((image) => image.id !== imageId),
+        }),
+      );
+
+      return {
+        showDocumentMetadata: updatedShowDocumentMetadata,
+        currentDocument: updatedCurrentDocument,
+        documentSummaries: updatedDocumentSummaries,
+      };
+    }),
+
+  setImagesTranscribed: (imageIds) =>
+    set((state) => {
+      const updatedDocumentSummaries = state.documentSummaries.map(
+        (document) => ({
+          ...document,
+          images: document.images.map((image) =>
+            imageIds.includes(image.id)
+              ? {
+                  ...image,
+                  transcription_status: TranscriptionStatus.Transcribed,
+                }
+              : image,
+          ),
+        }),
+      );
+
+      const updatedCurrentDocument = state.currentDocument && {
+        ...state.currentDocument,
+        images: state.currentDocument.images.map((image) =>
+          imageIds.includes(image.id)
+            ? {
+                ...image,
+                transcription_status: TranscriptionStatus.Transcribed,
+              }
+            : image,
+        ),
+      };
+
+      const updatedShowDocumentMetadata = state.showDocumentMetadata && {
+        ...state.showDocumentMetadata,
+        images: state.showDocumentMetadata.images.map((image) =>
+          imageIds.includes(image.id)
+            ? {
+                ...image,
+                transcription_status: TranscriptionStatus.Transcribed,
+              }
+            : image,
+        ),
+      };
+
+      return {
+        documentSummaries: updatedDocumentSummaries,
+        currentDocument: updatedCurrentDocument,
+        showDocumentMetadata: updatedShowDocumentMetadata,
+      };
+    }),
+
+  addImagesToDocument: (documentId, images) =>
+    set((state) => {
+      const updatedShowDocumentMetadata =
+        state.showDocumentMetadata?.id === documentId
+          ? {
+              ...state.showDocumentMetadata,
+              images: [...state.showDocumentMetadata.images, ...images],
+            }
+          : state.showDocumentMetadata;
+
+      const updatedCurrentDocument =
+        state.currentDocument?.id === documentId
+          ? {
+              ...state.currentDocument,
+              images: [...state.currentDocument.images, ...images],
+            }
+          : state.currentDocument;
+
+      const updatedDocumentSummaries = state.documentSummaries.map(
+        (document) =>
+          document.id === documentId
+            ? { ...document, images: [...document.images, ...images] }
+            : document,
+      );
+
+      return {
+        showDocumentMetadata: updatedShowDocumentMetadata,
+        currentDocument: updatedCurrentDocument,
+        documentSummaries: updatedDocumentSummaries,
+      };
+    }),
+
+  resetAddImageDocument: () =>
+    set((state) => ({
+      addImageDocument: {
+        modalStage: AddImageDocumentStage.UploadImage,
+        selectedImages: new Map(),
+        images: [],
+        selectedDocument: null,
+      },
+    })),
+
+  updateImage: (imageId, properties) =>
+    set((state) => {
+      if (state.showDocumentMetadata) {
+        state.showDocumentMetadata.images =
+          state.showDocumentMetadata.images.map((image) =>
+            image.id === imageId ? { ...image, ...properties } : image,
+          );
+      }
+
+      if (state.currentDocument) {
+        state.currentDocument.images = state.currentDocument.images.map(
+          (image) =>
+            image.id === imageId ? { ...image, ...properties } : image,
         );
-        return {
-          documentSummaries: state.documentSummaries,
-          showDocumentMetadata: state.showDocumentMetadata,
-          currentDocument: state.currentDocument,
-        };
-      }),
+      }
 
-    setAddImageDocument: (addImageDocument) => set({ addImageDocument }),
+      state.documentSummaries = state.documentSummaries.map((document) => ({
+        ...document,
+        images: document.images.map((image) =>
+          image.id === imageId ? { ...image, ...properties } : image,
+        ),
+      }));
 
-    setShowAddDocumentModal: (showAddDocumentModal) =>
-      set({ showAddDocumentModal }),
+      return {
+        showDocumentMetadata: state.showDocumentMetadata,
+        currentDocument: state.currentDocument,
+        documentSummaries: state.documentSummaries,
+      };
+    }),
 
-    setAddDocument: (addDocument) => set({ addDocument }),
-
-    setShowAddImageDocumentModal: (showAddImageDocumentModal) =>
-      set({ showAddImageDocumentModal }),
-
-    deleteImage: (imageId) =>
-      set((state) => {
-        let showDocumentMetadata = state.showDocumentMetadata;
-
-        if (showDocumentMetadata) {
-          showDocumentMetadata.images = showDocumentMetadata.images.filter(
-            (image) => image.id !== imageId,
-          );
-        }
-
-        return {
-          showDocumentMetadata: showDocumentMetadata,
-        };
-      }),
-
-    setImagesTranscribed: (imageIds) =>
-      set((state) => {
-        // TODO: Add this logic when we've sorted things out more.
-        return state;
-      }),
-
-    addImagesToDocument: (documentId, images) =>
-      set((state) => {
-        if (state.showDocumentMetadata?.id === documentId) {
-          state.showDocumentMetadata.images = [
-            ...state.showDocumentMetadata.images,
-            ...images,
-          ];
-        }
-        return state;
-      }),
-
-    resetAddImageDocument: () =>
-      set((state) => ({
-        addImageDocument: {
-          modalStage: AddImageDocumentStage.UploadImage,
-          selectedImages: new Map(),
-          images: [],
-          selectedDocument: null,
+  resetAddDocument: () =>
+    set((state) => ({
+      addDocument: {
+        images: [],
+        selectedImages: new Map(),
+        selectedLists: [] as string[],
+        modalStage: AddDocumentStage.UploadImage,
+        documentDetail: {
+          document_name: "",
+          creator_name: "",
+          date: "",
+          rights: "",
         },
-      })),
-
-    updateImage: (imageId, properties) =>
-      set((state) => {
-        if (state.showDocumentMetadata) {
-          state.showDocumentMetadata.images =
-            state.showDocumentMetadata.images.map((image) =>
-              image.id === imageId ? { ...image, ...properties } : image,
-            );
-        }
-
-        if (state.currentDocument) {
-          state.currentDocument.images = state.currentDocument.images.map(
-            (image) =>
-              image.id === imageId ? { ...image, ...properties } : image,
-          );
-        }
-
-        console.log(imageId, properties);
-        console.log("state.currentDocument", state.currentDocument);
-
-        return {
-          showDocumentMetadata: state.showDocumentMetadata,
-          currentDocument: state.currentDocument,
-        };
-      }),
-
-    resetAddDocument: () =>
-      set((state) => ({
-        addDocument: {
-          images: [],
-          selectedImages: new Map(),
-          selectedLists: [] as string[],
-          modalStage: AddDocumentStage.UploadImage,
-          documentDetail: {
-            document_name: "",
-            creator_name: "",
-            date: "",
-            rights: "",
-          },
-          additionalDocumentDetail: {
-            archive: "",
-            collection: "",
-            box: "",
-            folder: "",
-            identifier: "",
-          },
+        additionalDocumentDetail: {
+          archive: "",
+          collection: "",
+          box: "",
+          folder: "",
+          identifier: "",
         },
-      })),
+      },
+    })),
 
-    addNewDocument: (document) =>
-      set((state) => ({
-        documentSummaries: [document, ...state.documentSummaries],
-      })),
-  }),
-  // {
-  //   name: "document-store",
-  //   skipHydration: true,
-  // },
-  // ),
-);
+  addNewDocument: (document) =>
+    set((state) => ({
+      documentSummaries: [document, ...state.documentSummaries],
+    })),
+}));

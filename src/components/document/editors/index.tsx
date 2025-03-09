@@ -10,7 +10,7 @@ import classNames from "classnames";
 import Image from "next/image";
 import VerticalMove from "@/assets/icon/vertical-move.svg";
 import { useResizable } from "@/hooks/useResizable";
-import { transcribeImage } from "@/services/ai-service";
+import { transcribe } from "@/services/ai-service";
 import { useAuth } from "@clerk/nextjs";
 import { TextEditor } from "@/components/document/editors/text-editor";
 import { EditorFooter } from "@/components/document/editors/editor-footer";
@@ -117,7 +117,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       }
 
       const imageId = selectedImage.id;
-      const transcribedImageIds: string[] = await transcribeImage(token, {
+      const transcribedImageIds: string[] = await transcribe(token, {
         imageIds: [imageId],
       });
 
@@ -137,6 +137,7 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       updateImage(imageId, {
         transcription_job_status: transcription.job_status,
         ai_transcription_text: transcription.ai_transcription_text,
+        current_transcription_text: transcription.current_transcription_text,
       });
     } catch (error) {
       console.error("Failed to transcribe:", error);

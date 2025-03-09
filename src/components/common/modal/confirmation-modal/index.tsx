@@ -1,4 +1,9 @@
-import { FunctionComponent, PropsWithChildren, MouseEvent } from "react";
+import {
+  FunctionComponent,
+  PropsWithChildren,
+  MouseEvent,
+  ReactNode,
+} from "react";
 import Modal from "@/components/ui/Modal";
 import classNames from "classnames";
 import Image from "next/image";
@@ -11,14 +16,14 @@ type ButtonVariant = "default" | "outline" | "text" | "alert" | "icon";
 type Props = {
   showIcon?: boolean;
   heading: string;
-  description: string;
+  description: ReactNode;
   primaryButton: {
     label: string;
     onClick: (event: MouseEvent<HTMLButtonElement>) => void;
     buttonVariant?: ButtonVariant;
     disabled?: boolean;
   };
-  secondaryButton: {
+  secondaryButton?: {
     label: string;
     onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   };
@@ -63,21 +68,28 @@ export const ConfirmationModal: FunctionComponent<PropsWithChildren<Props>> = ({
               />
             </Button>
           </div>
-          <p
+          <div
             className={classNames("text-left text-base font-normal text-muted")}
           >
             {description}
-          </p>
+          </div>
           {children}
         </div>
-        <div className={classNames("flex w-full justify-between gap-3")}>
-          <Button
-            variant={"outline"}
-            className={classNames("!px-5 !py-2.5")}
-            onClick={secondaryButton.onClick}
-          >
-            {secondaryButton.label}
-          </Button>
+        <div
+          className={classNames("flex w-full gap-3", {
+            "justify-between": secondaryButton,
+            "justify-end": !secondaryButton,
+          })}
+        >
+          {secondaryButton && (
+            <Button
+              variant={"outline"}
+              className={classNames("!px-5 !py-2.5")}
+              onClick={secondaryButton.onClick}
+            >
+              {secondaryButton.label}
+            </Button>
+          )}
           <Button
             variant={primaryButton.buttonVariant ?? "alert"}
             className={classNames("!px-5 !py-2.5")}

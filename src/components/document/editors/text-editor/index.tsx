@@ -164,10 +164,12 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       const abortController = new AbortController();
       abortControllerRef.current = abortController;
 
-      // if no content set null
+      // if no content set empty string instead of null for current_transcription_text
       const htmlTranscription: string | null = editor.getText().trim()
         ? editor.getHTML()
-        : null;
+        : isTranscribe
+          ? ""
+          : null;
 
       try {
         const token = await getToken();
@@ -307,6 +309,38 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     };
   }, [handleBeforeUnload]);
 
+  const selectedTranscriptionText = useMemo(() => {
+    if (!isTranscribe) return null;
+    if (!currentDocument || !currentDocument?.images || !selectedImageId)
+      return null;
+    const selectedImage: ImageType | undefined = currentDocument.images.find(
+      (img) => img.id === selectedImageId,
+    );
+
+    if (!selectedImage) return null;
+
+    if ("current_transcription_text" in selectedImage) {
+      return selectedImage.current_transcription_text;
+    }
+
+    return null;
+  }, [currentDocument?.images, selectedImageId, isTranscribe]);
+
+  const selectedAITranscriptionText = useMemo(() => {
+    if (!isTranscribe) return null;
+    if (!currentDocument || !currentDocument?.images || !selectedImageId)
+      return null;
+    const selectedImage: ImageType | undefined = currentDocument.images.find(
+      (img) => img.id === selectedImageId,
+    );
+
+    if (!selectedImage) return null;
+
+    if ("ai_transcription_text" in selectedImage) {
+      return selectedImage.ai_transcription_text;
+    }
+  }, [currentDocument?.images, selectedImageId, isTranscribe]);
+
   useEffect(() => {
     if (!selectedImageId || !editor) return;
     const selectedImage: ImageType | undefined = currentDocument?.images.find(
@@ -319,11 +353,10 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       return;
     }
 
-    if (isTranscribe && selectedImage.transcription_id) {
+    if (isTranscribe) {
       const { ai_transcription_text, current_transcription_text } =
         selectedImage;
-
-      // Set current_transcription_text if both are available, otherwise fallback to ai_transcription_text or current_transcription_text
+      // Set current_transcription_text if available, otherwise fallback to ai_transcription_text
       editor.commands.setContent(
         current_transcription_text ?? ai_transcription_text ?? "",
       );
@@ -338,7 +371,8 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     isNote,
     isTranscribe,
     selectedImageId,
-    currentDocument,
+    selectedTranscriptionText,
+    selectedAITranscriptionText,
   ]);
 
   return (

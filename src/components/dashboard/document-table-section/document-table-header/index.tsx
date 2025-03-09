@@ -9,11 +9,12 @@ import {
   FunctionComponent,
   MutableRefObject,
   PropsWithChildren,
+  ReactNode,
   useCallback,
   useState,
 } from "react";
 import { Document, Image as ImageType } from "@/types/dashboard";
-import { transcribeImage } from "@/services/ai-service";
+import { transcribe, fetchTranscribableImages } from "@/services/ai-service";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { Table } from "@tanstack/react-table";
 import { downloadZipFromResponse } from "@/shared/utils";
@@ -31,12 +32,13 @@ type Props = {
 export const DocumentTableHeader: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ tableRef }) => {
-  const [showAlreadyTranscribedModal, setAlreadyTranscribedModal] = useState<
-    string | null
-  >(null);
+  const [showAlreadyTranscribedModal, setAlreadyTranscribedModal] =
+    useState<ReactNode | null>(null);
+  const [showNoImagesToTranscribeModal, setNoImagesToTranscribeModal] =
+    useState<ReactNode | null>(null);
 
   const { selectedDocuments } = useTableStore();
-  const { documentSummaries } = useDocumentStore();
+  const { documentSummaries, setImagesTranscribed } = useDocumentStore();
 
   const {
     lifetime_credits,
@@ -57,7 +59,7 @@ export const DocumentTableHeader: FunctionComponent<
 
       // Close Already Transcribe modal if already open
       setAlreadyTranscribedModal(null);
-
+      setNoImagesToTranscribeModal(null);
       const token = await getToken();
       if (!token) return;
 
@@ -66,30 +68,12 @@ export const DocumentTableHeader: FunctionComponent<
         .getSelectedRowModel()
         .rows.map((row) => row.original);
 
-      // For now, let's do this inefficient operation. We will replace DocumentSummaries with Document in the future.
-      // Loop over documentSummaries and get the document from fetchDocumentById
-      const documents = await Promise.all(
-        selectedRows.map((documentSummary) =>
-          fetchDocumentById(token, documentSummary.id),
-        ),
-      );
-
-      // Get all image IDs.
-      const imageIds = documents
-        .filter(
-          (document: Document | undefined): document is Document =>
-            document !== undefined,
-        )
-        .flatMap((document: Document) =>
-          document.images.map((image) => image.id),
-        );
-
-      // TODO: Add option to not re-transcribe images that have already been transcribed.
-      const transcribedImageIds: string[] = await transcribeImage(token, {
-        imageIds,
+      const documentIds = selectedRows.map((doc) => doc.id);
+      const transcribedImageIds: string[] = await transcribe(token, {
+        documentIds: documentIds,
       });
 
-      // TODO: What to do when we have transcribed images? Probably should update the transcription statuses.
+      setImagesTranscribed(transcribedImageIds);
     } catch (error) {
       console.error(error);
     } finally {
@@ -110,33 +94,17 @@ export const DocumentTableHeader: FunctionComponent<
     const token = await getToken();
     if (!token) return;
 
-    const documents: Document[] = (
-      await Promise.all(
-        selectedRows.map((documentSummary) =>
-          fetchDocumentById(token, documentSummary.id),
-        ),
-      )
-    ).filter(
-      (document: Document | undefined): document is Document =>
-        document !== undefined,
-    );
-
-    // Filter non-transcribed images
-    const nonTranscribedImages: ImageType[] = documents.flatMap((document) =>
-      document.images.filter(
-        (image) =>
-          !(
-            ("transcription_id" in image && image.transcription_id) ||
-            ("ai_transcription_text" in image && image.ai_transcription_text)
-          ),
-      ),
-    );
+    const documentIds = selectedRows.map((doc) => doc.id);
+    const transcribableImageIds = await fetchTranscribableImages(token, {
+      documentIds,
+    });
 
     // Make Sure user have enough credits and storage limit
-    const totalImages = documents.flatMap((document) =>
-      document.images.map((image) => image),
-    ).length;
-    const imageToBeTranscribed = nonTranscribedImages.length;
+    const totalImages = selectedRows.reduce(
+      (acc, doc) => acc + doc.images.length,
+      0,
+    );
+    const imageToBeTranscribed = transcribableImageIds.length;
     const cost = imageToBeTranscribed * TRANSCRIBE_COST;
     const currentCredits = monthly_credits + lifetime_credits;
 
@@ -146,9 +114,40 @@ export const DocumentTableHeader: FunctionComponent<
     }
 
     if (totalImages !== imageToBeTranscribed) {
-      setAlreadyTranscribedModal(
-        `You have selected ${totalImages} images. ${totalImages - imageToBeTranscribed} are already transcribed. This action will transcribe ${imageToBeTranscribed} images. Would you like to proceed?`,
-      );
+      if (imageToBeTranscribed === 0) {
+        setNoImagesToTranscribeModal(
+          <>
+            {totalImages === 1
+              ? "You have selected 1 image, which has already been transcribed."
+              : `All ${totalImages} images you selected have already been transcribed.`}
+            <p className="mt-4 text-sm">
+              <strong>Tip:</strong> An image is considered transcribed if its
+              transcription field contains text, if its status is
+              &apos;Transcribed&apos; or &apos;Finalised&apos;, or if it already
+              has an AI transcription job in progress. To allow an image to be
+              transcribed, set its status to &apos;Draft&apos; and remove the
+              text from its transcript field.
+            </p>
+          </>,
+        );
+      } else {
+        setAlreadyTranscribedModal(
+          <>
+            {`You have selected ${totalImages} image${totalImages === 1 ? "" : "s"}, of which ` +
+              `${totalImages - imageToBeTranscribed} ${totalImages - imageToBeTranscribed === 1 ? "has" : "have"} ` +
+              `already been transcribed. This action will transcribe ${imageToBeTranscribed} ` +
+              `image${imageToBeTranscribed === 1 ? "" : "s"}. Would you like to proceed?`}
+            <p className="mt-4 text-sm">
+              <strong>Tip:</strong> An image is considered transcribed if its
+              transcription field contains text, if its status is
+              &apos;Transcribed&apos; or &apos;Finalised&apos;, or if it already
+              has an AI transcription job in progress. To allow an image to be
+              transcribed, set its status to &apos;Draft&apos; and remove the
+              text from its transcript field.
+            </p>
+          </>,
+        );
+      }
       return;
     }
 
@@ -230,7 +229,7 @@ export const DocumentTableHeader: FunctionComponent<
         </Button>
         <ConfirmationModal
           showIcon={true}
-          heading={"We’ve already transcribed some of your images"}
+          heading={"Some of your images are already transcribed"}
           description={showAlreadyTranscribedModal!}
           primaryButton={{
             label: "Transcribe",
@@ -243,6 +242,18 @@ export const DocumentTableHeader: FunctionComponent<
           }}
           isOpen={!!showAlreadyTranscribedModal}
           handleClose={() => setAlreadyTranscribedModal(null)}
+        />
+        <ConfirmationModal
+          showIcon={true}
+          heading={"All of your images are already transcribed"}
+          description={showNoImagesToTranscribeModal!}
+          primaryButton={{
+            label: "OK",
+            buttonVariant: "default",
+            onClick: () => setNoImagesToTranscribeModal(null),
+          }}
+          isOpen={!!showNoImagesToTranscribeModal}
+          handleClose={() => setNoImagesToTranscribeModal(null)}
         />
       </div>
     </div>

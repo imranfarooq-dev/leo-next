@@ -11,7 +11,7 @@ import { useAuth } from "@clerk/nextjs";
 import { AddDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
 import { addDocument as addNewDocumentService } from "@/services/document-service";
 import { Document } from "@/types/dashboard";
-import { transcribeImage } from "@/services/ai-service";
+import { transcribe } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
@@ -92,12 +92,11 @@ export const DocumentModalFooter: FunctionComponent<
           )
           .filter((id) => id !== null) as string[];
 
-        const transcribedImageIds: string[] = await transcribeImage(token, {
+        const transcribedImageIds: string[] = await transcribe(token, {
           imageIds: imagesIds,
         });
 
-        // The document is not yet in the store, not sure what we need to do here.
-        // setImagesTranscribed(transcribedImageIds);
+        setImagesTranscribed(transcribedImageIds);
       } catch (error) {
         console.error(error);
       } finally {

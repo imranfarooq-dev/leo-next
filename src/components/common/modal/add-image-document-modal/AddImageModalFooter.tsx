@@ -11,7 +11,7 @@ import { useAuth } from "@clerk/nextjs";
 import { AddImageDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
 import { addImageToDocument as addImageToDocumentService } from "@/services/image-service";
 import { Image } from "@/types/dashboard";
-import { transcribeImage } from "@/services/ai-service";
+import { transcribe } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 
@@ -89,7 +89,7 @@ export const AddImageModalFooter: FunctionComponent<
         const token = await getToken();
         if (!token) return;
 
-        const transcribedImageIds: string[] = await transcribeImage(token, {
+        const transcribedImageIds: string[] = await transcribe(token, {
           imageIds: imagesIds,
         });
 

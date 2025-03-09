@@ -51,8 +51,9 @@ export const APIS = {
     fetchTranscription: (imageId: string) => `${TRANSCRIPTION_PATH}/${imageId}`,
     createOrUpdateTranscription: (imageId: string) =>
       `${TRANSCRIPTION_PATH}/${imageId}`,
-    transcribeImage: `${TRANSCRIPTION_PATH}/ai`,
+    transcribe: `${TRANSCRIPTION_PATH}/ai`,
     status: `${TRANSCRIPTION_PATH}/status`,
+    fetchTranscribableImages: `${TRANSCRIPTION_PATH}/transcribable`,
   },
   note: {
     createOrUpdateNote: (imageId: string) => `${NOTE_PATH}/${imageId}`,
