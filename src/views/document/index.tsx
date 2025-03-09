@@ -16,6 +16,7 @@ import { fetchDocumentById } from "@/services/document-service";
 import { toast } from "sonner";
 import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 
 type Props = {};
 
@@ -30,6 +31,9 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
     selectedImageId,
   } = useDocumentStore();
   const { documentId, imageId } = useMemo(() => router.query, [router.query]);
+
+  // Add transcription polling
+  useTranscriptionPolling();
 
   const getDocumentById = useCallback(
     async (documentId: string, signal: AbortSignal) => {

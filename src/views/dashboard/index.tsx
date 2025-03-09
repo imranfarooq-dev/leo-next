@@ -16,6 +16,7 @@ import { DocumentsLoader } from "@/components/dashboard/loader";
 import { useListStore } from "@/stores/useListStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { useTableStore } from "@/stores/useTableStore";
+import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { getToken } = useAuth();
@@ -31,6 +32,9 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { pagination, setDocumentCount } = useTableStore();
   const { selectedList } = useListStore();
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Add transcription polling
+  useTranscriptionPolling();
 
   // Track previous values to detect changes
   const prevDepsRef = useRef({

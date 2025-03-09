@@ -29,6 +29,7 @@ export const AddImageModalFooter: FunctionComponent<
     setImagesTranscribed,
     addImagesToDocument,
     resetAddImageDocument,
+    setImagesTranscribing,
   } = useDocumentStore();
   const {
     image_limits,
@@ -89,11 +90,10 @@ export const AddImageModalFooter: FunctionComponent<
         const token = await getToken();
         if (!token) return;
 
-        const transcribedImageIds: string[] = await transcribe(token, {
+        const imageIdsTranscribing = await transcribe(token, {
           imageIds: imagesIds,
         });
-
-        setImagesTranscribed(transcribedImageIds);
+        setImagesTranscribing(imageIdsTranscribing);
       } catch (error) {
         console.error(error);
       } finally {

@@ -19,7 +19,10 @@ import MutedNote from "@/assets/icon/muted-note.svg";
 import Edit from "@/assets/icon/edit.svg";
 import Trash from "@/assets/icon/trash.svg";
 import { useRouter } from "next/router";
-import { TranscriptionStatus } from "@/shared/constants";
+import {
+  TranscriptionJobStatus,
+  TranscriptionStatus,
+} from "@/shared/constants";
 import { useSortable } from "@dnd-kit/sortable";
 import { UniqueIdentifier } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
@@ -34,6 +37,7 @@ import { updateImage as updateImageService } from "@/services/image-service";
 import { Image as ImageType } from "@/types/dashboard/image";
 import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { Loader } from "@/components/ui/loader";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -291,6 +295,10 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
+        {/*Transcription in progress spinner*/}
+        {image.transcription_job_status ===
+          TranscriptionJobStatus.InProgress && <Loader className="size-5" />}
+
         {/*Notes Icon*/}
         {showNotesIcon && (
           <Image

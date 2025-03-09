@@ -8,6 +8,7 @@ import {
 import {
   AddDocumentStage,
   AddImageDocumentStage,
+  TranscriptionJobStatus,
   TranscriptionStatus,
 } from "@/shared/constants";
 
@@ -34,6 +35,7 @@ interface DocumentState {
   setShowAddDocumentModal: (showAddDocumentModal: boolean) => void;
   setAddDocument: (addDocument: AddDocument) => void;
   deleteImage: (imageId: string) => void;
+  setImagesTranscribing: (imageIds: string[]) => void;
   setImagesTranscribed: (imageIds: string[]) => void;
   addImagesToDocument: (documentId: string, images: Image[]) => void;
   resetAddImageDocument: () => void;
@@ -155,6 +157,53 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
       };
     }),
 
+  setImagesTranscribing: (imageIds) =>
+    set((state) => {
+      const updatedDocumentSummaries = state.documentSummaries.map(
+        (document) => ({
+          ...document,
+          images: document.images.map((image) =>
+            imageIds.includes(image.id)
+              ? {
+                  ...image,
+                  transcription_job_status: TranscriptionJobStatus.InProgress,
+                }
+              : image,
+          ),
+        }),
+      );
+
+      const updatedCurrentDocument = state.currentDocument && {
+        ...state.currentDocument,
+        images: state.currentDocument.images.map((image) =>
+          imageIds.includes(image.id)
+            ? {
+                ...image,
+                transcription_job_status: TranscriptionJobStatus.InProgress,
+              }
+            : image,
+        ),
+      };
+
+      const updatedShowDocumentMetadata = state.showDocumentMetadata && {
+        ...state.showDocumentMetadata,
+        images: state.showDocumentMetadata.images.map((image) =>
+          imageIds.includes(image.id)
+            ? {
+                ...image,
+                transcription_job_status: TranscriptionJobStatus.InProgress,
+              }
+            : image,
+        ),
+      };
+
+      return {
+        documentSummaries: updatedDocumentSummaries,
+        currentDocument: updatedCurrentDocument,
+        showDocumentMetadata: updatedShowDocumentMetadata,
+      };
+    }),
+
   setImagesTranscribed: (imageIds) =>
     set((state) => {
       const updatedDocumentSummaries = state.documentSummaries.map(
@@ -266,6 +315,12 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
           image.id === imageId ? { ...image, ...properties } : image,
         ),
       }));
+
+      console.log(
+        "Updated image",
+        imageId,
+        state.currentDocument?.images.find((image) => image.id === imageId),
+      );
 
       return {
         showDocumentMetadata: state.showDocumentMetadata,

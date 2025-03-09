@@ -29,6 +29,7 @@ export const DocumentModalFooter: FunctionComponent<
     resetAddDocument,
     setImagesTranscribed,
     addNewDocument,
+    setImagesTranscribing,
   } = useDocumentStore();
 
   const {
@@ -92,11 +93,11 @@ export const DocumentModalFooter: FunctionComponent<
           )
           .filter((id) => id !== null) as string[];
 
-        const transcribedImageIds: string[] = await transcribe(token, {
+        // TODO(jaw): Set images transcribing in the right order
+        const imageIdsTranscribing = await transcribe(token, {
           imageIds: imagesIds,
         });
-
-        setImagesTranscribed(transcribedImageIds);
+        setImagesTranscribing(imageIdsTranscribing);
       } catch (error) {
         console.error(error);
       } finally {

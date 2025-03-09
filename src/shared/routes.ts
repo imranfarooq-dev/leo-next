@@ -54,6 +54,7 @@ export const APIS = {
     transcribe: `${TRANSCRIPTION_PATH}/ai`,
     status: `${TRANSCRIPTION_PATH}/status`,
     fetchTranscribableImages: `${TRANSCRIPTION_PATH}/transcribable`,
+    jobStatuses: `${TRANSCRIPTION_PATH}/jobs`,
   },
   note: {
     createOrUpdateNote: (imageId: string) => `${NOTE_PATH}/${imageId}`,

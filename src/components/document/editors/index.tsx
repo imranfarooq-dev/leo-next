@@ -28,6 +28,7 @@ import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { fetchTranscription } from "@/services/transcription-service";
 import { useEditorStore } from "@/stores/useEditorStore";
+import { Image as ImageType } from "@/types/dashboard";
 
 type Props = {};
 
@@ -47,12 +48,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     transcriptionFailed: false,
   });
 
-  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
-
-  const selectedImage = useMemo(() => {
-    if (!currentDocument?.images || !selectedImageId) return null;
-    return currentDocument.images.find((image) => image.id === selectedImageId);
-  }, [selectedImageId, currentDocument]);
+  const {
+    selectedImageId,
+    currentDocument,
+    updateImage,
+    setImagesTranscribing,
+  } = useDocumentStore();
 
   const { editorMode } = useEditorStore();
   const {
@@ -89,17 +90,19 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     }));
   }, []);
 
+  const selectedImageStatus = useMemo(() => {
+    if (!currentDocument || !selectedImageId) return null;
+    const selectedImage: ImageType | undefined = currentDocument.images.find(
+      (img) => img.id === selectedImageId,
+    );
+    if (!selectedImage) return null;
+    return selectedImage.transcription_job_status;
+  }, [currentDocument?.images, selectedImageId]);
+
   // Update loading state when image changes or has IN_PROGRESS status
   useEffect(() => {
-    if (
-      selectedImage &&
-      "transcription_job_status" in selectedImage &&
-      selectedImage?.transcription_job_status ===
-        TranscriptionJobStatus.InProgress
-    ) {
-      setLoading(true);
-    }
-  }, [selectedImage]);
+    setLoading(selectedImageStatus === TranscriptionJobStatus.InProgress);
+  }, [selectedImageStatus]);
 
   const generateAITranscribe = useCallback(async () => {
     setModalStates((prevStates) => ({
@@ -108,56 +111,57 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       alreadyTranscribed: false,
     }));
     try {
-      setLoading(true);
-
       const token = await getToken();
 
-      if (!token || !selectedImage || !currentDocument) {
+      if (!token || !selectedImageId || !currentDocument) {
         throw new Error("Missing required data");
       }
 
-      const imageId = selectedImage.id;
-      const transcribedImageIds: string[] = await transcribe(token, {
-        imageIds: [imageId],
+      // TODO(jaw): Set images transcribing in the right order
+      const imageIdsTranscribing = await transcribe(token, {
+        imageIds: [selectedImageId],
       });
+      setImagesTranscribing(imageIdsTranscribing);
 
-      if (!transcribedImageIds) {
-        throw new Error("Transcription failed");
-      }
+      // if (!transcribedImageIds) {
+      //   throw new Error("Transcription failed");
+      // }
 
-      const transcription: Transcription | undefined = await fetchTranscription(
-        token,
-        transcribedImageIds[0],
-      );
+      // const transcription: Transcription | undefined = await fetchTranscription(
+      //   token,
+      //   transcribedImageIds[0],
+      // );
 
-      if (!transcription) {
-        throw new Error("Transcription failed");
-      }
+      // if (!transcription) {
+      //   throw new Error("Transcription failed");
+      // }
 
-      updateImage(imageId, {
-        transcription_job_status: transcription.job_status,
-        ai_transcription_text: transcription.ai_transcription_text,
-        current_transcription_text: transcription.current_transcription_text,
-      });
+      // updateImage(selectedImageId, {
+      //   transcription_job_status: transcription.job_status,
+      //   ai_transcription_text: transcription.ai_transcription_text,
+      //   current_transcription_text: transcription.current_transcription_text,
+      // });
     } catch (error) {
       console.error("Failed to transcribe:", error);
       toggleTranscriptionFailed();
-      setLoading(false); // Only set loading to false on error
     } finally {
       const token = await getToken();
       if (!token) return;
       fetchSubscriptionData(token);
-      setLoading(false);
     }
   }, [
     fetchSubscriptionData,
     getToken,
-    selectedImage,
+    selectedImageId,
     currentDocument,
     updateImage,
   ]);
 
   const handleTranscribe = useCallback(async () => {
+    if (!selectedImageId) return;
+    const selectedImage: ImageType | undefined = currentDocument?.images.find(
+      (img) => img.id === selectedImageId,
+    );
     if (!selectedImage) return;
 
     const totalCredits = lifetime_credits + monthly_credits;
@@ -190,7 +194,8 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     generateAITranscribe,
     lifetime_credits,
     monthly_credits,
-    selectedImage,
+    selectedImageId,
+    currentDocument,
     toggleModal,
     setCreditsWarningModal,
   ]);

@@ -38,7 +38,8 @@ export const DocumentTableHeader: FunctionComponent<
     useState<ReactNode | null>(null);
 
   const { selectedDocuments } = useTableStore();
-  const { documentSummaries, setImagesTranscribed } = useDocumentStore();
+  const { documentSummaries, setImagesTranscribed, setImagesTranscribing } =
+    useDocumentStore();
 
   const {
     lifetime_credits,
@@ -69,11 +70,12 @@ export const DocumentTableHeader: FunctionComponent<
         .rows.map((row) => row.original);
 
       const documentIds = selectedRows.map((doc) => doc.id);
-      const transcribedImageIds: string[] = await transcribe(token, {
+
+      // TODO(jaw): Set images transcribing in the right order
+      const imageIdsTranscribing = await transcribe(token, {
         documentIds: documentIds,
       });
-
-      setImagesTranscribed(transcribedImageIds);
+      setImagesTranscribing(imageIdsTranscribing);
     } catch (error) {
       console.error(error);
     } finally {
