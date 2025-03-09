@@ -6,7 +6,7 @@ type Props = {};
 
 export const FAQHeader: FunctionComponent<PropsWithChildren<Props>> = () => {
   const handleContactUsClick = useCallback(() => {
-    window.location.href = "mailto:jon@tryleo.ai";
+    window.location.href = "mailto:support@tryleo.ai";
   }, []);
 
   return (

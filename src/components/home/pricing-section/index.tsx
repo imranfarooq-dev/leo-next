@@ -17,7 +17,7 @@ export const PricingSection: FunctionComponent<
   const handleGetStartedClick = useCallback(
     (buttonText: string) => {
       if (buttonText === "Contact us") {
-        window.location.href = "mailto:jon@tryleo.ai";
+        window.location.href = "mailto:support@tryleo.ai";
       } else {
         router.push(ROUTES.dashboard);
       }
