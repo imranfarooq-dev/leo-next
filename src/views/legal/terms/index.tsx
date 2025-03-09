@@ -21,7 +21,7 @@ export const TermsAndConditionsView: FunctionComponent<
         Terms of Service
       </h1>
       <p className={classNames("mb-4", "prose", "prose-slate", "max-w-none")}>
-        Effective date: 09/March/2025
+        Effective date: 10/March/2025
       </p>
 
       {TermsAndConditions.map(({ title, content }, index) => (

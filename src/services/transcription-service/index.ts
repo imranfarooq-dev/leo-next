@@ -11,8 +11,6 @@ export const fetchTranscription = async (
   signal?: AbortSignal,
 ): Promise<Transcription | undefined> => {
   try {
-    toast.loading("Fetching transcription ...");
-
     const response: AxiosResponse = await axios.get(
       APIS.transcription.fetchTranscription(imageId),
       {
@@ -28,14 +26,10 @@ export const fetchTranscription = async (
     }
 
     const responseData = response.data;
-    toast.success("Transcription fetched");
-
     return responseData.data;
   } catch (error: unknown) {
     handleAxiosError(error);
     throw error;
-  } finally {
-    toast.dismiss();
   }
 };
 

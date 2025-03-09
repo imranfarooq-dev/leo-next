@@ -10,7 +10,7 @@ export const transcribe = async (
   signal?: AbortSignal,
 ): Promise<string[]> => {
   try {
-    toast.loading("Transcribing...");
+    toast.loading("Submitting transcription jobs...");
     const response = await axios.post(APIS.transcription.transcribe, data, {
       headers: { session },
       signal,
@@ -21,15 +21,12 @@ export const transcribe = async (
     }
 
     const responseData = response.data;
-    const transcribedImageIds: string[] = responseData.transcribedImageIds;
     const allImageIds = responseData.allImageIds;
     toast.success(
-      `${transcribedImageIds.length} / ${allImageIds.length} ${
-        allImageIds.length === 1 ? "image" : "images"
-      } transcribed`,
+      `Submitted ${allImageIds.length} transcription ${allImageIds.length === 1 ? "job" : "jobs"}`,
     );
 
-    return transcribedImageIds;
+    return allImageIds;
   } catch (error) {
     handleAxiosError(error);
     throw error;

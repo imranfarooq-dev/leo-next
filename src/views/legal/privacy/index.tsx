@@ -21,7 +21,7 @@ export const PrivacyPolicyView: FunctionComponent<
         Privacy Policy
       </h1>
       <p className={classNames("mb-4", "prose", "prose-slate", "max-w-none")}>
-        Effective date: 09/March/2025
+        Effective date: 10/March/2025
       </p>
 
       {PrivacyPolicy.map(({ title, content }, index) => (
