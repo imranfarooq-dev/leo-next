@@ -19,6 +19,7 @@ import { Loader } from "@/components/ui/loader";
 import { useEffect, useState } from "react";
 import { MobileWarningModal } from "@/components/common/modal/mobile-warning-modal";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
+import { VersionDisplay } from "@/components/dashboard/version-display";
 
 type Props = {
   page: DashboardLayoutPage;
@@ -135,7 +136,9 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
             style={{
               width: `${dimensions.width}px`,
             }}
-            className={classNames("flex border-r bg-light-accent  px-2 py-6")}
+            className={classNames(
+              "flex border-r bg-light-accent px-2 pb-3 pt-6",
+            )}
           >
             <aside className={classNames("flex flex-1 flex-col")}>
               <Link href={ROUTES.dashboard}>
@@ -151,6 +154,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                 <AllDocumentButton />
               </div>
               <ListSection />
+              <VersionDisplay />
             </aside>
             <div
               className={classNames("w-5 cursor-col-resize")}
