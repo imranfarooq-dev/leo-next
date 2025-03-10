@@ -55,7 +55,7 @@ export const FAQs: FAQ[] = [
   {
     title: "How do you store and use my data?",
     description:
-      "Your data is stored securely and used solely to monitor and improve the performance of our transcription services. We prioritize your privacy and adhere to all applicable data protection regulations. We will never sell your data to third parties (including to advertisers, data brokers, or anybody else) nor share data with external parties unless you explicitly authorize it or we are required by law. In addition, we collect and process all personal information in adherence to both the UK and EU General Data Protection Regulation (GDPR) standards.",
+      "We prioritize your privacy and adhere to all applicable data protection regulations. We will never sell your data to third parties (including to advertisers, data brokers, or anybody else). In addition, we collect and process all personal information in adherence to both the UK and EU General Data Protection Regulation (GDPR) standards. For more details, please refer to our <a href='/legal/privacy'>Privacy Policy</a> and <a href='/legal/terms'>Terms of Service</a>.",
   },
 ];
 
