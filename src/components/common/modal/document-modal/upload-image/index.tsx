@@ -5,21 +5,30 @@ import { UploadedImagesList } from "@/components/common/modal/UploadedImagesList
 import { MAX_IMAGE_UPLOAD_LIMIT } from "@/shared/constants";
 import { toast } from "sonner";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { AddDocument } from "@/types/dashboard";
 
 export const UploadImageBody = () => {
   const { addDocument, setAddDocument } = useDocumentStore();
 
   const handleAddFile = useCallback(
     (files: File[]) => {
-      if (addDocument?.images.length + files.length >= MAX_IMAGE_UPLOAD_LIMIT) {
+      if (!addDocument) return;
+
+      const newTotalImages = addDocument.images.length + files.length;
+      if (newTotalImages >= MAX_IMAGE_UPLOAD_LIMIT) {
         toast.error(
           `Only ${MAX_IMAGE_UPLOAD_LIMIT} images can be uploaded at a time`,
         );
         return;
       }
+
+      // Create new array once
+      const newImages = [...addDocument.images, ...files];
+
+      // Update state in a single operation
       setAddDocument({
         ...addDocument,
-        images: [...(addDocument?.images || []), ...files],
+        images: newImages,
       });
     },
     [addDocument, setAddDocument],
@@ -29,10 +38,10 @@ export const UploadImageBody = () => {
     (index: number, file: File) => {
       if (!addDocument) return;
 
-      let updatedFiles = [...addDocument.images];
+      const updatedFiles = [...addDocument.images];
       updatedFiles.splice(index, 1);
 
-      const tempSelectedImages = addDocument.selectedImages;
+      const tempSelectedImages = new Map(addDocument.selectedImages);
       tempSelectedImages.delete(file.name);
 
       setAddDocument({
@@ -46,11 +55,15 @@ export const UploadImageBody = () => {
 
   const handleSelectImage = useCallback(
     (file: File) => {
-      const tempSelectedImages = addDocument.selectedImages;
+      if (!addDocument) return;
 
-      tempSelectedImages.has(file.name)
-        ? tempSelectedImages.delete(file.name)
-        : tempSelectedImages.set(file.name, file);
+      const tempSelectedImages = new Map(addDocument.selectedImages);
+
+      if (tempSelectedImages.has(file.name)) {
+        tempSelectedImages.delete(file.name);
+      } else {
+        tempSelectedImages.set(file.name, file);
+      }
 
       setAddDocument({
         ...addDocument,
@@ -61,16 +74,18 @@ export const UploadImageBody = () => {
   );
 
   const toggleSelectAllImages = useCallback(() => {
-    const { images, selectedImages } = addDocument;
+    if (!addDocument) return;
+
+    const { images } = addDocument;
     const updatedSelectedImages = new Map<string, File>();
 
-    if (images.length === selectedImages.size) {
+    if (images.length === addDocument.selectedImages.size) {
       setAddDocument({
         ...addDocument,
         selectedImages: updatedSelectedImages,
       });
     } else {
-      images.forEach((image) => {
+      images.forEach((image: File) => {
         updatedSelectedImages.set(image.name, image);
       });
 

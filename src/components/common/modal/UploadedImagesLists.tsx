@@ -36,9 +36,16 @@ export const UploadedImagesList: FunctionComponent<
     handleDrop,
     isDragging,
     droppedFiles,
+    clearDroppedFiles,
   } = useDragAndDropFiles();
-  const addFileRef = useRef<((files: File[]) => void) | null>(null);
-  addFileRef.current = handleAddFile;
+
+  // Create a stable reference to handleAddFile
+  const addFileRef = useRef(handleAddFile);
+
+  // Update the ref when handleAddFile changes
+  useEffect(() => {
+    addFileRef.current = handleAddFile;
+  }, [handleAddFile]);
 
   const handleInputFileChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -48,14 +55,15 @@ export const UploadedImagesList: FunctionComponent<
         addFileRef.current(fileArray);
       }
     },
-    [],
+    [], // No dependencies needed since we use the ref
   );
 
   useEffect(() => {
     if (!droppedFiles || !addFileRef.current) return;
 
     addFileRef.current(droppedFiles);
-  }, [droppedFiles]);
+    clearDroppedFiles(); // Clear the files after handling them
+  }, [droppedFiles, clearDroppedFiles]);
 
   return (
     <div className={classNames("h-full gap-5 pt-5")}>

@@ -7,9 +7,10 @@ type UseDragAndDropResult = {
   handleDragOver: (e: DragEvent) => void;
   handleDrop: (e: DragEvent) => void;
   droppedFiles: File[] | null;
+  clearDroppedFiles: () => void;
 };
 
-const MAX_FILE_SIZE_MB = 5;
+const MAX_FILE_SIZE_MB = 50;
 const ALLOWED_FILE_TYPES = [
   "image/jpeg",
   "image/png",
@@ -52,6 +53,10 @@ export const useDragAndDropFiles = (): UseDragAndDropResult => {
     setIsDragging(true);
   }, []);
 
+  const clearDroppedFiles = useCallback(() => {
+    setDroppedFiles(null);
+  }, []);
+
   const handleDrop = useCallback(
     (e: DragEvent) => {
       e.preventDefault();
@@ -60,7 +65,10 @@ export const useDragAndDropFiles = (): UseDragAndDropResult => {
 
       const files = e.dataTransfer.files;
       if (files && files.length > 0) {
-        setDroppedFiles(validateFiles(files));
+        const validatedFiles = validateFiles(files);
+        if (validatedFiles.length > 0) {
+          setDroppedFiles(validatedFiles);
+        }
       }
     },
     [validateFiles],
@@ -73,5 +81,6 @@ export const useDragAndDropFiles = (): UseDragAndDropResult => {
     handleDragOver,
     handleDrop,
     droppedFiles,
+    clearDroppedFiles,
   };
 };

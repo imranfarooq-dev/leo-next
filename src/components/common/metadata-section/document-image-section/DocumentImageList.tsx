@@ -249,7 +249,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             unoptimized={true}
           />
         </div>
-        <p
+        <p // TODO(jaw): Fix me
           className={classNames(
             "w-2.5 flex-1 truncate text-sm font-normal",
             isDragging ? "text-primary" : "text-muted-secondary",
