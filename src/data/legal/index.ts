@@ -28,24 +28,24 @@ export const TermsAndConditions: Legal[] = [
   {
     title: "4. User content and rights",
     content: `
-<p><strong>Ownership of content:</strong> You retain all rights and ownership of the content you upload to Leo, including manuscript images, transcripts, and metadata. Leo does not claim ownership of your content.</p>
-<p><strong>License to Leo:</strong> By uploading or creating content on the Service, you grant Leo a perpetual, worldwide, royalty-free, non-exclusive license to use, copy, store, transmit, display, modify, and create derivative works from your content solely for the purposes of operating, maintaining, and improving the Service. This includes using your content to provide the transcription service to you, to troubleshoot and monitor the Service's performance, and to improve and train our AI models.</p>
-<p><strong>Sub-licensing to service providers:</strong> You agree that Leo may sub-license the above rights to trusted third-party service providers who assist us in providing the Service (e.g., hosting or AI processing), under obligations of confidentiality and security.</p>
-<p><strong>Your responsibilities:</strong> By uploading content, you represent and warrant that:
-<ul>
-  <li>You have all necessary legal rights, licenses, and permissions to upload that content and to grant the license to Leo.</li>
-  <li>Use of your content by Leo does not infringe or violate the rights of any third party or any applicable laws.</li>
-</ul>
-</p>
-`,
+  <p><strong>Ownership of content:</strong> You retain all rights and ownership of the content you upload to Leo (e.g., manuscript images, transcripts, metadata). We do not claim ownership of your content.</p>
+  <p><strong>License to Leo:</strong> By uploading or creating content on the Service, you grant Leo a worldwide, royalty-free, non-exclusive license to use, copy, store, modify, and create derivative works from your content for the sole purpose of operating, maintaining, and improving the Service. This includes providing the transcription feature, troubleshooting, and refining our AI models.</p>
+  <p><strong>Sub-licensing to service providers:</strong> You agree that Leo may sub-license these rights to trusted third-party providers (e.g., hosting or AI processing), under obligations of confidentiality and security.</p>
+  <p><strong>Your responsibilities:</strong> By uploading content, you represent and warrant that:
+  <ul>
+    <li>You have all necessary legal rights and permissions to upload that content and grant Leo the license described.</li>
+    <li>Use of your content by Leo does not infringe or violate any law or third-party rights.</li>
+  </ul>
+  </p>
+  `,
   },
   {
     title: "5. Data usage and retention",
     content: `
-<p><strong>Use of uploaded content:</strong> Leo may use the content you upload (images, transcripts, metadata) to operate and improve the Service, including training our AI models. Any such use is covered by the license you grant above. We will not disclose your content to third parties except as needed to provide our Service or as required by law.</p>
-<p><strong>Retention of content:</strong> We store your uploaded images, transcripts, and associated metadata as long as necessary to fulfill the Service or for as long as is legally permissible. We may retain your content to improve our AI models and systems.</p>
-<p><strong>Retention of personal data:</strong> We do not retain your personal data after you delete your account, except as required by law or for legitimate business interests (e.g., billing records). Personal data is handled in accordance with our <a href="/legal/privacy">Privacy Policy</a>.</p>
-`,
+  <p><strong>Use of uploaded content:</strong> We use your uploaded content to provide and improve the Service, including training our AI models. We will not disclose your content to third parties except as required to deliver our Service or by law.</p>
+  <p><strong>Retention of personal data:</strong> We do not retain your personal data after you delete your account, except as required by law or for legitimate business interests (e.g., billing records). Personal data is handled in accordance with our <a href="/legal/privacy">Privacy Policy</a>.</p>
+  <p><strong>Deletion and limited retention:</strong> If you delete your content or close your account, we may retain and use non-personal or anonymized portions (e.g., manuscript images, transcripts, metadata) to enhance our Services, with access limited to authorized personnel. To request complete erasure of all non-personal data, please contact us at <a href="mailto:support@tryleo.ai">support@tryleo.ai</a> (fees may apply).</p>
+  `,
   },
   {
     title: "6. Acceptable use and content restrictions",
