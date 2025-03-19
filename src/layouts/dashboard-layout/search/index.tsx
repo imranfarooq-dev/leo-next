@@ -40,6 +40,13 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
     setResultsNote,
   } = useSearchStore();
 
+  // Add handler for input focus
+  const handleFocus = useCallback(() => {
+    if (searchValue) {
+      setIsDropdownVisible(true);
+    }
+  }, [searchValue]);
+
   const isSearchPage = useMemo(
     () => router.pathname === ROUTES.search,
     [router.pathname],
@@ -206,6 +213,7 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
         autoComplete={"off"}
         onKeyDown={handleKeyPress}
         onChange={handleSearchChange}
+        onFocus={handleFocus}
         className={classNames(
           "h-auto w-full overflow-hidden text-ellipsis whitespace-nowrap rounded-lg border px-3 py-2 pl-8 pr-2 text-sm outline-none focus:border-2 focus:border-primary",
         )}
@@ -219,7 +227,9 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
           unoptimized={true}
         />
       </div>
-      {!isSearchPage && showDropdown && <SearchDropdown />}
+      {!isSearchPage && showDropdown && (
+        <SearchDropdown onResultClick={() => setIsDropdownVisible(false)} />
+      )}
     </div>
   );
 };

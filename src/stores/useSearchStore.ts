@@ -14,6 +14,7 @@ interface SearchState {
   resultsDocumentAndList: SearchDocumentAndList[];
   resultsTranscript: TranscriptSearchByDocument[];
   resultsNote: NoteSearchByDocument[];
+  wasSearchPageVisited: boolean;
   setLoading: (isLoading: boolean) => void;
   setSearchValue: (searchValue: string) => void;
   setSearchMode: (searchMode: SearchMode) => void;
@@ -25,6 +26,7 @@ interface SearchState {
     resultsTranscript: TranscriptSearchByDocument[],
   ) => void;
   setResultsNote: (resultsNote: NoteSearchByDocument[]) => void;
+  setWasSearchPageVisited: (wasSearchPageVisited: boolean) => void;
   resetSearch: () => void;
 }
 
@@ -36,6 +38,7 @@ export const useSearchStore = create<SearchState>((set) => ({
   resultsDocumentAndList: [],
   resultsTranscript: [],
   resultsNote: [],
+  wasSearchPageVisited: false,
   setLoading: (isLoading: boolean) => set({ isLoading }),
   setSearchValue: (searchValue: string) => set({ searchValue }),
   setSearchMode: (searchMode: SearchMode) => set({ searchMode }),
@@ -47,6 +50,8 @@ export const useSearchStore = create<SearchState>((set) => ({
   setResultsTranscript: (resultsTranscript: TranscriptSearchByDocument[]) =>
     set({ resultsTranscript }),
   setResultsNote: (resultsNote: NoteSearchByDocument[]) => set({ resultsNote }),
+  setWasSearchPageVisited: (wasSearchPageVisited: boolean) =>
+    set({ wasSearchPageVisited }),
   resetSearch: () =>
     set({
       isLoading: false,
@@ -56,5 +61,6 @@ export const useSearchStore = create<SearchState>((set) => ({
       resultsDocumentAndList: [],
       resultsTranscript: [],
       resultsNote: [],
+      wasSearchPageVisited: false,
     }),
 }));

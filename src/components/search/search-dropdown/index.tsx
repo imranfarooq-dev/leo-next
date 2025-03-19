@@ -7,12 +7,17 @@ import { extractTextFromHtml, findTextSnippets } from "@/shared/utils";
 import Image from "next/image";
 import Note from "@/assets/icon/note.svg";
 import Transcribe from "@/assets/icon/transcribe.svg";
+import { useRouter } from "next/router";
+import { ROUTES } from "@/shared/routes";
 
-type Props = {};
+type Props = {
+  onResultClick: () => void;
+};
 
-export const SearchDropdown: FunctionComponent<
-  PropsWithChildren<Props>
-> = () => {
+export const SearchDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
+  onResultClick,
+}) => {
+  const router = useRouter();
   const {
     isLoading,
     resultsDocumentAndList,
@@ -79,7 +84,7 @@ export const SearchDropdown: FunctionComponent<
       {!isLoading && hasResults && (
         <div className="flex flex-col gap-2">
           {resultsDocumentAndList.map((item: SearchDocumentAndList) => (
-            <ItemList key={item.id} item={item} />
+            <ItemList key={item.id} item={item} onResultClick={onResultClick} />
           ))}
 
           {resultsTranscript.map((doc) =>
@@ -92,9 +97,10 @@ export const SearchDropdown: FunctionComponent<
               return (
                 <div
                   key={image.id}
-                  onClick={() =>
-                    (window.location.href = `/document/${doc.document_id}`)
-                  }
+                  onClick={async () => {
+                    onResultClick();
+                    await router.push(`${ROUTES.document}/${doc.document_id}`);
+                  }}
                   className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-light-foreground"
                 >
                   <Image
@@ -131,9 +137,10 @@ export const SearchDropdown: FunctionComponent<
               return (
                 <div
                   key={image.id}
-                  onClick={() =>
-                    (window.location.href = `/document/${doc.document_id}`)
-                  }
+                  onClick={async () => {
+                    onResultClick();
+                    await router.push(`${ROUTES.document}/${doc.document_id}`);
+                  }}
                   className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-light-foreground"
                 >
                   <Image

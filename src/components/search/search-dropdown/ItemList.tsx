@@ -15,22 +15,30 @@ import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {
   item: SearchDocumentAndList;
+  onResultClick: () => void;
 };
 
 export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
   item,
+  onResultClick,
 }) => {
   const router = useRouter();
   const { lists, setSelectedList } = useListStore();
-  const { searchValue, resetSearch } = useSearchStore();
+  const { searchValue, resetSearch, setWasSearchPageVisited } =
+    useSearchStore();
 
   const handleClick = useCallback(
     async (item: SearchDocumentAndList) => {
       switch (item.type) {
         case SearchDocumentAndListTypeEnum.Document:
+          onResultClick();
+          if (router.pathname !== ROUTES.search) {
+            setWasSearchPageVisited(false);
+          }
           await router.push(`${ROUTES.document}/${item.id}`);
           break;
         case SearchDocumentAndListTypeEnum.List:
+          onResultClick();
           if (router.pathname !== ROUTES.dashboard) {
             await router.push(ROUTES.dashboard);
           }
@@ -40,14 +48,23 @@ export const ItemList: FunctionComponent<PropsWithChildren<Props>> = ({
           } else {
             console.warn(`List with id ${item.id} not found`);
           }
+          if (router.pathname !== ROUTES.search) {
+            setWasSearchPageVisited(false);
+          }
+          resetSearch();
           break;
         default:
           console.warn(`Unknown item type: ${item.type}`);
       }
-
-      resetSearch();
     },
-    [lists, router, setSelectedList, resetSearch],
+    [
+      lists,
+      router,
+      setSelectedList,
+      resetSearch,
+      onResultClick,
+      setWasSearchPageVisited,
+    ],
   );
 
   const escapeRegExp = useCallback((string: string) => {

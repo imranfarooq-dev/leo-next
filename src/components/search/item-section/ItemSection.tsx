@@ -1,4 +1,4 @@
-import { FunctionComponent, PropsWithChildren } from "react";
+import { FunctionComponent, PropsWithChildren, useCallback } from "react";
 import classNames from "classnames";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ItemList } from "@/components/search/search-dropdown/ItemList";
@@ -8,6 +8,10 @@ type Props = {};
 
 export const ItemSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { isLoading, resultsDocumentAndList } = useSearchStore();
+
+  const handleResultClick = useCallback(() => {
+    // No-op - we don't need dropdown behavior on the search page
+  }, []);
 
   return (
     <div
@@ -21,7 +25,11 @@ export const ItemSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         </div>
       ) : (
         resultsDocumentAndList.map((result) => (
-          <ItemList key={result.id} item={result} />
+          <ItemList
+            key={result.id}
+            item={result}
+            onResultClick={handleResultClick}
+          />
         ))
       )}
       {!isLoading && !resultsDocumentAndList.length && (

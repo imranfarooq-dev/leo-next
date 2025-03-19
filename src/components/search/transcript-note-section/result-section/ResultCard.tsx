@@ -70,9 +70,8 @@ export const ResultCard: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleClick = useCallback(() => {
     router.push(
       `${ROUTES.document}/${document?.document_id}?imageId=${image.id}`,
-    ); // Does this work?
-    resetSearch();
-  }, [document?.document_id, image.id, router, resetSearch]);
+    );
+  }, [document?.document_id, image.id, router]);
 
   return (
     <div

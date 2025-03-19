@@ -1,4 +1,4 @@
-import { FunctionComponent, PropsWithChildren } from "react";
+import { FunctionComponent, PropsWithChildren, useEffect } from "react";
 import classNames from "classnames";
 import { SearchModeSelector } from "@/components/search/SearchModeSelector";
 import { ItemSection } from "@/components/search/item-section/ItemSection";
@@ -9,7 +9,11 @@ import { useSearchStore } from "@/stores/useSearchStore";
 type Props = {};
 
 export const SearchView: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const { searchMode } = useSearchStore();
+  const { searchMode, setWasSearchPageVisited } = useSearchStore();
+
+  useEffect(() => {
+    setWasSearchPageVisited(true);
+  }, [setWasSearchPageVisited]);
 
   return (
     <div

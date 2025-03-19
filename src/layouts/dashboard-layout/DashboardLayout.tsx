@@ -20,6 +20,8 @@ import { useEffect, useState } from "react";
 import { MobileWarningModal } from "@/components/common/modal/mobile-warning-modal";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { VersionDisplay } from "@/components/dashboard/version-display";
+import { useRouter } from "next/router";
+import { useSearchStore } from "@/stores/useSearchStore";
 
 type Props = {
   page: DashboardLayoutPage;
@@ -34,6 +36,13 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
   const { getToken } = useAuth();
   const { fetchSubscriptionData } = useSubscriptionStore();
   const [isInitialFetchDone, setIsInitialFetchDone] = useState(false);
+  const router = useRouter();
+  const {
+    resultsDocumentAndList,
+    resultsTranscript,
+    resultsNote,
+    wasSearchPageVisited,
+  } = useSearchStore();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -183,10 +192,28 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                 "!mr-3": page === DashboardLayoutPage.Transcription,
               })}
             >
-              <Link
-                href={ROUTES.dashboard}
+              <div
+                onClick={() => {
+                  // If we're on the search page, always go back to dashboard
+                  if (router.pathname === ROUTES.search) {
+                    router.push(ROUTES.dashboard);
+                    return;
+                  }
+
+                  // For other pages, check if we came from search page
+                  const hasSearchResults =
+                    resultsDocumentAndList.length > 0 ||
+                    resultsTranscript.length > 0 ||
+                    resultsNote.length > 0;
+
+                  if (hasSearchResults && wasSearchPageVisited) {
+                    router.push(ROUTES.search);
+                  } else {
+                    router.push(ROUTES.dashboard);
+                  }
+                }}
                 className={classNames(
-                  "flex items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
+                  "flex cursor-pointer items-center gap-1 rounded-lg p-3 hover:bg-light-foreground",
                 )}
               >
                 <Image
@@ -197,7 +224,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
                 <p className={classNames("text-sm font-bold text-primary")}>
                   Back
                 </p>
-              </Link>
+              </div>
             </div>
             <div
               className={classNames(
