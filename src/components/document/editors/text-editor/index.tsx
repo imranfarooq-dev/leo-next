@@ -385,7 +385,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       <div className={classNames("flex flex-1 flex-col gap-4 overflow-hidden")}>
         <EditorMenuBar editor={editor} />
         <div className={classNames("flex flex-1 flex-col overflow-y-auto")}>
-          {isLoading ? (
+          {isLoading && isTranscribe ? (
             <TranscriptionLoader />
           ) : (
             <div>
