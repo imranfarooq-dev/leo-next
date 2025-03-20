@@ -9,6 +9,7 @@ import { Lato } from "next/font/google";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import { StoreProvider } from "@/components/providers/StoreProvider";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const lato: NextFontWithVariable = Lato({
   subsets: ["latin"],
@@ -33,15 +34,21 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   const getLayout = Component.getLayout ?? ((page) => page);
 
   return (
-    <ClerkProvider>
-      <StoreProvider>
-        <main
-          className={classNames(lato.className, lato.variable, optima.variable)}
-        >
-          <Toaster position={"bottom-center"} />
-          {getLayout(<Component {...pageProps} />)}
-        </main>
-      </StoreProvider>
-    </ClerkProvider>
+    <ErrorBoundary>
+      <ClerkProvider>
+        <StoreProvider>
+          <main
+            className={classNames(
+              lato.className,
+              lato.variable,
+              optima.variable,
+            )}
+          >
+            <Toaster position={"bottom-center"} />
+            {getLayout(<Component {...pageProps} />)}
+          </main>
+        </StoreProvider>
+      </ClerkProvider>
+    </ErrorBoundary>
   );
 }

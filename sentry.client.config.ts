@@ -4,23 +4,37 @@
 
 import * as Sentry from "@sentry/nextjs";
 
+const ENVIRONMENT = process.env.NEXT_PUBLIC_ENVIRONMENT || "development";
+
 Sentry.init({
-  dsn: "https://d1d6a01804a49786d649657c96634485@o4509011089752064.ingest.us.sentry.io/4509011092897792",
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
   // Add optional integrations for additional features
   integrations: [Sentry.replayIntegration()],
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
+  // Environment-specific sampling rates
+  tracesSampleRate: 1.0,
 
-  // Define how likely Replay events are sampled.
-  // This sets the sample rate to be 10%. You may want this to be 100% while
-  // in development and sample at a lower rate in production
-  replaysSessionSampleRate: 0.1,
-
-  // Define how likely Replay events are sampled when an error occurs.
+  // Session replay sampling rates
+  replaysSessionSampleRate: 1.0,
   replaysOnErrorSampleRate: 1.0,
 
-  // Setting this option to true will print useful information to the console while you're setting up Sentry.
-  debug: false,
+  // Enable debug mode in development
+  debug: ENVIRONMENT === "development",
+
+  // Set the environment
+  environment: ENVIRONMENT,
+
+  // Ignore common browser extensions errors and local dev URLs
+  ignoreErrors: [
+    // Browser extensions
+    /^chrome-extension:\/\//,
+    /^moz-extension:\/\//,
+    // Local dev
+    /^localhost$/,
+    /^127\.0\.0\.1$/,
+    // Common browser API errors that are not actionable
+    "ResizeObserver loop limit exceeded",
+    "ResizeObserver loop completed with undelivered notifications",
+  ],
 });

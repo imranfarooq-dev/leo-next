@@ -4,12 +4,27 @@
 
 import * as Sentry from "@sentry/nextjs";
 
+const ENVIRONMENT = process.env.NODE_ENV || "development";
+
 Sentry.init({
-  dsn: "https://d1d6a01804a49786d649657c96634485@o4509011089752064.ingest.us.sentry.io/4509011092897792",
+  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
+  // Environment-specific sampling rates
+  tracesSampleRate: ENVIRONMENT === "production" ? 0.1 : 1.0,
 
-  // Setting this option to true will print useful information to the console while you're setting up Sentry.
-  debug: false,
+  // Enable debug mode in development
+  debug: ENVIRONMENT === "development",
+
+  // Set the environment
+  environment: ENVIRONMENT,
+
+  // Ignore health check endpoints and common server errors
+  ignoreErrors: [
+    // Health checks
+    "GET /api/health",
+    // Common server timeouts that are not actionable
+    "ETIMEDOUT",
+    "ECONNRESET",
+    "ECONNREFUSED",
+  ],
 });
