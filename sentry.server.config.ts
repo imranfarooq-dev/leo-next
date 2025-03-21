@@ -13,7 +13,7 @@ Sentry.init({
   tracesSampleRate: ENVIRONMENT === "production" ? 0.1 : 1.0,
 
   // Enable debug mode in development
-  debug: ENVIRONMENT === "development",
+  debug: false,
 
   // Set the environment
   environment: ENVIRONMENT,

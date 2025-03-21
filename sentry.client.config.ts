@@ -20,7 +20,7 @@ Sentry.init({
   replaysOnErrorSampleRate: 1.0,
 
   // Enable debug mode in development
-  debug: ENVIRONMENT === "development",
+  debug: false,
 
   // Set the environment
   environment: ENVIRONMENT,
