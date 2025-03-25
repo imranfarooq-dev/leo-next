@@ -41,8 +41,6 @@ export const DocumentModalFooter: FunctionComponent<
     setCreditsWarningModal,
     setStorageWarningModal,
   } = useSubscriptionStore();
-  const { getToken } = useAuth();
-
   const shouldSubmit = useMemo(() => {
     return (
       (addDocument.modalStage === AddDocumentStage.DocumentDetail &&
@@ -79,9 +77,6 @@ export const DocumentModalFooter: FunctionComponent<
       try {
         setLoading(true);
 
-        const token = await getToken();
-        if (!token) return;
-
         // TODO: Avoid this step. When we make a document, the BE should have an option for transcribing it.
         const imagesIds: string[] = document.images
           .map((image) =>
@@ -94,20 +89,18 @@ export const DocumentModalFooter: FunctionComponent<
           .filter((id) => id !== null) as string[];
 
         // TODO(jaw): Set images transcribing in the right order
-        const imageIdsTranscribing = await transcribe(token, {
+        const imageIdsTranscribing = await transcribe({
           imageIds: imagesIds,
         });
         setImagesTranscribing(imageIdsTranscribing);
       } catch (error) {
         console.error(error);
       } finally {
-        const token = await getToken();
-        if (!token) return;
-        fetchSubscriptionData(token);
+        fetchSubscriptionData();
         setLoading(false);
       }
     },
-    [fetchSubscriptionData, getToken],
+    [fetchSubscriptionData],
   );
 
   const handleAddDocument = useCallback(async () => {
@@ -159,14 +152,8 @@ export const DocumentModalFooter: FunctionComponent<
         formData.append("files", file);
       });
 
-      const token = await getToken();
-
-      if (!token) return;
-
-      const documentAdded: Document | undefined = await addNewDocumentService(
-        token,
-        formData,
-      );
+      const documentAdded: Document | undefined =
+        await addNewDocumentService(formData);
 
       if (!documentAdded) {
         closeModalAndReset();
@@ -191,7 +178,6 @@ export const DocumentModalFooter: FunctionComponent<
     addDocument.selectedImages,
     addDocument.selectedLists,
     closeModalAndReset,
-    getToken,
     handleAddTranscribedImage,
     image_limits,
     lifetime_credits,

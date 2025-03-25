@@ -11,9 +11,7 @@ import CrossIcon from "@/assets/icon/muted-cross.svg";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { useAuth } from "@clerk/nextjs";
 import { updateList } from "@/services/list-service";
-import { handleListUpdate } from "@/shared/utils/listTreeHelper";
 import { useListStore } from "@/stores/useListStore";
 
 type Props = {
@@ -29,8 +27,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [listName, setListName] = useState<string>("");
-  const { lists, renameList } = useListStore();
-  const { getToken } = useAuth();
+  const { renameList } = useListStore();
 
   const handleValueChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -43,10 +40,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
     try {
       setLoading(true);
 
-      const token = await getToken();
-      if (!token) return;
-
-      const success = await updateList(listName, listId, token);
+      const success = await updateList(listName, listId);
       if (!success) return;
       renameList(listId, listName);
     } catch (error) {
@@ -55,7 +49,7 @@ export const RenameModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, listId, onClose, listName, renameList]);
+  }, [listId, onClose, listName, renameList]);
 
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={onClose}>

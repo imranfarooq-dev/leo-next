@@ -12,7 +12,6 @@ import AI from "@/assets/icon/ai.svg";
 import { VersionHistory } from "@/components/document/editors/editor-footer/VersionHistory";
 import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
-import { useAuth } from "@clerk/nextjs";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Image as ImageType } from "@/types/dashboard";
 type Props = {
@@ -25,8 +24,6 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
   handleTranscribe,
 }) => {
   const { selectedImageId, currentDocument } = useDocumentStore();
-
-  const { getToken } = useAuth();
 
   const isDisabled = useMemo(() => {
     const selectedImage: ImageType | undefined = currentDocument?.images.find(
@@ -41,18 +38,15 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleExportClick = useCallback(async () => {
     if (!selectedImageId || !currentDocument) return;
-    const token = await getToken();
 
-    if (!token) return;
-
-    const response = await handleExportImage(token, selectedImageId);
+    const response = await handleExportImage(selectedImageId);
 
     if (!response) return;
     const fileName = currentDocument.document_name;
     const blob = new Blob([response.data], { type: "application/zip" });
 
     downloadZipFromResponse(blob, fileName);
-  }, [getToken, selectedImageId, currentDocument]);
+  }, [selectedImageId, currentDocument]);
 
   return (
     <div className={classNames("flex justify-between pt-6")}>

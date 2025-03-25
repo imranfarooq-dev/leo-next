@@ -43,8 +43,6 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   closeConfirmationModal,
   documentData,
 }) => {
-  const { getToken } = useAuth();
-
   // Don't assume the images are sorted by order
   const [currentItems, setCurrentItems] = useState<Image[]>(
     documentData?.images.sort((a, b) => a.order - b.order) ?? [],
@@ -82,21 +80,18 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       );
 
       try {
-        const token = await getToken();
-        if (!token) return;
-
         if (!documentData) return;
         const documentId: string | undefined = documentData?.id;
         if (!documentId) return;
 
-        await updateImageOrder(token, documentId, { updates: newImageOrder });
+        await updateImageOrder(documentId, { updates: newImageOrder });
       } catch (error) {
         setCurrentItems(documentData?.images ?? []);
       } finally {
         setDraggingItemId(null);
       }
     },
-    [currentItems, documentData, getToken],
+    [currentItems, documentData],
   );
 
   useEffect(() => {

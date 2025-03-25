@@ -41,8 +41,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
   const [editValue, setEditValue] = useState<string>("");
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const { getToken } = useAuth();
-  const { documentSummaries, updateDocumentMetadata } = useDocumentStore();
+  const { updateDocumentMetadata } = useDocumentStore();
 
   const handleUpdateMeta = useCallback(async () => {
     if (!editField || !documentData) {
@@ -62,15 +61,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
     } as Record<keyof Document, string>;
 
     try {
-      const token = await getToken();
-
-      if (!token) {
-        handleEditMode(null);
-        return;
-      }
-
-      await updateDocument(token, documentData.id, body);
-
+      await updateDocument(documentData.id, body);
       updateDocumentMetadata(documentData.id, {
         [editField]: editValue,
       });
@@ -78,12 +69,10 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
       handleEditMode(null);
     } catch (error) {
       handleEditMode(null);
-      // setShowDocumentMetadata(null);
       console.error("Failed to update document:", error);
     }
   }, [
     editValue,
-    getToken,
     editField,
     documentData,
     handleEditMode,

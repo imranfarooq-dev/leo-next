@@ -40,8 +40,6 @@ export const AddImageModalFooter: FunctionComponent<
     setCreditsWarningModal,
     setStorageWarningModal,
   } = useSubscriptionStore();
-  const { getToken } = useAuth();
-
   const shouldSubmit = useMemo(() => {
     return (
       (addImageDocument?.modalStage === AddImageDocumentStage.UploadImage &&
@@ -87,23 +85,18 @@ export const AddImageModalFooter: FunctionComponent<
           )
           .filter((id) => id !== null) as string[];
 
-        const token = await getToken();
-        if (!token) return;
-
-        const imageIdsTranscribing = await transcribe(token, {
+        const imageIdsTranscribing = await transcribe({
           imageIds: imagesIds,
         });
         setImagesTranscribing(imageIdsTranscribing);
       } catch (error) {
         console.error(error);
       } finally {
-        const token = await getToken();
-        if (!token) return;
-        fetchSubscriptionData(token);
+        fetchSubscriptionData();
         setLoading(false);
       }
     },
-    [setImagesTranscribed, fetchSubscriptionData, getToken],
+    [setImagesTranscribed, fetchSubscriptionData],
   );
 
   const handleAddImage = useCallback(async () => {
@@ -128,9 +121,6 @@ export const AddImageModalFooter: FunctionComponent<
         return;
       }
 
-      const token = await getToken();
-      if (!token) return;
-
       const formData = new FormData();
       formData.append(
         "document_id",
@@ -142,10 +132,8 @@ export const AddImageModalFooter: FunctionComponent<
         formData.append("files", file);
       });
 
-      const addedImages: Image[] | undefined = await addImageToDocumentService(
-        token,
-        formData,
-      );
+      const addedImages: Image[] | undefined =
+        await addImageToDocumentService(formData);
 
       if (!addedImages) {
         closeModalAndReset();
@@ -170,7 +158,6 @@ export const AddImageModalFooter: FunctionComponent<
     addImageDocument,
     addImagesToDocument,
     closeModalAndReset,
-    getToken,
     handleAddTranscribedImage,
     image_limits,
     lifetime_credits,

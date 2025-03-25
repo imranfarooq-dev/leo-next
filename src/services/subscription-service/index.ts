@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { StripeCheckoutMode } from "@/shared/constants";
@@ -9,19 +9,18 @@ import {
   FreePlanStatus,
   SubscriptionStatus,
 } from "@/types/dashboard/subscription";
+import axiosInstance from "@/configs/axios";
 
 export const fetchCheckoutSession = async (
   data: { priceId: string; mode: StripeCheckoutMode },
-  token: string,
   signal?: AbortSignal,
 ): Promise<StripeCheckoutSession | undefined> => {
   try {
     toast.loading("Fetching checkout session...");
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.subscription.createCheckoutSession,
       data,
       {
-        headers: { Authorization: `Bearer ${token}` },
         signal,
       },
     );
@@ -45,7 +44,7 @@ export const fetchCheckoutSession = async (
 
 export const fetchPricing = async (signal?: AbortSignal) => {
   try {
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.subscription.fetchPriceList,
       {
         signal,
@@ -63,7 +62,6 @@ export const fetchPricing = async (signal?: AbortSignal) => {
 };
 
 export const fetchCreditAndSubscription = async (
-  token: string,
   signal?: AbortSignal,
 ): Promise<
   | {
@@ -80,12 +78,9 @@ export const fetchCreditAndSubscription = async (
   | undefined
 > => {
   try {
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.subscription.fetchCreditAndSubscriptionStatus,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         signal,
       },
     );
@@ -104,17 +99,13 @@ export const fetchCreditAndSubscription = async (
 };
 
 export const fetchPaymentMethods = async (
-  token: string,
   signal?: AbortSignal,
 ): Promise<PaymentMethod[] | undefined> => {
   try {
     toast.loading("Fetching payment methods...");
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.subscription.fetchPaymentMethod,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         signal,
       },
     );
@@ -137,17 +128,13 @@ export const fetchPaymentMethods = async (
 };
 
 export const fetchInvoices = async (
-  token: string,
   signal?: AbortSignal,
 ): Promise<Invoice[] | undefined> => {
   try {
     toast.loading("Fetching invoices...");
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.subscription.fetchInvoiceList,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         signal,
       },
     );
@@ -168,16 +155,14 @@ export const fetchInvoices = async (
 };
 
 export const cancelSubscription = async (
-  token: string,
   signal?: AbortSignal,
 ): Promise<StripeCheckoutSession | undefined> => {
   try {
     toast.loading("Cancelling subscription...");
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.subscription.cancelSubscription,
       undefined,
       {
-        headers: { Authorization: `Bearer ${token}` },
         signal,
       },
     );
@@ -201,16 +186,14 @@ export const cancelSubscription = async (
 
 export const changeSubscriptionPlan = async (
   data: { priceId: string },
-  token: string,
   signal?: AbortSignal,
 ) => {
   try {
     toast.loading("Updating subscription...");
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.subscription.changeSubscriptionPlan,
       data,
       {
-        headers: { Authorization: `Bearer ${token}` },
         signal,
       },
     );
@@ -232,17 +215,13 @@ export const changeSubscriptionPlan = async (
   }
 };
 
-export const selectFreeSubscriptionPlan = async (
-  token: string,
-  signal?: AbortSignal,
-) => {
+export const selectFreeSubscriptionPlan = async (signal?: AbortSignal) => {
   try {
     toast.loading("Updating subscription...");
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.subscription.selectFreePlan,
       undefined,
       {
-        headers: { Authorization: `Bearer ${token}` },
         signal,
       },
     );

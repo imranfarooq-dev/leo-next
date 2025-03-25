@@ -1,20 +1,23 @@
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import axios, { HttpStatusCode } from "axios";
+import { HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { TranscriptionJob } from "@/types/dashboard/transcription";
+import axiosInstance from "@/configs/axios";
 
 export const transcribe = async (
-  session: string,
   data: { imageIds?: Array<string>; documentIds?: Array<string> },
   signal?: AbortSignal,
 ): Promise<string[]> => {
   try {
     toast.loading("Submitting transcription jobs...");
-    const response = await axios.post(APIS.transcription.transcribe, data, {
-      headers: { session },
-      signal,
-    });
+    const response = await axiosInstance.post(
+      APIS.transcription.transcribe,
+      data,
+      {
+        signal,
+      },
+    );
 
     if (response.status !== HttpStatusCode.Created) {
       throw new Error(response.data?.message || "Failed to update item");
@@ -36,17 +39,15 @@ export const transcribe = async (
 };
 
 export const fetchTranscribableImages = async (
-  session: string,
   data: { documentIds: string[] },
   signal?: AbortSignal,
 ): Promise<string[]> => {
   try {
     toast.loading("Fetching transcribable images...");
-    const response = await axios.post(
+    const response = await axiosInstance.post(
       APIS.transcription.fetchTranscribableImages,
       data,
       {
-        headers: { session },
         signal,
       },
     );
@@ -71,15 +72,17 @@ export const fetchTranscribableImages = async (
 };
 
 export const fetchJobStatuses = async (
-  session: string,
   data: { imageIds: string[] },
   signal?: AbortSignal,
 ): Promise<TranscriptionJob[]> => {
   try {
-    const response = await axios.post(APIS.transcription.jobStatuses, data, {
-      headers: { session },
-      signal,
-    });
+    const response = await axiosInstance.post(
+      APIS.transcription.jobStatuses,
+      data,
+      {
+        signal,
+      },
+    );
 
     if (response.status !== HttpStatusCode.Created) {
       throw new Error(response.data?.message || "Failed to fetch job statuses");

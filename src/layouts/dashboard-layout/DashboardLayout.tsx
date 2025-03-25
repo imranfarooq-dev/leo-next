@@ -33,7 +33,6 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
   page,
   position = "left",
 }) => {
-  const { getToken } = useAuth();
   const { fetchSubscriptionData } = useSubscriptionStore();
   const [isInitialFetchDone, setIsInitialFetchDone] = useState(false);
   const router = useRouter();
@@ -55,14 +54,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
 
       while (retryCount < maxRetries && isMounted) {
         try {
-          const token = await getToken();
-          if (!token) {
-            retryCount++;
-            await new Promise((resolve) => setTimeout(resolve, retryDelay));
-            continue;
-          }
-
-          const success = await fetchSubscriptionData(token, controller.signal);
+          const success = await fetchSubscriptionData(controller.signal);
 
           if (success && isMounted) {
             setIsInitialFetchDone(true);
@@ -91,7 +83,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
       isMounted = false;
       controller.abort();
     };
-  }, [getToken, fetchSubscriptionData, isInitialFetchDone]);
+  }, [fetchSubscriptionData, isInitialFetchDone]);
 
   const { resizableRef, dimensions, handleMouseDown } = useResizable({
     horizontalDragDirection: position,

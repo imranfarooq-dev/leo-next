@@ -11,7 +11,6 @@ import Image from "next/image";
 import VerticalMove from "@/assets/icon/vertical-move.svg";
 import { useResizable } from "@/hooks/useResizable";
 import { transcribe } from "@/services/ai-service";
-import { useAuth } from "@clerk/nextjs";
 import { TextEditor } from "@/components/document/editors/text-editor";
 import { EditorFooter } from "@/components/document/editors/editor-footer";
 import {
@@ -20,13 +19,11 @@ import {
   TRANSCRIBE_COST,
   TranscriptionJobStatus,
 } from "@/shared/constants";
-import { Transcription } from "@/types/dashboard/index";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { Alert } from "@/components/ui/alert";
 import Tick from "@/assets/icon/black-tick.svg";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-import { fetchTranscription } from "@/services/transcription-service";
 import { useEditorStore } from "@/stores/useEditorStore";
 import { Image as ImageType } from "@/types/dashboard";
 
@@ -77,8 +74,6 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
     [editorMode],
   );
 
-  const { getToken } = useAuth();
-
   const toggleTranscriptionFailed = () => {
     setTranscriptionFailed((prev) => !prev);
   };
@@ -111,14 +106,12 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       alreadyTranscribed: false,
     }));
     try {
-      const token = await getToken();
-
-      if (!token || !selectedImageId || !currentDocument) {
+      if (!selectedImageId || !currentDocument) {
         throw new Error("Missing required data");
       }
 
       // TODO(jaw): Set images transcribing in the right order
-      const imageIdsTranscribing = await transcribe(token, {
+      const imageIdsTranscribing = await transcribe({
         imageIds: [selectedImageId],
       });
       setImagesTranscribing(imageIdsTranscribing);
@@ -128,7 +121,6 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       // }
 
       // const transcription: Transcription | undefined = await fetchTranscription(
-      //   token,
       //   transcribedImageIds[0],
       // );
 
@@ -145,17 +137,9 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
       console.error("Failed to transcribe:", error);
       toggleTranscriptionFailed();
     } finally {
-      const token = await getToken();
-      if (!token) return;
-      fetchSubscriptionData(token);
+      fetchSubscriptionData();
     }
-  }, [
-    fetchSubscriptionData,
-    getToken,
-    selectedImageId,
-    currentDocument,
-    updateImage,
-  ]);
+  }, [fetchSubscriptionData, selectedImageId, currentDocument, updateImage]);
 
   const handleTranscribe = useCallback(async () => {
     if (!selectedImageId) return;

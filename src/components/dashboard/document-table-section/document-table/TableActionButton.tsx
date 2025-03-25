@@ -33,7 +33,6 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
   const [openRemoveDocumentModal, setRemoveDocumentModal] =
     useState<boolean>(false);
 
-  const { getToken } = useAuth();
   const { deleteDocument } = useDocumentStore();
   const { selectedList } = useListStore();
 
@@ -62,10 +61,7 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
       event.stopPropagation();
 
       try {
-        const token = await getToken();
-        if (!token) return;
-
-        await deleteDocumentService(token, data.id);
+        await deleteDocumentService(data.id);
         deleteDocument(data.id);
       } catch (error) {
         console.error(error);
@@ -73,35 +69,24 @@ export const TableActionButton: FunctionComponent<PropsWithChildren<Props>> = ({
         toggleDeleteConfirmationModal();
       }
     },
-    [data.id, deleteDocument, getToken, toggleDeleteConfirmationModal],
+    [data.id, deleteDocument, toggleDeleteConfirmationModal],
   );
 
   const handleRemoveDocument = useCallback(async () => {
     try {
-      const token = await getToken();
-      if (!token || !selectedList) return;
+      if (!selectedList) return;
 
-      await updateDocumentLists(
-        data.id,
-        {
-          add_list_ids: [],
-          remove_list_ids: [selectedList?.id],
-        },
-        token,
-      );
+      await updateDocumentLists(data.id, {
+        add_list_ids: [],
+        remove_list_ids: [selectedList?.id],
+      });
       deleteDocument(data.id);
     } catch (error) {
       console.error(error);
     } finally {
       toggleRemoveDocumentModal();
     }
-  }, [
-    data.id,
-    deleteDocument,
-    getToken,
-    selectedList,
-    toggleRemoveDocumentModal,
-  ]);
+  }, [data.id, deleteDocument, selectedList, toggleRemoveDocumentModal]);
 
   const menuItems = useMemo(
     () => [

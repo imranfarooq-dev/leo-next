@@ -21,28 +21,18 @@ type Props = {
 export const AdditionalLifetimeCreditSection: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ lifetimeCredits }) => {
-  const { getToken } = useAuth();
+  const handleBuyCredits = useCallback(async (priceId: string) => {
+    const stripe = await stripeClient;
+    if (!stripe) return;
 
-  const handleBuyCredits = useCallback(
-    async (priceId: string) => {
-      const token = await getToken();
-      const stripe = await stripeClient;
-
-      if (!token || !stripe) return;
-
-      const session: StripeCheckoutSession | undefined =
-        await fetchCheckoutSession(
-          {
-            priceId: priceId,
-            mode: StripeCheckoutMode.Payment,
-          },
-          token,
-        );
-      if (!session) return;
-      await stripe.redirectToCheckout({ sessionId: session.id });
-    },
-    [getToken],
-  );
+    const session: StripeCheckoutSession | undefined =
+      await fetchCheckoutSession({
+        priceId: priceId,
+        mode: StripeCheckoutMode.Payment,
+      });
+    if (!session) return;
+    await stripe.redirectToCheckout({ sessionId: session.id });
+  }, []);
 
   const formattedCredits = useMemo(
     () =>

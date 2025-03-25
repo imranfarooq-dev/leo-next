@@ -36,10 +36,7 @@ interface SubscriptionState {
   setPricingModal: (showPricingModal: boolean) => void;
   setInitialPricingModal: (showInitialPricingModal: boolean) => void;
   setNoCreditAlert: (showNoCreditAlert: boolean) => void;
-  fetchSubscriptionData: (
-    token: string,
-    signal?: AbortSignal,
-  ) => Promise<boolean>;
+  fetchSubscriptionData: (signal?: AbortSignal) => Promise<boolean>;
 }
 
 export const useSubscriptionStore = create<SubscriptionState>((set) => ({
@@ -94,9 +91,9 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
 
   setNoCreditAlert: (showNoCreditAlert: boolean) => set({ showNoCreditAlert }),
 
-  fetchSubscriptionData: async (token: string, signal?: AbortSignal) => {
+  fetchSubscriptionData: async (signal?: AbortSignal) => {
     try {
-      const data = await fetchCreditAndSubscription(token, signal);
+      const data = await fetchCreditAndSubscription(signal);
       if (!data) return false;
 
       set({

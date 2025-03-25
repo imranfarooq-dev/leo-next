@@ -33,7 +33,6 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { useDimension } from "@/hooks/useDimension";
-import { useAuth } from "@clerk/nextjs";
 import { updateListOrder as updateListOrderService } from "@/services/list-service";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { useListStore } from "@/stores/useListStore";
@@ -55,7 +54,6 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   const [childDraggingId, setChildDraggingId] = useState<string | null>(null);
   const divRef = useRef<HTMLDivElement | null>(null);
   const dimensions = useDimension(divRef);
-  const { getToken } = useAuth();
 
   const { lists, updateListOrder, selectedList, setSelectedList } =
     useListStore();
@@ -148,9 +146,8 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleChildDragEnd = useCallback(
     async (event: DragEndEvent) => {
       const { active, over } = event;
-      const token = await getToken();
 
-      if (!over || active.id === over.id || !item.children || !token) {
+      if (!over || active.id === over.id || !item.children) {
         setChildDraggingId(null);
         return;
       }
@@ -181,10 +178,8 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
       updateListOrder(updates);
 
-      const success: boolean | undefined = await updateListOrderService(
-        updates,
-        token,
-      );
+      const success: boolean | undefined =
+        await updateListOrderService(updates);
 
       if (!success) {
         updateListOrder(originalOrders); // undo the move
@@ -192,7 +187,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
 
       setChildDraggingId(null);
     },
-    [getToken, item.children, lists, updateListOrder],
+    [item.children, lists, updateListOrder],
   );
 
   const renderNestedLists = useCallback(

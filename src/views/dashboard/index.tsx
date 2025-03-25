@@ -1,13 +1,11 @@
 import {
   FunctionComponent,
   PropsWithChildren,
-  useCallback,
   useEffect,
   useState,
   useRef,
 } from "react";
 import classNames from "classnames";
-import { useAuth } from "@clerk/nextjs";
 import { NoDocument } from "@/components/dashboard/NoDocument";
 import { DocumentTableSection } from "@/components/dashboard/document-table-section";
 import { fetchDocuments } from "@/services/document-service";
@@ -19,7 +17,6 @@ import { useTableStore } from "@/stores/useTableStore";
 import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 
 export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
-  const { getToken } = useAuth();
   const [isLoading, setLoading] = useState<boolean>(true);
   const [initialLoadComplete, setInitialLoadComplete] =
     useState<boolean>(false);
@@ -44,12 +41,6 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   });
 
   useEffect(() => {
-    const changes = {
-      pageIndex: prevDepsRef.current.pageIndex !== pagination.pageIndex,
-      pageSize: prevDepsRef.current.pageSize !== pagination.pageSize,
-      selectedList: prevDepsRef.current.selectedListId !== selectedList?.id,
-    };
-
     // Update previous values
     prevDepsRef.current = {
       pageIndex: pagination.pageIndex,
@@ -68,16 +59,8 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       const { signal } = abortControllerRef.current;
 
       try {
-        const token = await getToken();
-        if (!token) {
-          setLoading(false);
-          setInitialLoadComplete(true);
-          return;
-        }
-
         const response = selectedList
           ? await fetchDocumentByList(
-              token,
               selectedList.id,
               {
                 page: pagination.pageIndex,
@@ -86,7 +69,6 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
               signal,
             )
           : await fetchDocuments(
-              token,
               {
                 page: pagination.pageIndex,
                 limit: pagination.pageSize,
@@ -118,7 +100,6 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
       }
     };
   }, [
-    getToken,
     pagination.pageIndex,
     pagination.pageSize,
     selectedList,

@@ -9,16 +9,11 @@ type Props = {};
 
 export const CancelSubscription: FunctionComponent<Props> = () => {
   const { fetchSubscriptionData } = useSubscriptionStore();
-  const { getToken } = useAuth();
 
   const handleCancelSubscription = useCallback(async () => {
-    const token = await getToken();
-
-    if (!token) return;
-
-    await cancelSubscription(token);
-    await fetchSubscriptionData(token);
-  }, [fetchSubscriptionData, getToken]);
+    await cancelSubscription();
+    await fetchSubscriptionData();
+  }, [fetchSubscriptionData]);
 
   return (
     <div className={classNames("flex flex-col gap-4")}>

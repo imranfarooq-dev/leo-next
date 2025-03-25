@@ -47,8 +47,6 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
     setInitialPricingModal,
   } = useSubscriptionStore();
 
-  const { getToken } = useAuth();
-
   const fetchStripeProducts = useCallback(async (signal: AbortSignal) => {
     const stripeProduct = await fetchPricing(signal);
     if (!stripeProduct) return;
@@ -64,73 +62,43 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
     setPricingModal(false);
     setInitialPricingModal(false);
 
-    const token = await getToken();
-    if (!token) return;
+    await selectFreeSubscriptionPlan();
+    await fetchSubscriptionData();
+  }, [fetchSubscriptionData, setInitialPricingModal, setPricingModal]);
 
-    await selectFreeSubscriptionPlan(token);
-    await fetchSubscriptionData(token);
-  }, [
-    fetchSubscriptionData,
-    getToken,
-    setInitialPricingModal,
-    setPricingModal,
-  ]);
+  const handleChangePlan = useCallback(async (priceId: string) => {
+    const updatedPlan = await changeSubscriptionPlan({
+      priceId: priceId,
+    });
+    if (!updatedPlan) return;
+  }, []);
 
-  const handleChangePlan = useCallback(
-    async (priceId: string) => {
-      const token = await getToken();
+  const handleSubscribe = useCallback(async (priceId: string) => {
+    const stripe = await stripeClient;
 
-      if (!token) return;
+    if (!stripe) return;
 
-      const updatedPlan = await changeSubscriptionPlan(
-        {
-          priceId: priceId,
-        },
-        token,
-      );
-      if (!updatedPlan) return;
-    },
-    [getToken],
-  );
-
-  const handleSubscribe = useCallback(
-    async (priceId: string) => {
-      const token = await getToken();
-      const stripe = await stripeClient;
-
-      if (!token || !stripe) return;
-
-      const session: StripeCheckoutSession | undefined =
-        await fetchCheckoutSession(
-          {
-            priceId: priceId,
-            mode: StripeCheckoutMode.Subscription,
-          },
-          token,
-        );
-      if (!session) return;
-      await stripe.redirectToCheckout({ sessionId: session.id });
-    },
-    [getToken],
-  );
+    const session: StripeCheckoutSession | undefined =
+      await fetchCheckoutSession({
+        priceId: priceId,
+        mode: StripeCheckoutMode.Subscription,
+      });
+    if (!session) return;
+    await stripe.redirectToCheckout({ sessionId: session.id });
+  }, []);
 
   const handlePlanSelection = useCallback(
     async (priceId: string) => {
-      const token = await getToken();
-
-      if (!token) return;
-
       status === SubscriptionStatus.Active
         ? await handleChangePlan(priceId)
         : await handleSubscribe(priceId);
 
-      await fetchSubscriptionData(token);
+      await fetchSubscriptionData();
       setPricingModal(false);
       setInitialPricingModal(false);
     },
     [
       fetchSubscriptionData,
-      getToken,
       handleChangePlan,
       handleSubscribe,
       status,

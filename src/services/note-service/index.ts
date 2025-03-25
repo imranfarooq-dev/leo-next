@@ -1,11 +1,11 @@
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Note } from "@/types/dashboard/note";
+import axiosInstance from "@/configs/axios";
 
 export const updateNote = async (
-  session: string,
   imageId: string,
   data: {
     notes_text?: string | null;
@@ -15,11 +15,10 @@ export const updateNote = async (
   try {
     toast.loading("Updating note...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.note.createOrUpdateNote(imageId),
       data,
       {
-        headers: { session },
         signal,
       },
     );

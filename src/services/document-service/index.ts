@@ -1,22 +1,22 @@
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Document } from "@/types/dashboard";
 import { DocumentPagination } from "@/types/dashboard/document";
+import axiosInstance from "@/configs/axios";
 
 export const addDocument = async (
-  session: string,
   data: FormData,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
   try {
     toast.loading("Creating item...");
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.document.createDocument,
       data,
       {
-        headers: { "Content-Type": "multipart/form-data", session },
+        headers: { "Content-Type": "multipart/form-data" },
         signal,
       },
     );
@@ -35,7 +35,6 @@ export const addDocument = async (
 };
 
 export const fetchDocuments = async (
-  session: string,
   params: { page: number; limit: number },
   signal?: AbortSignal,
 ): Promise<DocumentPagination | undefined> => {
@@ -43,8 +42,7 @@ export const fetchDocuments = async (
     dismissible: true,
   });
   try {
-    const response = await axios.get(APIS.document.fetchDocument, {
-      headers: { session },
+    const response = await axiosInstance.get(APIS.document.fetchDocument, {
       signal,
       params,
     });
@@ -65,7 +63,6 @@ export const fetchDocuments = async (
 };
 
 export const fetchDocumentById = async (
-  session: string,
   documentId: string,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
@@ -73,10 +70,9 @@ export const fetchDocumentById = async (
     dismissible: true,
   });
   try {
-    const response = await axios.get(
+    const response = await axiosInstance.get(
       APIS.document.fetchDocumentById(documentId),
       {
-        headers: { session },
         signal,
       },
     );
@@ -97,18 +93,16 @@ export const fetchDocumentById = async (
 };
 
 export const updateDocument = async (
-  session: string,
   documentId: string,
   body: Record<keyof Document, string>,
   signal?: AbortSignal,
 ) => {
   toast.loading("Updating item...");
   try {
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.document.updateDocument(documentId),
       body,
       {
-        headers: { session },
         signal,
       },
     );
@@ -127,16 +121,14 @@ export const updateDocument = async (
 };
 
 export const deleteDocument = async (
-  session: string,
   documentId: string,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
   toast.loading("Deleting item...");
   try {
-    const response: AxiosResponse = await axios.delete(
+    const response: AxiosResponse = await axiosInstance.delete(
       APIS.document.deleteDocument(documentId),
       {
-        headers: { session },
         signal,
       },
     );

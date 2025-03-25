@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import MutedTranscript from "@/assets/icon/muted-transcribe.svg";
 import MutedExport from "@/assets/icon/muted-export.svg";
-import { useAuth } from "@clerk/nextjs";
 import {
   FunctionComponent,
   MutableRefObject,
@@ -13,7 +12,7 @@ import {
   useCallback,
   useState,
 } from "react";
-import { Document, Image as ImageType } from "@/types/dashboard";
+import { Document } from "@/types/dashboard";
 import { transcribe, fetchTranscribableImages } from "@/services/ai-service";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { Table } from "@tanstack/react-table";
@@ -23,7 +22,6 @@ import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { useTableStore } from "@/stores/useTableStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-import { fetchDocumentById } from "@/services/document-service";
 
 type Props = {
   tableRef: MutableRefObject<Table<Document> | null>;
@@ -48,8 +46,6 @@ export const DocumentTableHeader: FunctionComponent<
     setCreditsWarningModal,
   } = useSubscriptionStore();
 
-  const { getToken } = useAuth();
-
   const toggleAllPageRows = useCallback(() => {
     tableRef.current?.getToggleAllPageRowsSelectedHandler();
   }, [tableRef]);
@@ -61,9 +57,6 @@ export const DocumentTableHeader: FunctionComponent<
       // Close Already Transcribe modal if already open
       setAlreadyTranscribedModal(null);
       setNoImagesToTranscribeModal(null);
-      const token = await getToken();
-      if (!token) return;
-
       // Get selected rows and map them to documents
       const selectedRows: Document[] = tableRef.current
         .getSelectedRowModel()
@@ -72,18 +65,16 @@ export const DocumentTableHeader: FunctionComponent<
       const documentIds = selectedRows.map((doc) => doc.id);
 
       // TODO(jaw): Set images transcribing in the right order
-      const imageIdsTranscribing = await transcribe(token, {
+      const imageIdsTranscribing = await transcribe({
         documentIds: documentIds,
       });
       setImagesTranscribing(imageIdsTranscribing);
     } catch (error) {
       console.error(error);
     } finally {
-      const token = await getToken();
-      if (!token) return;
-      fetchSubscriptionData(token);
+      fetchSubscriptionData();
     }
-  }, [fetchSubscriptionData, getToken, tableRef]);
+  }, [fetchSubscriptionData, tableRef]);
 
   const handleTranscription = useCallback(async () => {
     if (!tableRef.current) return;
@@ -93,11 +84,8 @@ export const DocumentTableHeader: FunctionComponent<
       .getSelectedRowModel()
       .rows.map((row) => row.original);
 
-    const token = await getToken();
-    if (!token) return;
-
     const documentIds = selectedRows.map((doc) => doc.id);
-    const transcribableImageIds = await fetchTranscribableImages(token, {
+    const transcribableImageIds = await fetchTranscribableImages({
       documentIds,
     });
 
@@ -160,15 +148,11 @@ export const DocumentTableHeader: FunctionComponent<
     monthly_credits,
     setCreditsWarningModal,
     tableRef,
-    getToken,
   ]);
 
   const handleExportSelectedDocument = useCallback(async () => {
     try {
       if (!tableRef.current) return;
-
-      const token = await getToken();
-      if (!token) return;
 
       // Get selected rows and map them to documents
       const selectedRows: Document[] = tableRef.current
@@ -178,7 +162,7 @@ export const DocumentTableHeader: FunctionComponent<
       const documentIds = selectedRows.map((document) => document.id);
 
       // Send request to the backend to generate multiple PDFs
-      const response = await handleDocumentExport(token, documentIds);
+      const response = await handleDocumentExport(documentIds);
 
       if (!response) return;
 
@@ -188,7 +172,7 @@ export const DocumentTableHeader: FunctionComponent<
     } catch (error) {
       console.error(error);
     }
-  }, [getToken, tableRef]);
+  }, [tableRef]);
 
   return (
     <div className={classNames("flex items-center justify-between pl-3")}>

@@ -33,74 +33,41 @@ export const SubscriptionPlanSection: FunctionComponent<
     price: subscriptionPrice,
     fetchSubscriptionData,
   } = useSubscriptionStore();
-  const { getToken } = useAuth();
-
   const handleFreePlan = useCallback(async () => {
-    const token = await getToken();
+    await selectFreeSubscriptionPlan();
+    await fetchSubscriptionData();
+  }, [fetchSubscriptionData]);
 
-    if (!token) return;
+  const handleChangePlan = useCallback(async (priceId: string) => {
+    const updatedPlan = await changeSubscriptionPlan({
+      priceId: priceId,
+    });
+    if (!updatedPlan) return;
+  }, []);
 
-    await selectFreeSubscriptionPlan(token);
-    await fetchSubscriptionData(token);
-  }, [fetchSubscriptionData, getToken]);
+  const handleSubscribe = useCallback(async (priceId: string) => {
+    const stripe = await stripeClient;
 
-  const handleChangePlan = useCallback(
-    async (priceId: string) => {
-      const token = await getToken();
+    if (!stripe) return;
 
-      if (!token) return;
-
-      const updatedPlan = await changeSubscriptionPlan(
-        {
-          priceId: priceId,
-        },
-        token,
-      );
-      if (!updatedPlan) return;
-    },
-    [getToken],
-  );
-
-  const handleSubscribe = useCallback(
-    async (priceId: string) => {
-      const token = await getToken();
-      const stripe = await stripeClient;
-
-      if (!token || !stripe) return;
-
-      const session: StripeCheckoutSession | undefined =
-        await fetchCheckoutSession(
-          {
-            priceId: priceId,
-            mode: StripeCheckoutMode.Subscription,
-          },
-          token,
-        );
-      if (!session) return;
-      await stripe.redirectToCheckout({ sessionId: session.id });
-    },
-    [getToken],
-  );
+    const session: StripeCheckoutSession | undefined =
+      await fetchCheckoutSession({
+        priceId: priceId,
+        mode: StripeCheckoutMode.Subscription,
+      });
+    if (!session) return;
+    await stripe.redirectToCheckout({ sessionId: session.id });
+  }, []);
 
   const handlePlanSelection = useCallback(
     async (priceId: string) => {
-      const token = await getToken();
-
-      if (!token) return;
-
       status === SubscriptionStatus.Active
         ? await handleChangePlan(priceId)
         : await handleSubscribe(priceId);
 
-      await fetchSubscriptionData(token);
+      await fetchSubscriptionData();
     },
-    [
-      fetchSubscriptionData,
-      handleChangePlan,
-      handleSubscribe,
-      status,
-      getToken,
-    ],
+    [fetchSubscriptionData, handleChangePlan, handleSubscribe, status],
   );
 
   const formattedPlans = useMemo(

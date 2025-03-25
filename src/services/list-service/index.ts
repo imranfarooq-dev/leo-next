@@ -1,21 +1,21 @@
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { ListTree } from "@/types/dashboard";
+import axiosInstance from "@/configs/axios";
 
 export const addListAndNestedList = async (
   data: { list_name: string; parent_list_id?: string },
-  session: string,
   signal?: AbortSignal,
 ): Promise<string | undefined> => {
   try {
     toast.loading("Creating list...");
 
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.list.createListAndNestedList,
       data,
-      { headers: { session }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Created) {
@@ -34,16 +34,17 @@ export const addListAndNestedList = async (
 };
 
 export const fetchLists = async (
-  session: string,
   signal?: AbortSignal,
 ): Promise<ListTree[] | undefined> => {
   try {
     toast.loading("Fetching list...");
 
-    const response: AxiosResponse = await axios.get(APIS.list.fetchList, {
-      headers: { session },
-      signal,
-    });
+    const response: AxiosResponse = await axiosInstance.get(
+      APIS.list.fetchList,
+      {
+        signal,
+      },
+    );
 
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to fetch list");
@@ -63,16 +64,15 @@ export const fetchLists = async (
 export const updateList = async (
   list_name: string,
   list_id: string,
-  session: string,
   signal?: AbortSignal,
 ): Promise<boolean | undefined> => {
   try {
     toast.loading("Updating list...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.list.updateList(list_id),
       { list_name },
-      { headers: { session }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -90,16 +90,15 @@ export const updateList = async (
 
 export const updateListOrder = async (
   data: { id: string; order: number }[],
-  token: string,
   signal?: AbortSignal,
 ): Promise<boolean | undefined> => {
   try {
     toast.loading("Updating list order...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.list.updateListOrder,
       { updates: data },
-      { headers: { Authorization: `Bearer ${token}` }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -117,16 +116,14 @@ export const updateListOrder = async (
 
 export const deleteList = async (
   listId: string,
-  session: string,
   signal?: AbortSignal,
 ): Promise<{ id: string; order: number }[] | undefined> => {
   try {
     toast.loading("Deleting list...");
 
-    const response: AxiosResponse = await axios.delete(
+    const response: AxiosResponse = await axiosInstance.delete(
       APIS.list.deleteList(listId),
       {
-        headers: { session },
         signal,
       },
     );

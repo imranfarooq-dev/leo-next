@@ -12,7 +12,6 @@ import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { addListAndNestedList } from "@/services/list-service";
-import { useAuth } from "@clerk/nextjs";
 import { ListTree } from "@/types/dashboard";
 import { useListStore } from "@/stores/useListStore";
 type Props = {
@@ -26,8 +25,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
-  const { lists, addList } = useListStore();
-  const { getToken } = useAuth();
+  const { addList } = useListStore();
 
   const handleInputChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -39,14 +37,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleAddClick = useCallback(async () => {
     try {
       setLoading(true);
-
-      const token = await getToken();
-      if (!token) return;
-
-      const new_list_id = await addListAndNestedList(
-        { list_name: name },
-        token,
-      );
+      const new_list_id = await addListAndNestedList({ list_name: name });
 
       if (!new_list_id) return;
 
@@ -61,7 +52,7 @@ export const AddListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, name, onClose, addList]);
+  }, [name, onClose, addList]);
 
   return (
     <Modal isOpen={isOpen}>

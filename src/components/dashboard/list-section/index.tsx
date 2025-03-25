@@ -39,7 +39,6 @@ type Props = {};
 export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const { lists, updateListOrder, setLists } = useListStore();
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
-  const { getToken } = useAuth();
   const [draggingItemId, setDraggingItemId] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -61,9 +60,8 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
   const handleDragEnd = useCallback(
     async (event: DragEndEvent) => {
       const { active, over } = event;
-      const token = await getToken();
 
-      if (!over || active.id === over.id || !token) {
+      if (!over || active.id === over.id) {
         setDraggingItemId(null);
         return;
       }
@@ -87,10 +85,8 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
       );
       updateListOrder(updates);
 
-      const success: boolean | undefined = await updateListOrderService(
-        updates,
-        token,
-      );
+      const success: boolean | undefined =
+        await updateListOrderService(updates);
 
       if (!success) {
         updateListOrder(originalOrders);
@@ -98,17 +94,13 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       setDraggingItemId(null);
     },
-    [getToken, lists, updateListOrder],
+    [lists, updateListOrder],
   );
 
   const fetchUserList = useCallback(
     async (signal: AbortSignal) => {
       try {
-        const token = await getToken();
-        if (!token) return;
-
-        const response = await fetchLists(token, signal);
-
+        const response = await fetchLists(signal);
         if (!response) return;
 
         setLists(response);
@@ -116,7 +108,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = () => {
         console.error(error);
       }
     },
-    [getToken, setLists],
+    [setLists],
   );
 
   useEffect(() => {

@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/Button";
 import Refresh from "@/assets/icon/refresh.svg";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { updateTranscription } from "@/services/transcription-service";
-import { useAuth } from "@clerk/nextjs";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Image as ImageType } from "@/types/dashboard";
 
@@ -28,8 +27,6 @@ export const VersionHistory: FunctionComponent<
   const [openConfirmRestoreModal, setConfirmRestoreModal] =
     useState<boolean>(false);
   const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
-
-  const { getToken } = useAuth();
 
   const showRestore = useMemo(() => {
     if (!currentDocument?.images || !selectedImageId) return false;
@@ -51,15 +48,14 @@ export const VersionHistory: FunctionComponent<
   const handleRestoreClick = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getToken();
 
-      if (!token || !selectedImageId || !currentDocument) return;
+      if (!selectedImageId || !currentDocument) return;
       const selectedImage: ImageType | undefined = currentDocument.images.find(
         (image) => image.id === selectedImageId,
       );
       if (!selectedImage) return;
 
-      await updateTranscription(token, selectedImage.id, {
+      await updateTranscription(selectedImage.id, {
         current_transcription_text: null,
       });
 
@@ -72,13 +68,7 @@ export const VersionHistory: FunctionComponent<
       setLoading(false);
       toggleConfirmationModal();
     }
-  }, [
-    getToken,
-    selectedImageId,
-    currentDocument,
-    toggleConfirmationModal,
-    updateImage,
-  ]);
+  }, [selectedImageId, currentDocument, toggleConfirmationModal, updateImage]);
 
   const selectedImage = useMemo(() => {
     if (!currentDocument?.images || !selectedImageId) return null;

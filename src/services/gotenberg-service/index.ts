@@ -1,10 +1,10 @@
 import { toast } from "sonner";
-import axios, { HttpStatusCode } from "axios";
+import { HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
+import axiosInstance from "@/configs/axios";
 
 export const handleExportImage = async (
-  token: string,
   image_id: string,
   signal?: AbortSignal,
 ) => {
@@ -12,11 +12,10 @@ export const handleExportImage = async (
     dismissible: true,
   });
   try {
-    const response = await axios.post(
+    const response = await axiosInstance.post(
       APIS.gotenberg.exportImage(image_id),
       {},
       {
-        headers: { Authorization: `Bearer ${token}` },
         responseType: "blob",
         signal,
       },
@@ -35,7 +34,6 @@ export const handleExportImage = async (
 };
 
 export const handleDocumentExport = async (
-  session: string,
   documentIds: Array<string>,
   signal?: AbortSignal,
 ) => {
@@ -43,11 +41,10 @@ export const handleDocumentExport = async (
     dismissible: true,
   });
   try {
-    const response = await axios.post(
+    const response = await axiosInstance.post(
       APIS.gotenberg.exportDocuments,
       { documentIds },
       {
-        headers: { session },
         signal,
         responseType: "blob",
       },

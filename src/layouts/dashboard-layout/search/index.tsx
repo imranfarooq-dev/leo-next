@@ -11,7 +11,6 @@ import {
 import classNames from "classnames";
 import Image from "next/image";
 import Search from "@/assets/icon/search.svg";
-import { useAuth } from "@clerk/nextjs";
 import { search } from "@/services/search-service";
 import { useDebounce } from "use-debounce";
 import { useRouter } from "next/router";
@@ -24,7 +23,6 @@ type Props = {};
 export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
-  const { getToken } = useAuth();
   const router = useRouter();
 
   const {
@@ -83,15 +81,8 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
 
       try {
         setLoading(true);
-        const token = await getToken();
-        if (!token) {
-          setResultsDocumentAndList([]);
-          setResultsTranscript([]);
-          setResultsNote([]);
-          return;
-        }
 
-        const searchResult = await search(token, { search_keyword: value });
+        const searchResult = await search({ search_keyword: value });
         if (!searchResult) {
           setResultsDocumentAndList([]);
           setResultsTranscript([]);
@@ -119,7 +110,6 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
       }
     },
     [
-      getToken,
       setLoading,
       setResultsDocumentAndList,
       setResultsTranscript,
@@ -163,18 +153,6 @@ export const SearchInput: FunctionComponent<PropsWithChildren<Props>> = () => {
     },
     [router, searchValue],
   );
-
-  const resetSearch = useCallback(() => {
-    setSearchValue("");
-    setResultsDocumentAndList([]);
-    setResultsTranscript([]);
-    setResultsNote([]);
-  }, [
-    setSearchValue,
-    setResultsDocumentAndList,
-    setResultsTranscript,
-    setResultsNote,
-  ]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

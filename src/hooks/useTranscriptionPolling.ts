@@ -1,14 +1,11 @@
 import { useEffect, useRef } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { fetchJobStatuses } from "@/services/ai-service";
 import { TranscriptionJobStatus } from "@/shared/constants";
 import { Image } from "@/types/dashboard";
 import { fetchTranscription } from "@/services/transcription-service";
-import { TranscriptionJob } from "@/types/dashboard/transcription";
 
 export const useTranscriptionPolling = (pollingInterval = 5000) => {
-  const { getToken } = useAuth();
   const {
     documentSummaries,
     currentDocument,
@@ -20,9 +17,6 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
   useEffect(() => {
     const pollTranscriptionStatuses = async () => {
       try {
-        const token = await getToken();
-        if (!token) return;
-
         // Collect all images that are in progress across all documents
         const inProgressImageIds: string[] = [];
 
@@ -65,7 +59,7 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
         const uniqueImageIds = Array.from(new Set(inProgressImageIds));
 
         // Fetch latest statuses
-        const transcriptionJobs = await fetchJobStatuses(token, {
+        const transcriptionJobs = await fetchJobStatuses({
           imageIds: uniqueImageIds,
         });
 
@@ -108,7 +102,7 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
           if (newStatus && newStatus !== TranscriptionJobStatus.InProgress) {
             if (newStatus === TranscriptionJobStatus.Completed) {
               // Fetch the transcription text when status is completed
-              const transcription = await fetchTranscription(token, imageId);
+              const transcription = await fetchTranscription(imageId);
               if (transcription) {
                 updateImage(imageId, {
                   transcription_job_status: newStatus,
@@ -162,7 +156,6 @@ export const useTranscriptionPolling = (pollingInterval = 5000) => {
       }
     };
   }, [
-    getToken,
     currentDocument,
     documentSummaries,
     showDocumentMetadata,

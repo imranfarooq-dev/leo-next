@@ -1,20 +1,19 @@
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Transcription } from "@/types/dashboard";
 import { TranscriptionStatus } from "@/shared/constants";
+import axiosInstance from "@/configs/axios";
 
 export const fetchTranscription = async (
-  session: string,
   imageId: string,
   signal?: AbortSignal,
 ): Promise<Transcription | undefined> => {
   try {
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.transcription.fetchTranscription(imageId),
       {
-        headers: { session },
         signal,
       },
     );
@@ -34,7 +33,6 @@ export const fetchTranscription = async (
 };
 
 export const updateTranscription = async (
-  session: string,
   imageId: string,
   data: {
     transcription_status?: TranscriptionStatus;
@@ -46,11 +44,10 @@ export const updateTranscription = async (
   try {
     toast.loading("Updating transcription ...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.transcription.createOrUpdateTranscription(imageId),
       data,
       {
-        headers: { session },
         signal,
       },
     );

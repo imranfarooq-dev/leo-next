@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 import classNames from "classnames";
-import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/router";
 import { ImageViewer } from "@/components/document/image-viewer";
 import { ResizableMetaDataSection } from "@/components/document/resizable-metadata-section";
@@ -21,7 +20,6 @@ import { useTranscriptionPolling } from "@/hooks/useTranscriptionPolling";
 type Props = {};
 
 export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
-  const { getToken } = useAuth();
   const router = useRouter();
   const [isInitialLoading, setIsInitialLoading] = useState(false);
   const {
@@ -42,16 +40,10 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
           setIsInitialLoading(true);
         }
 
-        const token = await getToken();
-        if (!token) {
-          console.error("No auth token available");
-          return;
-        }
-
         let document: Document | undefined;
 
         if (currentDocument?.id !== documentId) {
-          document = await fetchDocumentById(token, documentId, signal);
+          document = await fetchDocumentById(documentId, signal);
           if (!document) {
             console.error("Failed to fetch document");
             return;
@@ -80,7 +72,6 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
       }
     },
     [
-      getToken,
       setSelectedImageId,
       setCurrentDocument,
       imageId,

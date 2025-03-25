@@ -1,11 +1,11 @@
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { ImageOrder, Image } from "@/types/dashboard/image";
+import axiosInstance from "@/configs/axios";
 
 export const fetchImageById = async (
-  session: string,
   imageId: string,
   signal?: AbortSignal,
 ): Promise<Image | undefined> => {
@@ -13,10 +13,12 @@ export const fetchImageById = async (
     dismissible: true,
   });
   try {
-    const response = await axios.get(APIS.image.fetchImageById(imageId), {
-      headers: { session },
-      signal,
-    });
+    const response = await axiosInstance.get(
+      APIS.image.fetchImageById(imageId),
+      {
+        signal,
+      },
+    );
 
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to fetch image");
@@ -34,18 +36,17 @@ export const fetchImageById = async (
 };
 
 export const addImageToDocument = async (
-  session: string,
   data: FormData,
   signal?: AbortSignal,
 ): Promise<Image[] | undefined> => {
   try {
     toast.loading("Adding image to item...");
 
-    const response: AxiosResponse = await axios.post(
+    const response: AxiosResponse = await axiosInstance.post(
       APIS.image.addImageToDocument,
       data,
       {
-        headers: { "Content-Type": "multipart/form-data", session },
+        headers: { "Content-Type": "multipart/form-data" },
         signal,
       },
     );
@@ -66,7 +67,6 @@ export const addImageToDocument = async (
 };
 
 export const updateImageOrder = async (
-  token: string,
   documentId: string,
   body: { updates: { id: string; order: number }[] },
   signal?: AbortSignal,
@@ -74,10 +74,10 @@ export const updateImageOrder = async (
   try {
     toast.loading("Updating image order...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.image.updateImageOrder(documentId),
       body,
-      { signal, headers: { Authorization: `Bearer ${token}` } },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -92,7 +92,6 @@ export const updateImageOrder = async (
 };
 
 export const updateImage = async (
-  session: string,
   imageId: string,
   data: { image_name: string },
   signal?: AbortSignal,
@@ -100,10 +99,10 @@ export const updateImage = async (
   try {
     toast.loading("Updating image...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.image.updateImage(imageId),
       data,
-      { headers: { session }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -119,16 +118,15 @@ export const updateImage = async (
 };
 
 export const deleteImage = async (
-  session: string,
   imageId: string,
   signal?: AbortSignal,
 ): Promise<ImageOrder[] | undefined> => {
   try {
     toast.loading("Deleting image from item...");
 
-    const response: AxiosResponse = await axios.delete(
+    const response: AxiosResponse = await axiosInstance.delete(
       APIS.image.deleteImageFromDocument(imageId),
-      { signal, headers: { session } },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {

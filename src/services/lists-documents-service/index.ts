@@ -1,6 +1,7 @@
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
-import axios, { AxiosResponse, HttpStatusCode } from "axios";
+import { AxiosResponse, HttpStatusCode } from "axios";
+import axiosInstance from "@/configs/axios";
 import { APIS } from "@/shared/routes";
 
 export type DocumentItem = {
@@ -15,15 +16,14 @@ export type RemovedDocumentItem = {
 
 export const fetchDocumentLists = async (
   documentId: string,
-  session: string,
   signal?: AbortSignal,
 ) => {
   try {
     toast.loading("Fetching items...");
 
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.listsDocuments.fetchDocumentLists(documentId),
-      { headers: { session }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {
@@ -42,7 +42,6 @@ export const fetchDocumentLists = async (
 };
 
 export const fetchDocumentByList = async (
-  session: string,
   listId: string,
   params: { limit: number; page: number },
   signal: AbortSignal,
@@ -50,10 +49,9 @@ export const fetchDocumentByList = async (
   try {
     toast.loading("Fetching items...");
 
-    const response: AxiosResponse = await axios.get(
+    const response: AxiosResponse = await axiosInstance.get(
       APIS.listsDocuments.fetchUserDocumentsByList(listId),
       {
-        headers: { session },
         signal,
         params,
       },
@@ -80,16 +78,15 @@ export const updateDocumentLists = async (
     add_list_ids: string[];
     remove_list_ids: string[];
   },
-  session: string,
   signal?: AbortSignal,
 ): Promise<void> => {
   try {
     toast.loading("Updating item lists...");
 
-    const response: AxiosResponse = await axios.put(
+    const response: AxiosResponse = await axiosInstance.put(
       APIS.listsDocuments.updateDocumentLists(documentId),
       body,
-      { headers: { session }, signal },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Ok) {

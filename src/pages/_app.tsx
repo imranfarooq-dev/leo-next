@@ -9,6 +9,7 @@ import { Lato } from "next/font/google";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import { StoreProvider } from "@/components/providers/StoreProvider";
+import { AxiosProvider } from "@/components/providers/AxiosProvider";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import Head from "next/head";
 
@@ -111,16 +112,18 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
       <ErrorBoundary>
         <ClerkProvider>
           <StoreProvider>
-            <main
-              className={classNames(
-                lato.className,
-                lato.variable,
-                optima.variable,
-              )}
-            >
-              <Toaster position={"bottom-center"} />
-              {getLayout(<Component {...pageProps} />)}
-            </main>
+            <AxiosProvider>
+              <main
+                className={classNames(
+                  lato.className,
+                  lato.variable,
+                  optima.variable,
+                )}
+              >
+                <Toaster position={"bottom-center"} />
+                {getLayout(<Component {...pageProps} />)}
+              </main>
+            </AxiosProvider>
           </StoreProvider>
         </ClerkProvider>
       </ErrorBoundary>

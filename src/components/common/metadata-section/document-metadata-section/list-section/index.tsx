@@ -9,7 +9,6 @@ import {
 } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import classNames from "classnames";
-import { useAuth } from "@clerk/nextjs";
 import {
   fetchDocumentLists,
   updateDocumentLists,
@@ -39,7 +38,6 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
   }>({});
 
   const { lists } = useListStore();
-  const { getToken } = useAuth();
 
   const divRef = useRef<HTMLDivElement>(null);
   const previousListRef = useRef<string>();
@@ -58,14 +56,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
 
       try {
         setLoading(true);
-        const token = await getToken();
-        if (!token) return;
-
-        const lists: List[] = await fetchDocumentLists(
-          document_id,
-          token,
-          signal,
-        );
+        const lists: List[] = await fetchDocumentLists(document_id, signal);
 
         if (!lists) return;
 
@@ -90,15 +81,14 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
         previousListRef.current = document_id;
       }
     },
-    [getToken],
+    [],
   );
 
   const handleUpdate = useCallback(async () => {
     try {
       setEditState(false);
 
-      const token = await getToken();
-      if (!token || !documentData) return;
+      if (!documentData) return;
 
       const selectedListIds = new Set(
         Object.values(selectedList)
@@ -117,14 +107,10 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
 
       if (!addListIds.length && !removeListIds.length) return;
 
-      await updateDocumentLists(
-        documentData.id,
-        {
-          add_list_ids: addListIds,
-          remove_list_ids: removeListIds,
-        },
-        token,
-      );
+      await updateDocumentLists(documentData.id, {
+        add_list_ids: addListIds,
+        remove_list_ids: removeListIds,
+      });
 
       setDocumentLists((prevDocumentLists) => {
         const documentSet = new Set(prevDocumentLists);
@@ -142,7 +128,7 @@ export const ListSection: FunctionComponent<PropsWithChildren<Props>> = ({
     } catch (error) {
       console.error(error);
     }
-  }, [documentLists, getToken, selectedList, documentData]);
+  }, [documentLists, selectedList, documentData]);
 
   const handleRemoveSelectedList = useCallback(
     (id: string) => {

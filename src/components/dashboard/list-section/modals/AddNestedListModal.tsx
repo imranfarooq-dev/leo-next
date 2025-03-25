@@ -11,9 +11,7 @@ import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
-import { useAuth } from "@clerk/nextjs";
 import { addListAndNestedList } from "@/services/list-service";
-import { handleListUpdate } from "@/shared/utils/listTreeHelper";
 import { ListTree } from "@/types/dashboard";
 import { useListStore } from "@/stores/useListStore";
 
@@ -30,8 +28,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const [isLoading, setLoading] = useState<boolean>(false);
   const [name, setName] = useState<string>("");
-  const { lists, addList } = useListStore();
-  const { getToken } = useAuth();
+  const { addList } = useListStore();
 
   const handleInputChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -43,14 +40,10 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleAddClick = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getToken();
-
-      if (!token) return;
-
-      const newListId = await addListAndNestedList(
-        { list_name: name, parent_list_id: parentId },
-        token,
-      );
+      const newListId = await addListAndNestedList({
+        list_name: name,
+        parent_list_id: parentId,
+      });
 
       if (!newListId) return;
 
@@ -68,7 +61,7 @@ const AddNestedListModal: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       onClose();
     }
-  }, [getToken, name, onClose, parentId, addList]);
+  }, [name, onClose, parentId, addList]);
 
   return (
     <Modal isOpen={isOpen}>

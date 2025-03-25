@@ -75,8 +75,6 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     useDocumentStore();
   const router = useRouter();
 
-  const { getToken } = useAuth();
-
   const isDragging = useMemo(
     () => draggingItemId === image.id,
     [draggingItemId, image.id],
@@ -113,8 +111,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       id: string,
     ) => {
       event.stopPropagation();
-      const token = await getToken();
-      if (!documentData || !token) return;
+      if (!documentData) return;
 
       const image: ImageType | undefined = documentData.images.find(
         (image) => image.id === id,
@@ -122,7 +119,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
       if (!image) return;
 
-      const response = await handleExportImage(token, image.id);
+      const response = await handleExportImage(image.id);
       const fileName = documentData.document_name;
 
       if (!response) return;
@@ -131,7 +128,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
       downloadZipFromResponse(blob, fileName);
     },
-    [getToken, documentData],
+    [documentData],
   );
 
   const handleOpenRenameModal = useCallback(
@@ -156,10 +153,9 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleUpdateImage = useCallback(async () => {
     try {
       setLoading(true);
-      const token = await getToken();
-      if (!token || !openRenameModal || !documentData) return;
+      if (!openRenameModal || !documentData) return;
 
-      await updateImageService(token, openRenameModal, {
+      await updateImageService(openRenameModal, {
         image_name: name,
       });
 
@@ -171,7 +167,6 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       handleCloseRenameModal();
     }
   }, [
-    getToken,
     handleCloseRenameModal,
     name,
     openRenameModal,

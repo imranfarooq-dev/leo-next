@@ -17,18 +17,11 @@ export const PaymentMethodContent: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
-  const { getToken } = useAuth();
 
-  const fetchUserPaymentMethods = useCallback(
-    async (signal: AbortSignal) => {
-      const token = await getToken();
-      if (!token) return;
-
-      const paymentMethods = await fetchPaymentMethods(token, signal);
-      setPaymentMethods(paymentMethods || []);
-    },
-    [getToken],
-  );
+  const fetchUserPaymentMethods = useCallback(async (signal: AbortSignal) => {
+    const paymentMethods = await fetchPaymentMethods(signal);
+    setPaymentMethods(paymentMethods || []);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

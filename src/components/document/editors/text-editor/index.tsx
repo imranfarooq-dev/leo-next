@@ -9,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import classNames from "classnames";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import { EditorMenuBar } from "@/components/document/editors/text-editor/EditorMenuBar";
@@ -65,8 +64,6 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     useRef<(editor: Editor | null) => Promise<void>>();
   const { editorMode, setEditorMode } = useEditorStore();
   const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
-
-  const { getToken } = useAuth();
 
   const isTranscribe = useMemo(
     () => EditorMode.Transcript === editorMode,
@@ -172,12 +169,8 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
           : null;
 
       try {
-        const token = await getToken();
-        if (!token) return;
-
         if (isTranscribe) {
           await updateTranscription(
-            token,
             selectedImageId,
             {
               current_transcription_text: htmlTranscription,
@@ -186,7 +179,6 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
           );
         } else {
           await updateNote(
-            token,
             selectedImageId,
             {
               notes_text: htmlTranscription,
@@ -216,7 +208,6 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     },
     [
       checkUnsavedChanged,
-      getToken,
       isTranscribe,
       selectedImageId,
       currentDocument,

@@ -8,7 +8,6 @@ import React, {
   useState,
   MouseEvent,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/Button";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { deleteImage as deleteImageService } from "@/services/image-service";
@@ -25,7 +24,6 @@ export const DocumentImageSection: FunctionComponent<Props> = ({
   const [isConfirmationModalOpen, setConfirmationModalOpen] = useState<
     string | null
   >(null);
-  const { getToken } = useAuth();
   const {
     setAddImageDocument,
     setShowAddImageDocumentModal,
@@ -74,12 +72,8 @@ export const DocumentImageSection: FunctionComponent<Props> = ({
   const handleImageDelete = useCallback(async () => {
     if (!isConfirmationModalOpen || !documentData) return;
 
-    const token = await getToken();
-
-    if (!token) return;
-
     try {
-      await deleteImageService(token, isConfirmationModalOpen);
+      await deleteImageService(isConfirmationModalOpen);
     } catch (error) {
       closeConfirmationModal();
       console.error(error);
@@ -91,7 +85,6 @@ export const DocumentImageSection: FunctionComponent<Props> = ({
   }, [
     closeConfirmationModal,
     deleteImage,
-    getToken,
     isConfirmationModalOpen,
     documentData,
   ]);

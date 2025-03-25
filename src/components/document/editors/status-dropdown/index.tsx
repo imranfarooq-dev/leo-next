@@ -12,7 +12,6 @@ import {
   useState,
   useMemo,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { TranscriptionStatus } from "@/shared/constants";
 import { Editor } from "@tiptap/react";
 import { updateTranscription } from "@/services/transcription-service";
@@ -35,8 +34,6 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
   const [imageTranscriptionStatus, setImageTranscriptionStatus] =
     useState<TranscriptionStatus>(TranscriptionStatus.Draft);
 
-  const { getToken } = useAuth();
-
   const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
 
   const selectedImage = useMemo(() => {
@@ -48,10 +45,7 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
     async (status: TranscriptionStatus) => {
       if (!editor || !selectedImage || !currentDocument) return;
 
-      const token = await getToken();
-      if (!token) return;
-
-      await updateTranscription(token, selectedImage.id, {
+      await updateTranscription(selectedImage.id, {
         transcription_status: status,
       });
 
@@ -59,7 +53,7 @@ export const StatusDropdown: FunctionComponent<PropsWithChildren<Props>> = ({
 
       updateImage(selectedImage.id, { transcription_status: status });
     },
-    [editor, selectedImage, currentDocument, getToken, updateImage],
+    [editor, selectedImage, currentDocument, updateImage],
   );
 
   useEffect(() => {

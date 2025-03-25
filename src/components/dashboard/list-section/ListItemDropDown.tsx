@@ -16,7 +16,6 @@ import { RenameModal } from "@/components/dashboard/list-section/modals/RenameMo
 import AddNestedListModal from "@/components/dashboard/list-section/modals/AddNestedListModal";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { deleteList as deleteListService } from "@/services/list-service";
-import { useAuth } from "@clerk/nextjs";
 import { useListStore } from "@/stores/useListStore";
 
 type Props = {
@@ -36,8 +35,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
     delete: false,
     addNestedList: false,
   });
-  const { lists, deleteList, updateListOrder } = useListStore();
-  const { getToken } = useAuth();
+  const { deleteList, updateListOrder } = useListStore();
 
   const toggleModal = useCallback((modalName: keyof typeof modals) => {
     setModals((prev) => ({ ...prev, [modalName]: !prev[modalName] }));
@@ -67,12 +65,8 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleDelete = useCallback(async () => {
     try {
       setLoading(true);
-
-      const token = await getToken();
-      if (!token) return;
-
       const siblingListOrders: { id: string; order: number }[] | undefined =
-        await deleteListService(listId, token);
+        await deleteListService(listId);
 
       if (!siblingListOrders) return;
 
@@ -84,7 +78,7 @@ export const ListItemDropDown: FunctionComponent<PropsWithChildren<Props>> = ({
       setLoading(false);
       toggleModal("delete");
     }
-  }, [getToken, listId, toggleModal, deleteList, updateListOrder]);
+  }, [listId, toggleModal, deleteList, updateListOrder]);
   return (
     <div>
       <DropdownMenu.Root>

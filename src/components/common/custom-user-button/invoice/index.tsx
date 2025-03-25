@@ -8,7 +8,6 @@ import {
 import classNames from "classnames";
 import { InvoiceTable } from "@/components/common/custom-user-button/invoice/invoice-table";
 import { Invoice } from "@/types/dashboard";
-import { useAuth } from "@clerk/nextjs";
 import { fetchInvoices } from "@/services/subscription-service";
 
 type Props = {};
@@ -17,20 +16,13 @@ export const InvoiceContent: FunctionComponent<
   PropsWithChildren<Props>
 > = () => {
   const [userInvoices, setUserInvoices] = useState<Invoice[]>([]);
-  const { getToken } = useAuth();
 
-  const fetchUserInvoice = useCallback(
-    async (signal: AbortSignal) => {
-      const token = await getToken();
-      if (!token) return;
+  const fetchUserInvoice = useCallback(async (signal: AbortSignal) => {
+    const invoices = await fetchInvoices(signal);
+    if (!invoices) return;
 
-      const invoices = await fetchInvoices(token, signal);
-      if (!invoices) return;
-
-      setUserInvoices(invoices);
-    },
-    [getToken],
-  );
+    setUserInvoices(invoices);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

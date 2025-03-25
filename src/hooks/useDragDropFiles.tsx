@@ -15,6 +15,8 @@ const ALLOWED_FILE_TYPES = [
   "image/jpeg",
   "image/png",
   "image/jpg",
+  "image/heic",
+  "image/heif",
   // "application/pdf",
 ];
 
