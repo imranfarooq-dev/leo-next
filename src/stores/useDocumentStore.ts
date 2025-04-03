@@ -5,6 +5,7 @@ import {
   Image,
   AddDocument,
 } from "@/types/dashboard";
+import { BaseImage } from "@/types/dashboard/image";
 import {
   AddDocumentStage,
   AddImageDocumentStage,
@@ -39,7 +40,9 @@ interface DocumentState {
   setImagesTranscribed: (imageIds: string[]) => void;
   addImagesToDocument: (documentId: string, images: Image[]) => void;
   resetAddImageDocument: () => void;
-  updateImage: (imageId: string, properties: Partial<Image>) => void;
+  updateImages: (
+    updates: { imageId: string; properties: Partial<Image> }[],
+  ) => void;
   resetAddDocument: () => void;
   addNewDocument: (document: Document) => void;
 }
@@ -293,33 +296,34 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
       },
     })),
 
-  updateImage: (imageId, properties) =>
+  updateImages: (updates: { imageId: string; properties: Partial<Image> }[]) =>
     set((state) => {
-      if (state.showDocumentMetadata) {
-        state.showDocumentMetadata.images =
-          state.showDocumentMetadata.images.map((image) =>
-            image.id === imageId ? { ...image, ...properties } : image,
-          );
-      }
+      // Create a lookup map for faster access
+      const updateMap = new Map(
+        updates.map((update) => [update.imageId, update.properties]),
+      );
 
-      if (state.currentDocument) {
-        state.currentDocument.images = state.currentDocument.images.map(
-          (image) =>
-            image.id === imageId ? { ...image, ...properties } : image,
-        );
-      }
+      // Helper function to update images array
+      const updateImagesArray = (images: (Image | BaseImage)[]) =>
+        images.map((image) => {
+          const update = updateMap.get(image.id);
+          return update ? ({ ...image, ...update } as Image) : image;
+        });
 
-      state.documentSummaries = state.documentSummaries.map((document) => ({
-        ...document,
-        images: document.images.map((image) =>
-          image.id === imageId ? { ...image, ...properties } : image,
-        ),
-      }));
-
+      // Update all document states at once
       return {
-        showDocumentMetadata: state.showDocumentMetadata,
-        currentDocument: state.currentDocument,
-        documentSummaries: state.documentSummaries,
+        showDocumentMetadata: state.showDocumentMetadata && {
+          ...state.showDocumentMetadata,
+          images: updateImagesArray(state.showDocumentMetadata.images),
+        },
+        currentDocument: state.currentDocument && {
+          ...state.currentDocument,
+          images: updateImagesArray(state.currentDocument.images),
+        },
+        documentSummaries: state.documentSummaries.map((document) => ({
+          ...document,
+          images: updateImagesArray(document.images),
+        })),
       };
     }),
 

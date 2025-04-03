@@ -16,7 +16,6 @@ import {
   fetchLists,
   updateListOrder as updateListOrderService,
 } from "@/services/list-service";
-import { useAuth } from "@clerk/nextjs";
 import {
   DndContext,
   closestCenter,

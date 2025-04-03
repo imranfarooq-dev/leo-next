@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { updateDocument } from "@/services/document-service";
 import { Document } from "@/types/dashboard";
 import { Input } from "@/components/ui/Input";

@@ -3,11 +3,11 @@ import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
 import { toast } from "sonner";
 import { Document } from "@/types/dashboard";
-import { DocumentPagination } from "@/types/dashboard/document";
+import { DocumentPagination, CreateDocument } from "@/types/dashboard/document";
 import axiosInstance from "@/configs/axios";
 
 export const addDocument = async (
-  data: FormData,
+  data: CreateDocument,
   signal?: AbortSignal,
 ): Promise<Document | undefined> => {
   try {
@@ -16,7 +16,6 @@ export const addDocument = async (
       APIS.document.createDocument,
       data,
       {
-        headers: { "Content-Type": "multipart/form-data" },
         signal,
       },
     );
@@ -72,6 +71,36 @@ export const fetchDocumentById = async (
   try {
     const response = await axiosInstance.get(
       APIS.document.fetchDocumentById(documentId),
+      {
+        signal,
+      },
+    );
+
+    if (response.status !== HttpStatusCode.Ok) {
+      throw new Error(response.data?.message || "Failed to fetch item");
+    }
+
+    const responseData = response.data;
+    toast.success(responseData.message || "Fetched item");
+
+    return responseData.data;
+  } catch (error) {
+    handleAxiosError(error);
+  } finally {
+    toast.dismiss();
+  }
+};
+
+export const fetchDocumentSummaryById = async (
+  documentId: string,
+  signal?: AbortSignal,
+): Promise<Document | undefined> => {
+  toast.loading("Fetching item...", {
+    dismissible: true,
+  });
+  try {
+    const response = await axiosInstance.get(
+      APIS.document.fetchDocumentSummaryById(documentId),
       {
         signal,
       },

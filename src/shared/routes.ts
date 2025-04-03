@@ -26,7 +26,8 @@ export const APIS = {
   },
   document: {
     fetchDocument: DOCUMENT_PATH,
-    fetchDocumentById: (id: string) => `${DOCUMENT_PATH}/${id}`,
+    fetchDocumentById: (id: string) => `${DOCUMENT_PATH}/full/${id}`,
+    fetchDocumentSummaryById: (id: string) => `${DOCUMENT_PATH}/summary/${id}`,
     updateDocument: (id: string) => `${DOCUMENT_PATH}/${id}`,
     deleteDocument: (id: string) => `${DOCUMENT_PATH}/${id}`,
     createDocument: DOCUMENT_PATH,
@@ -40,7 +41,8 @@ export const APIS = {
       `${LISTS_DOCUMENTS_PATH}/${documentId}`,
   },
   image: {
-    addImageToDocument: IMAGE_PATH,
+    createImages: IMAGE_PATH,
+    uploadImageFile: (imageId: string) => `${IMAGE_PATH}/${imageId}/upload`,
     fetchImageById: (id: string) => `${IMAGE_PATH}/${id}`,
     updateImage: (id: string) => `${IMAGE_PATH}/${id}`,
     deleteImageFromDocument: (id: string) => `${IMAGE_PATH}/${id}`,

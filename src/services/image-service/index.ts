@@ -35,28 +35,26 @@ export const fetchImageById = async (
   }
 };
 
-export const addImageToDocument = async (
-  data: FormData,
+export const createImages = async (
+  document_id: string,
+  image_names: string[],
   signal?: AbortSignal,
 ): Promise<Image[] | undefined> => {
   try {
-    toast.loading("Adding image to item...");
+    toast.loading("Creating image(s)...");
 
     const response: AxiosResponse = await axiosInstance.post(
-      APIS.image.addImageToDocument,
-      data,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-        signal,
-      },
+      APIS.image.createImages,
+      { document_id, image_names },
+      { signal },
     );
 
     if (response.status !== HttpStatusCode.Created) {
-      throw new Error(response.data?.message || "Failed to add image");
+      throw new Error(response.data?.message || "Failed to create image(s)");
     }
 
     const responseData = response.data;
-    toast.success("Added image to item");
+    toast.success("Created image(s)");
 
     return responseData.data;
   } catch (error: unknown) {

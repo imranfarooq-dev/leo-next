@@ -7,13 +7,13 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { AddImageDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
-import { addImageToDocument as addImageToDocumentService } from "@/services/image-service";
 import { Image } from "@/types/dashboard";
 import { transcribe } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
+import { createImages } from "@/services/image-service";
 
 type Props = {};
 
@@ -121,33 +121,45 @@ export const AddImageModalFooter: FunctionComponent<
         return;
       }
 
-      const formData = new FormData();
-      formData.append(
-        "document_id",
-        addImageDocument.selectedDocument?.id.toString() ?? "",
+      // Create the batch of images.
+      const imageNames: string[] = addImageDocument.images.map(
+        (image) => image.name,
       );
-
-      // Appending image to FormData
-      addImageDocument.images.forEach((file) => {
-        formData.append("files", file);
-      });
-
-      const addedImages: Image[] | undefined =
-        await addImageToDocumentService(formData);
-
-      if (!addedImages) {
+      // TODO(jaw): Sort out this typing.
+      const newImages: Image[] | undefined = await createImages(
+        addImageDocument.selectedDocument?.id.toString() ?? "",
+        imageNames,
+      );
+      if (!newImages) {
         closeModalAndReset();
         return;
       }
+      addImagesToDocument(
+        addImageDocument.selectedDocument?.id.toString() ?? "",
+        newImages,
+      );
 
-      // Handle transcription if there are selected images
-      if (addImageDocument.selectedImages.size) {
-        handleAddTranscribedImage(addImageDocument.selectedImages, addedImages);
+      // Add images to upload queue.
+      // ATTN: The BE must guarantee the order of IDs matches the order of imageNames/files, otherwise this will
+      // break.
+      if (imageNames.length !== newImages.length) {
+        throw new Error(
+          "Number of created images does not match number of uploaded files",
+        );
       }
 
-      if (addImageDocument.selectedDocument) {
-        addImagesToDocument(addImageDocument.selectedDocument.id, addedImages);
-      }
+      // TODO(jaw): Add transcribe flag properly based on the selected images.
+      const uploadData: { imageId: string; file: File; transcribe: boolean }[] =
+        addImageDocument.images.map((image, index) => ({
+          imageId: newImages![index].id,
+          file: image,
+          transcribe: false,
+        }));
+
+      // Add images to upload queue instead of uploading all at once
+      const { addTasks } = useUploadQueueStore.getState();
+      addTasks(uploadData);
+
       closeModalAndReset();
     } catch (error) {
       console.error(error);
@@ -156,7 +168,6 @@ export const AddImageModalFooter: FunctionComponent<
     }
   }, [
     addImageDocument,
-    addImagesToDocument,
     closeModalAndReset,
     handleAddTranscribedImage,
     image_limits,

@@ -22,6 +22,7 @@ import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { VersionDisplay } from "@/components/dashboard/version-display";
 import { useRouter } from "next/router";
 import { useSearchStore } from "@/stores/useSearchStore";
+import { UploadStatusPanel } from "@/components/common/upload-status/UploadStatusPanel";
 
 type Props = {
   page: DashboardLayoutPage;
@@ -238,6 +239,7 @@ export const DashboardLayout: FunctionComponent<PropsWithChildren<Props>> = ({
         isOpen={showMobileWarning}
         onClose={() => setShowMobileWarning(false)}
       />
+      <UploadStatusPanel />
     </>
   );
 };

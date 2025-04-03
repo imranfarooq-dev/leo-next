@@ -9,7 +9,6 @@ import { CreditList } from "@/components/common/custom-user-button/subscription/
 import { LifetimeCredit } from "@/types/user-profile";
 import { fetchCheckoutSession } from "@/services/subscription-service";
 import { StripeCheckoutMode } from "@/shared/constants";
-import { useAuth } from "@clerk/nextjs";
 import { stripeClient } from "@/configs/stripe";
 import { StripeCheckoutSession } from "@stripe/stripe-js";
 import { StripeProduct } from "@/types/dashboard";

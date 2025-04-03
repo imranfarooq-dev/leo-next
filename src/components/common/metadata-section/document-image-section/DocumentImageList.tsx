@@ -3,6 +3,7 @@ import Image, { StaticImageData } from "next/image";
 import Move from "@/assets/icon/move.svg";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import More from "@/assets/icon/more.svg";
+import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 import React, {
   ChangeEvent,
   FunctionComponent,
@@ -28,16 +29,16 @@ import { UniqueIdentifier } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
-import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/Button";
 import MutedCross from "@/assets/icon/muted-cross.svg";
 import { Input } from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
 import { updateImage as updateImageService } from "@/services/image-service";
-import { Image as ImageType } from "@/types/dashboard/image";
+import { Image as ImageType } from "@/types/dashboard";
 import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Loader } from "@/components/ui/loader";
+import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -74,6 +75,12 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const { selectedImageId, setSelectedImageId, updateImage } =
     useDocumentStore();
   const router = useRouter();
+
+  const isUploading = useUploadQueueStore((state) =>
+    state.tasks.some(
+      (task) => task.imageId === image.id && task.status !== "error",
+    ),
+  );
 
   const isDragging = useMemo(
     () => draggingItemId === image.id,
@@ -235,14 +242,34 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           unoptimized={true}
         />
         <div className="relative size-8 flex-shrink-0">
-          <Image
-            src={image.thumbnail_url ?? ""}
-            alt={image.image_name ?? ""}
-            fill
-            className={classNames("rounded object-cover")}
-            sizes="32px"
-            unoptimized={true}
-          />
+          {image.thumbnail_url ? (
+            <Image
+              src={image.thumbnail_url}
+              alt={image.image_name ?? ""}
+              fill
+              className={classNames("rounded object-cover")}
+              sizes="32px"
+              unoptimized={true}
+            />
+          ) : (
+            <>
+              {isUploading ? (
+                <div
+                  className="flex h-full w-full items-center justify-center rounded bg-gray-100"
+                  title="Image is being uploaded..."
+                >
+                  <div className="h-6 w-6 animate-spin rounded-full border-b-2 border-primary" />
+                </div>
+              ) : (
+                <div
+                  className="flex h-full w-full items-center justify-center rounded bg-gray-100"
+                  title="Image upload failed or is being processed in another tab"
+                >
+                  <QuestionMarkCircleIcon className="h-6 w-6 text-gray-400" />
+                </div>
+              )}
+            </>
+          )}
         </div>
         <p // TODO(jaw): Fix me
           className={classNames(
@@ -367,3 +394,5 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     </div>
   );
 };
+
+export default DocumentImageList;

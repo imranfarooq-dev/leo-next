@@ -7,7 +7,6 @@ import {
   useMemo,
 } from "react";
 import Image from "next/image";
-import { useAuth } from "@clerk/nextjs";
 import classNames from "classnames";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";

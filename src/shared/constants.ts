@@ -100,11 +100,6 @@ export enum TranscriptionJobStatus {
   Failed = "FAILED",
 }
 
-export enum ImageStatus {
-  AwaitingImage = "AWAITING_IMAGE",
-  Complete = "COMPLETE",
-}
-
 export enum SearchMode {
   Item = "item",
   Transcript = "transcript",

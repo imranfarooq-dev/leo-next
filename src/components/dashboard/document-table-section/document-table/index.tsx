@@ -34,7 +34,6 @@ import { TranscriptionBar } from "@/components/dashboard/document-table-section/
 import { useLocalStorage } from "usehooks-ts";
 import { LocalStorageKey } from "@/shared/constants";
 import { useDocumentStore } from "@/stores/useDocumentStore";
-import { useAuth } from "@clerk/nextjs";
 import { useTableStore } from "@/stores/useTableStore";
 
 type Props = {

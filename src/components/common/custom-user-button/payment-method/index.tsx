@@ -8,7 +8,6 @@ import {
 import classNames from "classnames";
 import { fetchPaymentMethods } from "@/services/subscription-service";
 import { PaymentMethod } from "@stripe/stripe-js";
-import { useAuth } from "@clerk/nextjs";
 import { PaymentMethodCard } from "@/components/common/custom-user-button/payment-method/PaymentMethodCard";
 
 type Props = {};

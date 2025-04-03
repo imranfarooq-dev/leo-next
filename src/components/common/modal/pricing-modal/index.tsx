@@ -18,7 +18,6 @@ import {
   SubscriptionStatus,
 } from "@/types/dashboard/subscription";
 import { SubscriptionPlan } from "@/types/user-profile";
-import { useAuth } from "@clerk/nextjs";
 import {
   changeSubscriptionPlan,
   fetchCheckoutSession,

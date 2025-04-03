@@ -25,7 +25,6 @@ import {
 } from "@dnd-kit/sortable";
 import { Image } from "@/types/dashboard";
 import { updateImageOrder } from "@/services/image-service";
-import { useAuth } from "@clerk/nextjs";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { Document } from "@/types/dashboard";
 

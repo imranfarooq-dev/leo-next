@@ -1,9 +1,23 @@
 import { BaseImage, Image } from "@/types/dashboard/image";
 import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
+export type CreateDocument = {
+  list_ids?: string[];
+  document_name: string;
+  creator_name?: string;
+  date?: string;
+  type?: string;
+  archive?: string;
+  collection?: string;
+  box?: string;
+  folder?: string;
+  identifier?: string;
+  rights?: string;
+};
+
 export type Document = {
   id: string;
-  user_id: string;
+  user_id?: string;
   document_name: string;
   creator_name: string | null;
   date: string | null;

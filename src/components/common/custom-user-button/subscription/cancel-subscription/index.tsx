@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import { FunctionComponent, useCallback } from "react";
 import { Button } from "@/components/ui/Button";
-import { useAuth } from "@clerk/nextjs";
 import { cancelSubscription } from "@/services/subscription-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 

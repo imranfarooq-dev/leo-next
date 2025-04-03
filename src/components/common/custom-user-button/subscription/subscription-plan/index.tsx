@@ -16,7 +16,6 @@ import { CustomPlan, FreePlan } from "@/data/user-profile";
 import { stripeClient } from "@/configs/stripe";
 import { StripeCheckoutSession } from "@stripe/stripe-js";
 import { StripeCheckoutMode } from "@/shared/constants";
-import { useAuth } from "@clerk/nextjs";
 import { StripeProduct, SubscriptionStatus } from "@/types/dashboard";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { FreePlanStatus } from "@/types/dashboard/subscription";

@@ -7,13 +7,15 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useAuth } from "@clerk/nextjs";
 import { AddDocumentStage, TRANSCRIBE_COST } from "@/shared/constants";
 import { addDocument as addNewDocumentService } from "@/services/document-service";
 import { Document } from "@/types/dashboard";
 import { transcribe } from "@/services/ai-service";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
+import { createImages } from "@/services/image-service";
+import { Image } from "@/types/dashboard";
 
 type Props = {};
 
@@ -27,9 +29,9 @@ export const DocumentModalFooter: FunctionComponent<
     setShowAddDocumentModal,
     setAddDocument,
     resetAddDocument,
-    setImagesTranscribed,
     addNewDocument,
     setImagesTranscribing,
+    addImagesToDocument,
   } = useDocumentStore();
 
   const {
@@ -107,8 +109,6 @@ export const DocumentModalFooter: FunctionComponent<
     try {
       setLoading(true);
 
-      const formData = new FormData();
-
       // Make Sure user have enough credits and storage limit
       const cost = addDocument.selectedImages.size * TRANSCRIBE_COST;
       const currentCredits = monthly_credits + lifetime_credits;
@@ -126,45 +126,59 @@ export const DocumentModalFooter: FunctionComponent<
         return;
       }
 
-      // Appending document detail to from data
-      const documentDetail = addDocument.documentDetail as Record<string, any>;
-      for (const key in documentDetail) {
-        if (addDocument.documentDetail.hasOwnProperty(key)) {
-          formData.append(key, documentDetail[key]);
-        }
-      }
-
-      // Appending additional document detail to from data
-      const additionalDocumentDetail =
-        addDocument.additionalDocumentDetail as Record<string, any>;
-      for (const key in additionalDocumentDetail) {
-        if (addDocument.additionalDocumentDetail.hasOwnProperty(key)) {
-          formData.append(key, additionalDocumentDetail[key]);
-        }
-      }
-
-      addDocument.selectedLists.map((list_id) =>
-        formData.append("list_ids", String(list_id)),
-      );
-
-      // Appending image to FormData
-      addDocument.images.forEach((file) => {
-        formData.append("files", file);
+      const document: Document | undefined = await addNewDocumentService({
+        list_ids: addDocument.selectedLists,
+        document_name: addDocument.documentDetail?.document_name,
+        creator_name: addDocument.documentDetail?.creator_name,
+        date: addDocument.documentDetail?.date,
+        archive: addDocument.additionalDocumentDetail.archive,
+        collection: addDocument.additionalDocumentDetail.collection,
+        box: addDocument.additionalDocumentDetail.box,
+        folder: addDocument.additionalDocumentDetail.folder,
+        identifier: addDocument.additionalDocumentDetail.identifier,
+        rights: addDocument.documentDetail?.rights,
       });
 
-      const documentAdded: Document | undefined =
-        await addNewDocumentService(formData);
-
-      if (!documentAdded) {
+      if (!document) {
         closeModalAndReset();
         return;
       }
+      addNewDocument(document);
 
-      if (addDocument.selectedImages.size) {
-        handleAddTranscribedImage(addDocument.selectedImages, documentAdded);
+      // Create the batch of images.
+      const imageNames: string[] = addDocument.images.map(
+        (image) => image.name,
+      );
+      const newImages: Image[] | undefined = await createImages(
+        document.id,
+        imageNames,
+      );
+      if (!newImages) {
+        closeModalAndReset();
+        return;
+      }
+      addImagesToDocument(document.id, newImages);
+
+      // Add images to upload queue.
+      // ATTN: The BE must guarantee the order of IDs matches the order of imageNames/files, otherwise this will
+      // break.
+      if (imageNames.length !== newImages.length) {
+        throw new Error(
+          "Number of created images does not match number of uploaded files",
+        );
       }
 
-      addNewDocument(documentAdded);
+      // TODO(jaw): Add transcribe flag properly based on the selected images.
+      const uploadData: { imageId: string; file: File; transcribe: boolean }[] =
+        addDocument.images.map((image, index) => ({
+          imageId: newImages![index].id,
+          file: image,
+          transcribe: false,
+        }));
+
+      const { addTasks } = useUploadQueueStore.getState();
+      addTasks(uploadData);
+
       closeModalAndReset();
     } catch (error) {
       console.error(error);
