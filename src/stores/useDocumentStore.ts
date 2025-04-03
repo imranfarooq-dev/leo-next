@@ -5,7 +5,6 @@ import {
   Image,
   AddDocument,
 } from "@/types/dashboard";
-import { BaseImage } from "@/types/dashboard/image";
 import {
   AddDocumentStage,
   AddImageDocumentStage,
@@ -43,6 +42,7 @@ interface DocumentState {
   updateImages: (
     updates: { imageId: string; properties: Partial<Image> }[],
   ) => void;
+  updateImage: (imageId: string, properties: Partial<Image>) => void;
   resetAddDocument: () => void;
   addNewDocument: (document: Document) => void;
 }
@@ -94,6 +94,12 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
       documentSummaries: state.documentSummaries.filter(
         (document) => document.id !== documentId,
       ),
+      showDocumentMetadata:
+        state.showDocumentMetadata?.id === documentId
+          ? null
+          : state.showDocumentMetadata,
+      currentDocument:
+        state.currentDocument?.id === documentId ? null : state.currentDocument,
     })),
 
   updateDocumentMetadata: (documentId, metadata) =>
@@ -304,7 +310,39 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
       );
 
       // Helper function to update images array
-      const updateImagesArray = (images: (Image | BaseImage)[]) =>
+      const updateImagesArray = (images: Image[]) =>
+        images.map((image) => {
+          const update = updateMap.get(image.id);
+          return update ? ({ ...image, ...update } as Image) : image;
+        });
+
+      // Update all document states at once
+      return {
+        showDocumentMetadata: state.showDocumentMetadata && {
+          ...state.showDocumentMetadata,
+          images: updateImagesArray(state.showDocumentMetadata.images),
+        },
+        currentDocument: state.currentDocument && {
+          ...state.currentDocument,
+          images: updateImagesArray(state.currentDocument.images),
+        },
+        documentSummaries: state.documentSummaries.map((document) => ({
+          ...document,
+          images: updateImagesArray(document.images),
+        })),
+      };
+    }),
+
+  updateImage: (imageId: string, properties: Partial<Image>) =>
+    set((state) => {
+      // Create a lookup map for faster access
+      const updates = [{ imageId, properties }];
+      const updateMap = new Map(
+        updates.map((update) => [update.imageId, update.properties]),
+      );
+
+      // Helper function to update images array
+      const updateImagesArray = (images: Image[]) =>
         images.map((image) => {
           const update = updateMap.get(image.id);
           return update ? ({ ...image, ...update } as Image) : image;

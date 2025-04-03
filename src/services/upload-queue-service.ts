@@ -4,8 +4,7 @@ import axiosInstance from "@/configs/axios";
 import { APIS } from "@/shared/routes";
 import { AxiosError } from "axios";
 import { Image } from "@/types/dashboard";
-
-// TODO(jaw): Add transcription handling based on transcribe flag in job.
+import { transcribe } from "@/services/ai-service";
 
 class UploadQueueService {
   private isProcessing = false;
@@ -68,6 +67,20 @@ class UploadQueueService {
               store.updateTaskProgress(task.id, 100);
               documentStore.updateImages(proplist);
               store.updateTaskStatus(task.id, "completed");
+
+              // If transcription was requested, send it for transcription
+              if (task.transcribe) {
+                try {
+                  const imageIdsTranscribing = await transcribe({
+                    imageIds: [task.imageId],
+                  });
+                  documentStore.setImagesTranscribing(imageIdsTranscribing);
+                } catch (error) {
+                  console.error("Failed to start transcription:", error);
+                  // Don't fail the upload task if transcription fails
+                }
+              }
+
               store.removeTask(task.id);
             } else {
               store.updateTaskStatus(task.id, "error", "Upload failed");
@@ -139,6 +152,16 @@ class UploadQueueService {
       .forEach((task) => {
         store.updateTaskStatus(task.id, "error", "Upload cancelled");
       });
+  }
+
+  retryUpload(taskId: string) {
+    const store = useUploadQueueStore.getState();
+    const task = store.tasks.find((t) => t.id === taskId);
+    if (task) {
+      store.updateTaskStatus(task.id, "pending");
+      store.updateTaskProgress(task.id, 0);
+      this.processQueue();
+    }
   }
 }
 

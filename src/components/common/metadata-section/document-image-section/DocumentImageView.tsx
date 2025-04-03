@@ -5,11 +5,12 @@ import { Image as ImageType } from "@/types/dashboard";
 import { QuestionMarkCircleIcon } from "@heroicons/react/24/outline";
 
 const DocumentImageView = ({ image }: { image: ImageType }) => {
-  const isUploading = useUploadQueueStore((state) =>
-    state.tasks.some(
-      (task) => task.imageId === image.id && task.status !== "error",
-    ),
-  );
+  const isUploading = useUploadQueueStore((state) => {
+    const task = state.tasks.find((t) => t.imageId === image.id);
+    return task
+      ? task.status === "pending" || task.status === "uploading"
+      : false;
+  });
 
   return (
     <div className="relative h-full w-full">

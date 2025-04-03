@@ -6,6 +6,8 @@ export interface UploadTask {
   id: string;
   file: File;
   imageId: string;
+  documentId: string;
+  documentName: string;
   transcribe: boolean;
   status: UploadStatus;
   progress: number;
@@ -17,7 +19,13 @@ interface UploadQueueState {
   maxConcurrent: number;
   isUploading: boolean;
   addTasks: (
-    tasks: { imageId: string; file: File; transcribe: boolean }[],
+    tasks: {
+      imageId: string;
+      file: File;
+      documentId: string;
+      documentName: string;
+      transcribe: boolean;
+    }[],
   ) => void;
   updateTaskStatus: (
     taskId: string,
@@ -34,11 +42,21 @@ export const useUploadQueueStore = create<UploadQueueState>()((set, get) => ({
   maxConcurrent: 5,
   isUploading: false,
 
-  addTasks: (tasks: { imageId: string; file: File; transcribe: boolean }[]) => {
+  addTasks: (
+    tasks: {
+      imageId: string;
+      file: File;
+      documentId: string;
+      documentName: string;
+      transcribe: boolean;
+    }[],
+  ) => {
     const newTasks: UploadTask[] = tasks.map((task) => ({
       id: `${task.imageId}-${task.file.name}-${Date.now()}`,
       file: task.file,
       imageId: task.imageId,
+      documentId: task.documentId,
+      documentName: task.documentName,
       transcribe: task.transcribe,
       status: "pending",
       progress: 0,

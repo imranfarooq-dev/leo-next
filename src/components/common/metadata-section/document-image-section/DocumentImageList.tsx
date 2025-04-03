@@ -11,6 +11,7 @@ import React, {
   PropsWithChildren,
   useCallback,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { ROUTES } from "@/shared/routes";
@@ -19,6 +20,7 @@ import MutedExport from "@/assets/icon/muted-export.svg";
 import MutedNote from "@/assets/icon/muted-note.svg";
 import Edit from "@/assets/icon/edit.svg";
 import Trash from "@/assets/icon/trash.svg";
+import MutedUploadImage from "@/assets/icon/muted-upload-image.svg";
 import { useRouter } from "next/router";
 import {
   TranscriptionJobStatus,
@@ -58,7 +60,7 @@ type Props = {
     id: string,
   ) => void;
   closeConfirmationModal: () => void;
-  documentData: Document;
+  documentData: Document | null;
 };
 
 export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
@@ -71,8 +73,9 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const [openRenameModal, setRenameModal] = useState<string | null>(null);
   const [name, setName] = useState<string>("");
   const [isLoading, setLoading] = useState<boolean>(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { selectedImageId, setSelectedImageId, updateImage } =
+  const { selectedImageId, setSelectedImageId, updateImages } =
     useDocumentStore();
   const router = useRouter();
 
@@ -109,8 +112,9 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleSelectImage = useCallback(() => {
+    setSelectedImageId(image.id.toString());
     router.push(`${ROUTES.document}/${documentData?.id}?imageId=${image.id}`);
-  }, [image, router, documentData?.id]);
+  }, [image, router, documentData?.id, setSelectedImageId]);
 
   const handleExport = useCallback(
     async (
@@ -166,7 +170,14 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         image_name: name,
       });
 
-      updateImage(openRenameModal, { image_name: name });
+      updateImages([
+        {
+          imageId: image.id,
+          properties: {
+            image_name: name,
+          },
+        },
+      ]);
     } catch (error) {
       console.error(error);
     } finally {
@@ -178,8 +189,53 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     name,
     openRenameModal,
     documentData,
-    updateImage,
+    updateImages,
   ]);
+
+  const handleReplaceImage = useCallback(
+    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>) => {
+      event.stopPropagation();
+      if (fileInputRef.current) {
+        fileInputRef.current.click();
+      }
+    },
+    [],
+  );
+
+  const handleFileChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file || !documentData) return;
+
+      const { addTasks } = useUploadQueueStore.getState();
+      addTasks([
+        {
+          imageId: (image as ImageType).id,
+          file,
+          documentId: documentData.id,
+          documentName: documentData.document_name,
+          transcribe: true,
+        },
+      ]);
+
+      // Clear the image URLs to show loading state
+      updateImages([
+        {
+          imageId: (image as ImageType).id,
+          properties: {
+            thumbnail_url: null,
+            image_url: null,
+          },
+        },
+      ]);
+
+      // Reset the input so the same file can be selected again
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    },
+    [documentData, image, updateImages],
+  );
 
   const menuItems: MenuItem[] = useMemo(
     () => [
@@ -194,6 +250,12 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         alt: "muted-export-icon",
         label: "Export",
         onClick: handleExport,
+      },
+      {
+        icon: MutedUploadImage,
+        alt: "replace-icon",
+        label: "Replace image",
+        onClick: handleReplaceImage,
       },
       {
         icon: Edit,
@@ -213,6 +275,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       openConfirmationModal,
       redirectTranscription,
       handleOpenRenameModal,
+      handleReplaceImage,
     ],
   );
 
@@ -223,6 +286,13 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
   return (
     <div onClick={handleSelectImage} style={style}>
+      <input
+        type="file"
+        ref={fileInputRef}
+        style={{ display: "none" }}
+        accept="image/jpeg,image/jpg,image/png,image/heic,image/heif"
+        onChange={handleFileChange}
+      />
       <div
         className={classNames(
           "group box-border flex flex-row items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 transition",
@@ -258,7 +328,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
                   className="flex h-full w-full items-center justify-center rounded bg-gray-100"
                   title="Image is being uploaded..."
                 >
-                  <div className="h-6 w-6 animate-spin rounded-full border-b-2 border-primary" />
+                  <Loader className="size-6" />
                 </div>
               ) : (
                 <div

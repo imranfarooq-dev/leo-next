@@ -1,7 +1,6 @@
 import { AxiosResponse, HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { handleAxiosError } from "@/shared/utils";
-import { toast } from "sonner";
 import { Transcription } from "@/types/dashboard";
 import { TranscriptionStatus } from "@/shared/constants";
 import axiosInstance from "@/configs/axios";
@@ -42,8 +41,6 @@ export const updateTranscription = async (
   signal?: AbortSignal,
 ): Promise<string | undefined> => {
   try {
-    toast.loading("Updating transcription ...");
-
     const response: AxiosResponse = await axiosInstance.put(
       APIS.transcription.createOrUpdateTranscription(imageId),
       data,
@@ -59,13 +56,9 @@ export const updateTranscription = async (
     }
 
     const responseData = response.data;
-    toast.success("Updated transcription");
-
     return responseData.data;
   } catch (error: unknown) {
     handleAxiosError(error);
     throw error;
-  } finally {
-    toast.dismiss();
   }
 };

@@ -22,7 +22,9 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
   const documentData = isDocument ? currentDocument : showDocumentMetadata;
 
   const selectedImageInfo = useMemo(() => {
-    return documentData?.images.find((image) => image.id === selectedImageId);
+    return documentData?.images.find(
+      (image) => image.id.toString() === selectedImageId,
+    );
   }, [selectedImageId, documentData?.images]);
 
   return (
@@ -65,11 +67,14 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
               {documentData?.images.map((image) => (
                 <DropdownMenu.Item
                   key={image.id}
-                  onSelect={() => handleUpdateSelectedImage(image.id)}
+                  onSelect={() =>
+                    handleUpdateSelectedImage(image.id.toString())
+                  }
                   className={classNames(
                     "flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 hover:bg-light-foreground focus:outline-none",
                     {
-                      "bg-light-foreground": image.id === selectedImageId,
+                      "bg-light-foreground":
+                        image.id.toString() === selectedImageId,
                     },
                   )}
                 >

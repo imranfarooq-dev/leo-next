@@ -1,7 +1,7 @@
 import { TranscriptionJobStatus } from "@/shared/constants";
 import { TranscriptionStatus } from "@/shared/constants";
 
-export type BaseImage = {
+export type Image = {
   id: string;
   document_id: string;
   image_name: string | null;
@@ -9,10 +9,7 @@ export type BaseImage = {
   thumbnail_url: string | null;
   transcription_status: TranscriptionStatus | null;
   note_exists: boolean;
-};
-
-export type Image = BaseImage & {
-  image_url: string | null;
+  image_url?: string | null;
   transcription_id?: string | null;
   ai_transcription_text?: string | null;
   current_transcription_text?: string | null;

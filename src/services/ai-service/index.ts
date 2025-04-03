@@ -1,5 +1,4 @@
 import { handleAxiosError } from "@/shared/utils";
-import { toast } from "sonner";
 import { HttpStatusCode } from "axios";
 import { APIS } from "@/shared/routes";
 import { TranscriptionJob } from "@/types/dashboard/transcription";
@@ -10,7 +9,6 @@ export const transcribe = async (
   signal?: AbortSignal,
 ): Promise<string[]> => {
   try {
-    toast.loading("Submitting transcription jobs...");
     const response = await axiosInstance.post(
       APIS.transcription.transcribe,
       data,
@@ -24,17 +22,10 @@ export const transcribe = async (
     }
 
     const responseData = response.data;
-    const allImageIds = responseData.allImageIds;
-    toast.success(
-      `Submitted ${allImageIds.length} transcription ${allImageIds.length === 1 ? "job" : "jobs"}`,
-    );
-
-    return allImageIds;
+    return responseData.allImageIds;
   } catch (error) {
     handleAxiosError(error);
     throw error;
-  } finally {
-    toast.dismiss();
   }
 };
 
@@ -43,7 +34,6 @@ export const fetchTranscribableImages = async (
   signal?: AbortSignal,
 ): Promise<string[]> => {
   try {
-    toast.loading("Fetching transcribable images...");
     const response = await axiosInstance.post(
       APIS.transcription.fetchTranscribableImages,
       data,
@@ -59,15 +49,10 @@ export const fetchTranscribableImages = async (
     }
 
     const responseData = response.data;
-    toast.success(
-      `${responseData.transcribableImageIds.length} transcribable images found`,
-    );
     return responseData.transcribableImageIds;
   } catch (error) {
     handleAxiosError(error);
     throw error;
-  } finally {
-    toast.dismiss();
   }
 };
 

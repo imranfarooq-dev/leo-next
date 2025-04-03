@@ -115,24 +115,6 @@ export const Editors: FunctionComponent<PropsWithChildren<Props>> = () => {
         imageIds: [selectedImageId],
       });
       setImagesTranscribing(imageIdsTranscribing);
-
-      // if (!transcribedImageIds) {
-      //   throw new Error("Transcription failed");
-      // }
-
-      // const transcription: Transcription | undefined = await fetchTranscription(
-      //   transcribedImageIds[0],
-      // );
-
-      // if (!transcription) {
-      //   throw new Error("Transcription failed");
-      // }
-
-      // updateImage(selectedImageId, {
-      //   transcription_job_status: transcription.job_status,
-      //   ai_transcription_text: transcription.ai_transcription_text,
-      //   current_transcription_text: transcription.current_transcription_text,
-      // });
     } catch (error) {
       console.error("Failed to transcribe:", error);
       toggleTranscriptionFailed();

@@ -44,7 +44,9 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   // Don't assume the images are sorted by order
   const [currentItems, setCurrentItems] = useState<Image[]>(
-    documentData?.images.sort((a, b) => a.order - b.order) ?? [],
+    documentData?.images
+      .map((img) => img as Image) // Cast to Image since we need the full image properties
+      .sort((a, b) => a.order - b.order) ?? [],
   );
   const [draggingItemId, setDraggingItemId] = useState<UniqueIdentifier | null>(
     null,
@@ -85,7 +87,7 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
 
         await updateImageOrder(documentId, { updates: newImageOrder });
       } catch (error) {
-        setCurrentItems(documentData?.images ?? []);
+        setCurrentItems(documentData?.images.map((img) => img as Image) ?? []);
       } finally {
         setDraggingItemId(null);
       }
@@ -96,7 +98,7 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   useEffect(() => {
     if (!documentData) return;
 
-    setCurrentItems(documentData.images);
+    setCurrentItems(documentData.images.map((img) => img as Image));
   }, [documentData?.images, documentData]);
 
   return (

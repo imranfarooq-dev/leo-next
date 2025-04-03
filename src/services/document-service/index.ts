@@ -152,7 +152,7 @@ export const updateDocument = async (
 export const deleteDocument = async (
   documentId: string,
   signal?: AbortSignal,
-): Promise<Document | undefined> => {
+): Promise<void> => {
   toast.loading("Deleting item...");
   try {
     const response: AxiosResponse = await axiosInstance.delete(
@@ -168,8 +168,6 @@ export const deleteDocument = async (
 
     const { data } = response;
     toast.success(data.message || "Deleted item");
-
-    return data.data.document;
   } catch (error) {
     handleAxiosError(error);
   } finally {

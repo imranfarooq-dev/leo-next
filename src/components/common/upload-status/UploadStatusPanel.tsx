@@ -3,17 +3,17 @@ import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
 import { uploadQueueService } from "@/services/upload-queue-service";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
-import { X, MinusSquare, Maximize2, XCircle } from "lucide-react";
+import { MinusSquare, Maximize2, XCircle, RotateCw } from "lucide-react";
 import classNames from "classnames";
+import { useRouter } from "next/router";
+import { ROUTES } from "@/shared/routes";
 
 export const UploadStatusPanel = () => {
   const [isMinimized, setIsMinimized] = useState(false);
-  const { tasks, clearCompletedTasks } = useUploadQueueStore();
+  const { tasks, removeTask } = useUploadQueueStore();
+  const router = useRouter();
 
   const hasTasks = tasks.length > 0;
-  const hasCompletedTasks = tasks.some(
-    (task) => task.status === "completed" || task.status === "error",
-  );
 
   useEffect(() => {
     if (hasTasks) {
@@ -22,6 +22,10 @@ export const UploadStatusPanel = () => {
   }, [hasTasks]);
 
   if (!hasTasks) return null;
+
+  const handleImageClick = (documentId: string, imageId: string) => {
+    router.push(`${ROUTES.document}/${documentId}?imageId=${imageId}`);
+  };
 
   return (
     <div
@@ -32,28 +36,17 @@ export const UploadStatusPanel = () => {
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b p-3">
+      <div className="flex h-12 items-center justify-between border-b px-3">
         <h3 className="text-sm font-medium">
           Uploads {tasks.length > 0 && `(${tasks.length})`}
         </h3>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="text"
-            className="p-1"
-            onClick={() => setIsMinimized(!isMinimized)}
-          >
-            {isMinimized ? <Maximize2 size={16} /> : <MinusSquare size={16} />}
-          </Button>
-          {hasCompletedTasks && (
-            <Button
-              variant="text"
-              className="p-1"
-              onClick={clearCompletedTasks}
-            >
-              <X size={16} />
-            </Button>
-          )}
-        </div>
+        <Button
+          variant="text"
+          className="p-1"
+          onClick={() => setIsMinimized(!isMinimized)}
+        >
+          {isMinimized ? <Maximize2 size={16} /> : <MinusSquare size={16} />}
+        </Button>
       </div>
 
       {/* Upload List */}
@@ -63,17 +56,41 @@ export const UploadStatusPanel = () => {
             {tasks.map((task) => (
               <div key={task.id} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="truncate text-sm" title={task.file.name}>
-                    {task.file.name}
-                  </span>
+                  <div
+                    className="flex flex-1 cursor-pointer hover:text-primary"
+                    onClick={() =>
+                      handleImageClick(task.documentId, task.imageId)
+                    }
+                  >
+                    <div className="flex w-full text-sm text-muted">
+                      <div className="flex min-w-0 items-center">
+                        <span className="truncate" title={task.documentName}>
+                          {task.documentName}
+                        </span>
+                        <span className="mx-1 shrink-0">/</span>
+                        <span className="truncate" title={task.file.name}>
+                          {task.file.name}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                   {task.status === "error" && (
-                    <Button
-                      variant="text"
-                      className="p-1"
-                      onClick={() => uploadQueueService.cancelUploads()}
-                    >
-                      <XCircle size={16} className="text-red-500" />
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button
+                        variant="text"
+                        className="shrink-0 p-1"
+                        onClick={() => uploadQueueService.retryUpload(task.id)}
+                      >
+                        <RotateCw size={16} className="text-primary" />
+                      </Button>
+                      <Button
+                        variant="text"
+                        className="shrink-0 p-1"
+                        onClick={() => removeTask(task.id)}
+                      >
+                        <XCircle size={16} className="text-red-500" />
+                      </Button>
+                    </div>
                   )}
                 </div>
                 <div className="space-y-1">

@@ -148,13 +148,19 @@ export const AddImageModalFooter: FunctionComponent<
         );
       }
 
-      // TODO(jaw): Add transcribe flag properly based on the selected images.
-      const uploadData: { imageId: string; file: File; transcribe: boolean }[] =
-        addImageDocument.images.map((image, index) => ({
-          imageId: newImages![index].id,
-          file: image,
-          transcribe: false,
-        }));
+      const uploadData: {
+        imageId: string;
+        file: File;
+        documentId: string;
+        documentName: string;
+        transcribe: boolean;
+      }[] = addImageDocument.images.map((image, index) => ({
+        imageId: newImages![index].id,
+        file: image,
+        documentId: addImageDocument.selectedDocument?.id || "",
+        documentName: addImageDocument.selectedDocument?.document_name || "",
+        transcribe: addImageDocument.selectedImages.has(image.name),
+      }));
 
       // Add images to upload queue instead of uploading all at once
       const { addTasks } = useUploadQueueStore.getState();

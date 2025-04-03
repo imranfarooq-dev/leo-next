@@ -1,4 +1,4 @@
-import { BaseImage, Image } from "@/types/dashboard/image";
+import { Image } from "@/types/dashboard/image";
 import { AddDocumentStage, AddImageDocumentStage } from "@/shared/constants";
 
 export type CreateDocument = {
@@ -30,7 +30,7 @@ export type Document = {
   folder: string | null;
   rights: string | null;
   type: string | null;
-  images: (Image | BaseImage)[];
+  images: Image[];
 };
 
 export type DocumentDetail = {
