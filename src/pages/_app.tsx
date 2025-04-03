@@ -71,6 +71,19 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
               description:
                 "AI-powered historical document transcription and management system",
               applicationCategory: "DocumentManagement",
+              operatingSystem: "Web",
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "USD",
+              },
+              featureList: [
+                "AI-powered transcription",
+                "Historical document management",
+                "Strikethrough preservation",
+                "Margin notes support",
+                "Table recognition",
+              ],
               provider: {
                 "@type": "Organization",
                 name: "Leo",
