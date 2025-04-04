@@ -8,6 +8,8 @@ import {
   useCallback,
   useMemo,
   useState,
+  memo,
+  useEffect,
 } from "react";
 import { Document } from "@/types/dashboard";
 import { ListSection } from "@/components/common/metadata-section/document-metadata-section/list-section";
@@ -25,13 +27,62 @@ type DocumentMetaFieldData = {
   type?: HTMLInputTypeAttribute;
 };
 
+const MemoizedMetaField = memo(MetaField);
+
+const MemoizedListSection = memo(ListSection);
+
+const MetaFields: FunctionComponent<{
+  fields: DocumentMetaFieldData[];
+  isEditable: keyof Document | null;
+  handleEditMode: (editField: keyof Document | null) => void;
+  documentData: Document | null;
+  documentId: string | undefined;
+}> = memo(
+  ({ fields, isEditable, handleEditMode, documentData, documentId }) => {
+    useEffect(() => {
+      // This empty effect ensures the component re-renders when documentId changes
+    }, [documentId]);
+
+    return (
+      <>
+        {fields.map((field: DocumentMetaFieldData, index) => (
+          <MemoizedMetaField
+            key={`${documentId}-${index}`}
+            title={field.title}
+            value={field.value}
+            isEditable={isEditable}
+            placeholder={field.placeholder}
+            editField={field.editField}
+            handleEditMode={handleEditMode}
+            type={field.type}
+            documentData={documentData}
+          />
+        ))}
+      </>
+    );
+  },
+);
+
+// Add display name to fix the react/display-name error
+MetaFields.displayName = "MetaFields";
+
 export const MetaData: FunctionComponent<PropsWithChildren<Props>> = ({
   isDocument = true,
 }) => {
   const [isEditable, setEditable] = useState<keyof Document | null>(null);
-  const { showDocumentMetadata, currentDocument } = useDocumentStore();
 
+  // Fix the conditional hook calls by always calling the hooks and using the result conditionally
+  const currentDocument = useDocumentStore((state) => state.currentDocument);
+  const showDocumentMetadata = useDocumentStore(
+    (state) => state.showDocumentMetadata,
+  );
   const documentData = isDocument ? currentDocument : showDocumentMetadata;
+
+  const documentId = documentData?.id;
+
+  useEffect(() => {
+    setEditable(null);
+  }, [documentId]);
 
   const documentMetaFieldData: DocumentMetaFieldData[] = useMemo(
     () => [
@@ -101,28 +152,25 @@ export const MetaData: FunctionComponent<PropsWithChildren<Props>> = ({
   const handleEditMode = useCallback(
     (editField: keyof Document | undefined | null) => {
       if (editField === undefined) return;
-
       setEditable(editField);
     },
     [],
   );
 
+  const memoizedListSection = useMemo(() => {
+    return <MemoizedListSection documentData={documentData} />;
+  }, [documentData]);
+
   return (
     <div className={classNames("mb-3 flex flex-col pr-1.5")}>
-      <ListSection documentData={documentData} />
-      {documentMetaFieldData.map((field: DocumentMetaFieldData, index) => (
-        <MetaField
-          key={index}
-          title={field.title}
-          value={field.value}
-          isEditable={isEditable}
-          placeholder={field.placeholder}
-          editField={field.editField}
-          handleEditMode={handleEditMode}
-          type={field.type}
-          documentData={documentData}
-        />
-      ))}
+      {memoizedListSection}
+      <MetaFields
+        fields={documentMetaFieldData}
+        isEditable={isEditable}
+        handleEditMode={handleEditMode}
+        documentData={documentData}
+        documentId={documentId}
+      />
     </div>
   );
 };

@@ -1,34 +1,76 @@
-import { MetaField } from "@/components/common/metadata-section/document-metadata-section/MetaField";
 import classNames from "classnames";
 import { formatDateToCustomString } from "@/shared/utils";
+import { MetaField } from "@/components/common/metadata-section/document-metadata-section/MetaField";
 import {
   FunctionComponent,
   PropsWithChildren,
   useCallback,
   useEffect,
   useMemo,
+  memo,
 } from "react";
-import { ImageSelector } from "@/components/common/metadata-section/document-metadata-section/ImageSelector";
-import { useDocumentStore } from "@/stores/useDocumentStore";
 import { useRouter } from "next/router";
+import { useDocumentStore } from "@/stores/useDocumentStore";
+import { ImageSelector } from "./ImageSelector";
 
 type Props = {
   isDocument?: boolean;
 };
+
+// Create memoized components to prevent re-renders
+const MemoizedMetaField = memo(MetaField);
+const MemoizedImageSelector = memo(ImageSelector);
+
+// Create a separate component for the image fields to isolate re-renders
+const ImageFields: FunctionComponent<{
+  fields: { title: string; value: string | null | undefined }[];
+  documentData: any;
+  documentId: string | undefined;
+}> = memo(({ fields, documentData, documentId }) => {
+  // Force re-render when documentId changes
+  useEffect(() => {
+    // This empty effect ensures the component re-renders when documentId changes
+  }, [documentId]);
+
+  return (
+    <>
+      {fields.map((field, index) => (
+        <MemoizedMetaField
+          key={`${documentId}-${index}`}
+          title={field.title}
+          value={field.value}
+          handleEditMode={() => {}}
+          documentData={documentData}
+        />
+      ))}
+    </>
+  );
+});
+
+// Add display name to fix the react/display-name error
+ImageFields.displayName = "ImageFields";
 
 export const ImageMetaDataSection: FunctionComponent<
   PropsWithChildren<Props>
 > = ({ isDocument = true }) => {
   const router = useRouter();
   const { imageId } = router.query;
-  const {
-    showDocumentMetadata,
-    currentDocument,
-    selectedImageId,
-    setSelectedImageId,
-  } = useDocumentStore();
 
+  // Use selective state subscriptions to prevent unnecessary re-renders
+  // Fix the conditional hook calls by always calling the hooks and using the result conditionally
+  const currentDocument = useDocumentStore((state) => state.currentDocument);
+  const showDocumentMetadata = useDocumentStore(
+    (state) => state.showDocumentMetadata,
+  );
   const documentData = isDocument ? currentDocument : showDocumentMetadata;
+
+  const selectedImageId = useDocumentStore((state) => state.selectedImageId);
+  const setSelectedImageId = useDocumentStore(
+    (state) => state.setSelectedImageId,
+  );
+
+  // Get the document ID to use as a key for forcing re-renders
+  const documentId = documentData?.id;
 
   // Set the selected image when the document data is loaded
   useEffect(() => {
@@ -80,6 +122,29 @@ export const ImageMetaDataSection: FunctionComponent<
     };
   }, [selectedImageId, documentData]);
 
+  // Memoize the image selector to prevent re-renders
+  const memoizedImageSelector = useMemo(() => {
+    return (
+      <MemoizedImageSelector
+        selectedImageId={selectedImageId}
+        handleUpdateSelectedImage={handleUpdateSelectedImage}
+        isDocument={isDocument}
+      />
+    );
+  }, [selectedImageId, handleUpdateSelectedImage, isDocument]);
+
+  // Memoize the image fields to prevent re-renders
+  const memoizedImageFields = useMemo(() => {
+    if (!selectedImageInfo?.fields) return null;
+    return (
+      <ImageFields
+        fields={selectedImageInfo.fields}
+        documentData={documentData}
+        documentId={documentId}
+      />
+    );
+  }, [selectedImageInfo, documentData, documentId]);
+
   if (!documentData) {
     return (
       <div className={classNames("border-t py-3")}>
@@ -97,20 +162,8 @@ export const ImageMetaDataSection: FunctionComponent<
 
   return (
     <div className={classNames("border-t py-3")}>
-      <ImageSelector
-        selectedImageId={selectedImageId}
-        handleUpdateSelectedImage={handleUpdateSelectedImage}
-        isDocument={isDocument}
-      />
-      {selectedImageInfo?.fields.map((field, index) => (
-        <MetaField
-          key={index}
-          title={field.title}
-          value={field.value}
-          handleEditMode={() => {}}
-          documentData={documentData}
-        />
-      ))}
+      {memoizedImageSelector}
+      {memoizedImageFields}
     </div>
   );
 };

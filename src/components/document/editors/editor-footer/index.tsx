@@ -25,15 +25,26 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
 }) => {
   const { selectedImageId, currentDocument } = useDocumentStore();
 
-  const isDisabled = useMemo(() => {
+  const isExportDisabled = useMemo(() => {
     const selectedImage: ImageType | undefined = currentDocument?.images.find(
       (image) => image.id === selectedImageId,
     );
     if (!selectedImage) return false;
 
     return !(
-      selectedImage?.transcription_id || selectedImage?.ai_transcription_text
+      selectedImage?.transcription_id ||
+      selectedImage?.ai_transcription_text ||
+      selectedImage?.image_url
     );
+  }, [selectedImageId, currentDocument]);
+
+  const isTranscribeDisabled = useMemo(() => {
+    const selectedImage: ImageType | undefined = currentDocument?.images.find(
+      (image) => image.id === selectedImageId,
+    );
+    if (!selectedImage) return false;
+
+    return !selectedImage?.image_url;
   }, [selectedImageId, currentDocument]);
 
   const handleExportClick = useCallback(async () => {
@@ -53,7 +64,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
       <Button
         variant={"outline"}
         className={classNames("flex gap-1.5 px-5 py-2 text-sm")}
-        disabled={isDisabled}
+        disabled={isExportDisabled}
         onClick={handleExportClick}
       >
         <Image src={MutedExport} alt={"muted-export"} unoptimized={true} />
@@ -61,7 +72,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
       </Button>
       <div className={classNames("flex gap-3")}>
         <Button
-          disabled={isLoading}
+          disabled={isTranscribeDisabled}
           onClick={handleTranscribe}
           className={classNames("flex items-center gap-1.5 px-5 py-2 text-sm")}
         >

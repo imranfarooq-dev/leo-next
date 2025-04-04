@@ -4,24 +4,30 @@ import { Button } from "@/components/ui/Button";
 import Image from "next/image";
 import MutedTranscript from "@/assets/icon/muted-transcribe.svg";
 import MutedExport from "@/assets/icon/muted-export.svg";
+import MutedInfo from "@/assets/icon/muted-info.svg";
 import {
   FunctionComponent,
   MutableRefObject,
   PropsWithChildren,
   ReactNode,
   useCallback,
+  useMemo,
   useState,
 } from "react";
 import { Document } from "@/types/dashboard";
 import { transcribe, fetchTranscribableImages } from "@/services/ai-service";
 import { handleDocumentExport } from "@/services/gotenberg-service";
 import { Table } from "@tanstack/react-table";
-import { downloadZipFromResponse } from "@/shared/utils";
+import {
+  downloadZipFromResponse,
+  calculateUpdatedCredits,
+} from "@/shared/utils";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { useTableStore } from "@/stores/useTableStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
+import { Popover } from "@/components/ui/Popover";
 
 type Props = {
   tableRef: MutableRefObject<Table<Document> | null>;
@@ -33,6 +39,8 @@ export const DocumentTableHeader: FunctionComponent<
   const [showAlreadyTranscribedModal, setAlreadyTranscribedModal] =
     useState<ReactNode | null>(null);
   const [showNoImagesToTranscribeModal, setNoImagesToTranscribeModal] =
+    useState<ReactNode | null>(null);
+  const [creditsConfirmationContent, setCreditsConfirmationContent] =
     useState<ReactNode | null>(null);
 
   const { selectedDocuments } = useTableStore();
@@ -57,6 +65,8 @@ export const DocumentTableHeader: FunctionComponent<
       // Close Already Transcribe modal if already open
       setAlreadyTranscribedModal(null);
       setNoImagesToTranscribeModal(null);
+      setCreditsConfirmationContent(null);
+
       // Get selected rows and map them to documents
       const selectedRows: Document[] = tableRef.current
         .getSelectedRowModel()
@@ -108,8 +118,8 @@ export const DocumentTableHeader: FunctionComponent<
         setNoImagesToTranscribeModal(
           <>
             {totalImages === 1
-              ? "You have selected 1 image, which has already been transcribed."
-              : `All ${totalImages} images you selected have already been transcribed.`}
+              ? "You have selected 1 image, which has already been transcribed or is still uploading."
+              : `All ${totalImages} images you selected have already been transcribed or are still uploading.`}
             <p className="mt-4 text-sm">
               <strong>Tip:</strong> An image is considered transcribed if its
               transcription field contains text, if its status is
@@ -125,7 +135,7 @@ export const DocumentTableHeader: FunctionComponent<
           <>
             {`You have selected ${totalImages} image${totalImages === 1 ? "" : "s"}, of which ` +
               `${totalImages - imageToBeTranscribed} ${totalImages - imageToBeTranscribed === 1 ? "has" : "have"} ` +
-              `already been transcribed. This action will transcribe ${imageToBeTranscribed} ` +
+              `already been transcribed or ${totalImages - imageToBeTranscribed === 1 ? "is" : "are"} still uploading. This action will transcribe ${imageToBeTranscribed} ` +
               `image${imageToBeTranscribed === 1 ? "" : "s"}. Would you like to proceed?`}
             <p className="mt-4 text-sm">
               <strong>Tip:</strong> An image is considered transcribed if its
@@ -141,7 +151,7 @@ export const DocumentTableHeader: FunctionComponent<
       return;
     }
 
-    handleTranscribeSelectedDocument();
+    showCreditsConfirmationContent(imageToBeTranscribed, cost);
   }, [
     handleTranscribeSelectedDocument,
     lifetime_credits,
@@ -149,6 +159,85 @@ export const DocumentTableHeader: FunctionComponent<
     setCreditsWarningModal,
     tableRef,
   ]);
+
+  const showCreditsConfirmationContent = useCallback(
+    (imageToBeTranscribed: number, cost: number) => {
+      const confirmationInfo = {
+        cost,
+        monthly_credits: calculateUpdatedCredits(
+          cost,
+          monthly_credits,
+          lifetime_credits,
+        ).monthly_credits,
+        lifetime_credits: calculateUpdatedCredits(
+          cost,
+          monthly_credits,
+          lifetime_credits,
+        ).lifetime_credits,
+      };
+
+      setCreditsConfirmationContent(
+        <div
+          className={classNames(
+            "flex flex-col gap-5 rounded-lg border border-light-tertiary",
+          )}
+        >
+          <div
+            className={classNames(
+              "flex flex-col gap-2 bg-light-foreground p-4",
+            )}
+          >
+            <div className={classNames("flex gap-3 text-sm font-bold")}>
+              <p
+                className={classNames(
+                  "flex flex-1 items-center gap-1 text-left",
+                )}
+              >
+                You are going to use{" "}
+                <Popover icon={MutedInfo}>
+                  <p className={classNames("text-xs font-normal text-muted")}>
+                    Monthly credits are used before lifetime credits. Monthly
+                    credits refresh each month. Lifetime credits roll over and
+                    can be purchased separately.
+                  </p>
+                </Popover>
+              </p>
+              <p>{`${confirmationInfo.cost} credits`}</p>
+            </div>
+            <p
+              className={classNames("text-left text-sm font-normal text-muted")}
+            >
+              {`${TRANSCRIBE_COST} credit x ${imageToBeTranscribed} images`}
+            </p>
+          </div>
+          <div className={classNames("flex flex-col gap-2 p-4 pt-0")}>
+            <div className={classNames("flex gap-3 text-sm font-bold")}>
+              <p className={classNames("flex-1 text-left")}>
+                Remaining credits after transcription
+              </p>
+            </div>
+            <div className={classNames("flex flex-col gap-1")}>
+              <p
+                className={classNames(
+                  "text-left text-sm font-normal text-muted",
+                )}
+              >
+                {`${confirmationInfo.monthly_credits} monthly credits`}
+              </p>
+              <p
+                className={classNames(
+                  "text-left text-sm font-normal text-muted",
+                )}
+              >
+                {`${confirmationInfo.lifetime_credits} lifetime credits`}
+              </p>
+            </div>
+          </div>
+        </div>,
+      );
+    },
+    [monthly_credits, lifetime_credits],
+  );
 
   const handleExportSelectedDocument = useCallback(async () => {
     try {
@@ -215,12 +304,30 @@ export const DocumentTableHeader: FunctionComponent<
         </Button>
         <ConfirmationModal
           showIcon={true}
-          heading={"Some of your images are already transcribed"}
+          heading={
+            "Some of your images are already transcribed or not yet uploaded"
+          }
           description={showAlreadyTranscribedModal!}
           primaryButton={{
-            label: "Transcribe",
+            label: "OK",
             buttonVariant: "default",
-            onClick: handleTranscribeSelectedDocument,
+            onClick: () => {
+              setAlreadyTranscribedModal(null);
+              if (!tableRef.current) return;
+              const selectedRows: Document[] = tableRef.current
+                .getSelectedRowModel()
+                .rows.map((row) => row.original);
+              const documentIds = selectedRows.map((doc) => doc.id);
+              fetchTranscribableImages({ documentIds }).then(
+                (transcribableImageIds) => {
+                  const cost = transcribableImageIds.length * TRANSCRIBE_COST;
+                  showCreditsConfirmationContent(
+                    transcribableImageIds.length,
+                    cost,
+                  );
+                },
+              );
+            },
           }}
           secondaryButton={{
             label: "Cancel",
@@ -231,7 +338,9 @@ export const DocumentTableHeader: FunctionComponent<
         />
         <ConfirmationModal
           showIcon={true}
-          heading={"All of your images are already transcribed"}
+          heading={
+            "All of your images are already transcribed or not yet uploaded"
+          }
           description={showNoImagesToTranscribeModal!}
           primaryButton={{
             label: "OK",
@@ -240,6 +349,22 @@ export const DocumentTableHeader: FunctionComponent<
           }}
           isOpen={!!showNoImagesToTranscribeModal}
           handleClose={() => setNoImagesToTranscribeModal(null)}
+        />
+        <ConfirmationModal
+          showIcon={true}
+          heading={"Confirm transcription"}
+          description={creditsConfirmationContent!}
+          primaryButton={{
+            label: "Transcribe",
+            buttonVariant: "default",
+            onClick: handleTranscribeSelectedDocument,
+          }}
+          secondaryButton={{
+            label: "Cancel",
+            onClick: () => setCreditsConfirmationContent(null),
+          }}
+          isOpen={!!creditsConfirmationContent}
+          handleClose={() => setCreditsConfirmationContent(null)}
         />
       </div>
     </div>

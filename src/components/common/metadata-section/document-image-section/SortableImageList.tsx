@@ -96,10 +96,10 @@ export const SortableImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   useEffect(() => {
-    if (!documentData) return;
+    if (!documentData?.images) return;
 
     setCurrentItems(documentData.images.map((img) => img as Image));
-  }, [documentData?.images, documentData]);
+  }, [documentData?.images]);
 
   return (
     <div

@@ -18,9 +18,11 @@ const OpenseaViewer: FunctionComponent<PropsWithChildren<Props>> = ({
   viewerRef,
 }) => {
   const viewerElementRef = useRef<HTMLDivElement | null>(null);
+  const isInitialized = useRef<boolean>(false);
 
+  // Initialize the viewer only once
   useEffect(() => {
-    if (!viewerElementRef.current) return;
+    if (!viewerElementRef.current || isInitialized.current) return;
 
     const viewer: Viewer = OpenSeadragon({
       element: viewerElementRef.current,
@@ -39,12 +41,27 @@ const OpenseaViewer: FunctionComponent<PropsWithChildren<Props>> = ({
       viewerRef.current = viewer;
     }
 
+    isInitialized.current = true;
+
     return () => {
       if (viewer) {
         viewer.destroy();
+        isInitialized.current = false;
       }
     };
+  }, [viewerRef]);
+
+  // Update the image source when tileSource changes
+  useEffect(() => {
+    if (!viewerRef.current || !isInitialized.current) return;
+
+    // Update the image source without recreating the viewer
+    viewerRef.current.open({
+      type: "image",
+      url: tileSource,
+    });
   }, [tileSource, viewerRef]);
+
   return (
     <div ref={viewerElementRef} style={{ width: "100%", height: "auto" }} />
   );
