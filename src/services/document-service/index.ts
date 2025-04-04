@@ -126,7 +126,6 @@ export const updateDocument = async (
   body: Record<keyof Document, string>,
   signal?: AbortSignal,
 ) => {
-  toast.loading("Updating item...");
   try {
     const response: AxiosResponse = await axiosInstance.put(
       APIS.document.updateDocument(documentId),
@@ -139,13 +138,8 @@ export const updateDocument = async (
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to update item");
     }
-
-    const { data } = response;
-    toast.success(data.message || "Updated item");
   } catch (error) {
     handleAxiosError(error);
-  } finally {
-    toast.dismiss();
   }
 };
 

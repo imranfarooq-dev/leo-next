@@ -37,13 +37,22 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
   type,
   documentData,
 }) => {
-  const [editValue, setEditValue] = useState<string>("");
-
+  const [editValue, setEditValue] = useState<string>(value || "");
+  const [isLocalEditing, setIsLocalEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const updateTimeoutRef = useRef<NodeJS.Timeout>();
+  const isUnmountingRef = useRef(false);
   const { updateDocumentMetadata } = useDocumentStore();
 
+  // Update editValue when value prop changes
+  useEffect(() => {
+    if (!isUnmountingRef.current) {
+      setEditValue(value || "");
+    }
+  }, [value]);
+
   const handleUpdateMeta = useCallback(async () => {
-    if (!editField || !documentData) {
+    if (!editField || !documentData || isUnmountingRef.current) {
       return;
     }
 
@@ -51,6 +60,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
       documentData[editField] === editValue ||
       (documentData[editField] === null && !editValue)
     ) {
+      setIsLocalEditing(false);
       handleEditMode(null);
       return;
     }
@@ -61,13 +71,18 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
 
     try {
       await updateDocument(documentData.id, body);
-      updateDocumentMetadata(documentData.id, {
-        [editField]: editValue,
-      });
-
-      handleEditMode(null);
+      if (!isUnmountingRef.current) {
+        updateDocumentMetadata(documentData.id, {
+          [editField]: editValue,
+        });
+        setIsLocalEditing(false);
+        handleEditMode(null);
+      }
     } catch (error) {
-      handleEditMode(null);
+      if (!isUnmountingRef.current) {
+        setIsLocalEditing(false);
+        handleEditMode(null);
+      }
       console.error("Failed to update document:", error);
     }
   }, [
@@ -79,31 +94,77 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
   ]);
 
   const handleUpdateValue = useCallback(
-    async (event: ChangeEvent<HTMLInputElement>) => {
+    (event: ChangeEvent<HTMLInputElement>) => {
       setEditValue(event.target.value);
-
-      if (type === "date") {
-        await handleUpdateMeta();
-      }
-    },
-    [handleUpdateMeta, type],
-  );
-
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === "Enter" || event.key === "Escape") {
-        event.preventDefault();
-        inputRef.current?.blur();
-      }
     },
     [],
   );
 
-  useEffect(() => {
-    if (value) {
-      setEditValue(value);
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (updateTimeoutRef.current) {
+          clearTimeout(updateTimeoutRef.current);
+        }
+        handleUpdateMeta();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        if (updateTimeoutRef.current) {
+          clearTimeout(updateTimeoutRef.current);
+        }
+        setEditValue(value || "");
+        setIsLocalEditing(false);
+        handleEditMode(null);
+      }
+    },
+    [handleUpdateMeta, value, handleEditMode],
+  );
+
+  const handleBlur = useCallback(() => {
+    if (updateTimeoutRef.current) {
+      clearTimeout(updateTimeoutRef.current);
     }
-  }, [value]);
+    updateTimeoutRef.current = setTimeout(() => {
+      handleUpdateMeta();
+    }, 300);
+  }, [handleUpdateMeta]);
+
+  const handleFocus = useCallback(() => {
+    setIsLocalEditing(true);
+    handleEditMode(editField as keyof Document);
+  }, [editField, handleEditMode]);
+
+  // Cleanup function to save pending changes when component unmounts
+  useEffect(() => {
+    return () => {
+      isUnmountingRef.current = true;
+
+      // Clear any pending timeout
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current);
+      }
+
+      // If there are unsaved changes, save them immediately
+      if (editField && documentData && documentData[editField] !== editValue) {
+        const body = {
+          [editField]: editValue,
+        } as Record<keyof Document, string>;
+
+        // Fire and forget - we don't need to wait for the response
+        updateDocument(documentData.id, body)
+          .then(() => {
+            // Update the store directly without state changes
+            updateDocumentMetadata(documentData.id, {
+              [editField]: editValue,
+            });
+          })
+          .catch((error) => {
+            console.error("Failed to save pending changes:", error);
+          });
+      }
+    };
+  }, [editField, documentData, editValue, updateDocumentMetadata]);
 
   return (
     <div className={classNames("flex flex-1 flex-row items-center gap-3 py-1")}>
@@ -116,15 +177,15 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
           containerStyle={classNames("flex-1")}
           inputStyle={classNames(" transition border-transparent truncate", {
             "hover:border-light-tertiary focus:border-light": editField,
-            "focus:outline-none": !isEditable,
+            "focus:outline-none": !isLocalEditing,
           })}
-          onFocus={() => handleEditMode(editField as keyof Document)}
+          onFocus={handleFocus}
           placeholder={placeholder}
           value={editValue}
-          onBlur={handleUpdateMeta}
+          onBlur={handleBlur}
           onChange={handleUpdateValue}
           onKeyDown={handleKeyDown}
-          readonly={!isEditable}
+          readonly={!isLocalEditing}
           type={type}
         />
       </ToolTip>

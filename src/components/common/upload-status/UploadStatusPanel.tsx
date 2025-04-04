@@ -3,7 +3,7 @@ import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
 import { uploadQueueService } from "@/services/upload-queue-service";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
-import { MinusSquare, Maximize2, XCircle, RotateCw } from "lucide-react";
+import { MinusSquare, Maximize2, XCircle, RotateCw, Info } from "lucide-react";
 import classNames from "classnames";
 import { useRouter } from "next/router";
 import { ROUTES } from "@/shared/routes";
@@ -14,12 +14,30 @@ export const UploadStatusPanel = () => {
   const router = useRouter();
 
   const hasTasks = tasks.length > 0;
+  const hasActiveUploads = tasks.some(
+    (task) => task.status === "pending" || task.status === "uploading",
+  );
 
   useEffect(() => {
     if (hasTasks) {
       uploadQueueService.processQueue();
     }
   }, [hasTasks]);
+
+  // Add beforeunload event handler
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasActiveUploads) {
+        e.preventDefault();
+        e.returnValue =
+          "You have uploads in progress, which will be lost if you leave the page. Are you sure you want to leave?";
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [hasActiveUploads]);
 
   if (!hasTasks) return null;
 
@@ -52,6 +70,15 @@ export const UploadStatusPanel = () => {
       {/* Upload List */}
       {!isMinimized && (
         <div className="h-[calc(100%-48px)] overflow-y-auto p-4">
+          {hasActiveUploads && (
+            <div className="mb-4 flex items-center gap-2 rounded-md border border-gray-100 bg-gray-50 p-2 text-gray-600">
+              <Info size={16} className="shrink-0 text-primary" />
+              <p className="text-xs font-medium">
+                Keep this page open to ensure that all uploads complete
+                successfully
+              </p>
+            </div>
+          )}
           <div className="flex flex-col gap-4">
             {tasks.map((task) => (
               <div key={task.id} className="space-y-2">

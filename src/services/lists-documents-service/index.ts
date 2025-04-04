@@ -81,8 +81,6 @@ export const updateDocumentLists = async (
   signal?: AbortSignal,
 ): Promise<void> => {
   try {
-    toast.loading("Updating item lists...");
-
     const response: AxiosResponse = await axiosInstance.put(
       APIS.listsDocuments.updateDocumentLists(documentId),
       body,
@@ -92,11 +90,7 @@ export const updateDocumentLists = async (
     if (response.status !== HttpStatusCode.Ok) {
       throw new Error(response.data?.message || "Failed to update item lists");
     }
-
-    toast.success("Updated item lists");
   } catch (error: unknown) {
     handleAxiosError(error);
-  } finally {
-    toast.dismiss();
   }
 };
