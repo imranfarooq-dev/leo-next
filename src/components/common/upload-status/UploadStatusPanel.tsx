@@ -74,8 +74,8 @@ export const UploadStatusPanel = () => {
             <div className="mb-4 flex items-center gap-2 rounded-md border border-gray-100 bg-gray-50 p-2 text-gray-600">
               <Info size={16} className="shrink-0 text-primary" />
               <p className="text-xs font-medium">
-                Keep this page open to ensure that all uploads complete
-                successfully
+                To ensure all images upload successfully, make sure you keep Leo
+                open in your browser
               </p>
             </div>
           )}
