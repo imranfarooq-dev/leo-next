@@ -41,6 +41,9 @@ import { Document } from "@/types/dashboard";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Loader } from "@/components/ui/loader";
 import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
+import { transcribe } from "@/services/ai-service";
+import { TRANSCRIBE_COST } from "@/shared/constants";
+import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -50,6 +53,7 @@ type MenuItem = {
     event: MouseEvent<HTMLDivElement | HTMLButtonElement>,
     id: string,
   ) => void;
+  disabled?: boolean;
 };
 
 type Props = {
@@ -75,9 +79,19 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const [isLoading, setLoading] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { selectedImageId, setSelectedImageId, updateImages } =
-    useDocumentStore();
+  const {
+    selectedImageId,
+    setSelectedImageId,
+    updateImages,
+    setImagesTranscribing,
+  } = useDocumentStore();
   const router = useRouter();
+  const {
+    lifetime_credits,
+    monthly_credits,
+    fetchSubscriptionData,
+    setCreditsWarningModal,
+  } = useSubscriptionStore();
 
   const isUploading = useUploadQueueStore((state) =>
     state.tasks.some(
@@ -95,20 +109,73 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: image.id });
 
-  const redirectTranscription = useCallback(
-    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
+  const generateAITranscribe = useCallback(async () => {
+    try {
+      if (!image.id || !documentData) {
+        throw new Error("Missing required data");
+      }
+
+      const imageIdsTranscribing = await transcribe({
+        imageIds: [image.id],
+      });
+      setImagesTranscribing(imageIdsTranscribing);
+    } catch (error) {
+      console.error("Failed to transcribe:", error);
+    } finally {
+      fetchSubscriptionData();
+    }
+  }, [fetchSubscriptionData, image.id, documentData, setImagesTranscribing]);
+
+  const handleTranscribe = useCallback(
+    async (
+      event: MouseEvent<HTMLButtonElement | HTMLDivElement>,
+      id: string,
+    ) => {
       event.stopPropagation();
-      setSelectedImageId(image.id.toString());
-      router.push(`${ROUTES.document}/${documentData?.id}?imageId=${id}`);
-      closeConfirmationModal();
+
+      const totalCredits = lifetime_credits + monthly_credits;
+
+      if (totalCredits < TRANSCRIBE_COST) {
+        setCreditsWarningModal(true);
+        return;
+      }
+
+      if (image.ai_transcription_text) {
+        // If already transcribed, just navigate to the document page
+        setSelectedImageId(id);
+        router.push(`${ROUTES.document}/${documentData?.id}?imageId=${id}`);
+        return;
+      }
+
+      if (image.current_transcription_text) {
+        // If has manual transcription, show confirmation modal
+        // For now, just proceed with transcription
+        await generateAITranscribe();
+        return;
+      }
+
+      await generateAITranscribe();
     },
     [
-      closeConfirmationModal,
+      generateAITranscribe,
+      lifetime_credits,
+      monthly_credits,
       image,
       router,
       documentData?.id,
       setSelectedImageId,
+      setCreditsWarningModal,
     ],
+  );
+
+  const redirectTranscription = useCallback(
+    (event: MouseEvent<HTMLButtonElement | HTMLDivElement>, id: string) => {
+      event.stopPropagation();
+      setSelectedImageId(id);
+      router.push(`${ROUTES.document}/${documentData?.id}?imageId=${id}`);
+      closeConfirmationModal();
+    },
+    [closeConfirmationModal, router, documentData?.id, setSelectedImageId],
   );
 
   const handleSelectImage = useCallback(() => {
@@ -214,7 +281,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
           file,
           documentId: documentData.id,
           documentName: documentData.document_name,
-          transcribe: true,
+          transcribe: false,
         },
       ]);
 
@@ -237,13 +304,18 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     [documentData, image, updateImages],
   );
 
+  const isTranscribeDisabled = useMemo(() => {
+    return !image?.image_url;
+  }, [image?.image_url]);
+
   const menuItems: MenuItem[] = useMemo(
     () => [
       {
         icon: MutedTranscribe,
         alt: "muted-transcribe-icon",
         label: "Transcribe",
-        onClick: redirectTranscription,
+        onClick: handleTranscribe,
+        disabled: isTranscribeDisabled,
       },
       {
         icon: MutedExport,
@@ -273,7 +345,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     [
       handleExport,
       openConfirmationModal,
-      redirectTranscription,
+      handleTranscribe,
       handleOpenRenameModal,
       handleReplaceImage,
     ],
@@ -369,8 +441,13 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
               {menuItems.map((menu, index) => (
                 <DropdownMenu.Item
                   key={index}
-                  onClick={(event) => menu.onClick?.(event, image.id)}
-                  className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-muted-secondary last:text-error hover:bg-light-foreground focus:outline-none"
+                  onClick={(event) =>
+                    !menu.disabled && menu.onClick?.(event, image.id)
+                  }
+                  className={classNames(
+                    "flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-muted-secondary last:text-error hover:bg-light-foreground focus:outline-none",
+                    menu.disabled && "cursor-not-allowed opacity-50",
+                  )}
                 >
                   <Image
                     src={menu.icon}
