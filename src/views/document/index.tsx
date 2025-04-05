@@ -30,8 +30,8 @@ export const DocumentView: FunctionComponent<PropsWithChildren<Props>> = () => {
   } = useDocumentStore();
   const { documentId, imageId } = useMemo(() => router.query, [router.query]);
 
-  // Add transcription polling
-  useTranscriptionPolling();
+  // Add transcription polling with a longer interval to reduce API calls
+  useTranscriptionPolling(10000);
 
   const getDocumentById = useCallback(
     async (documentId: string, signal: AbortSignal) => {

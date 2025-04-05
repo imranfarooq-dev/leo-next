@@ -30,8 +30,8 @@ export const DashboardView: FunctionComponent<PropsWithChildren> = () => {
   const { selectedList } = useListStore();
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Add transcription polling
-  useTranscriptionPolling();
+  // Add transcription polling with a longer interval to reduce API calls
+  useTranscriptionPolling(10000);
 
   // Track previous values to detect changes
   const prevDepsRef = useRef({
