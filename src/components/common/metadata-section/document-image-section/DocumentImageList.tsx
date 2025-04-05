@@ -308,6 +308,10 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     return !image?.image_url;
   }, [image?.image_url]);
 
+  const isReplaceDisabled = useMemo(() => {
+    return isUploading;
+  }, [isUploading]);
+
   const menuItems: MenuItem[] = useMemo(
     () => [
       {
@@ -328,6 +332,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
         alt: "replace-icon",
         label: "Replace image",
         onClick: handleReplaceImage,
+        disabled: isReplaceDisabled,
       },
       {
         icon: Edit,
