@@ -84,10 +84,9 @@ export const SubscriptionPlanSection: FunctionComponent<
 
   const handleChangePlan = useCallback(
     async (priceId: string) => {
-      const updatedPlan = await changeSubscriptionPlan({
+      await changeSubscriptionPlan({
         priceId: priceId,
       });
-      if (!updatedPlan) return;
       await fetchSubscriptionData();
     },
     [fetchSubscriptionData],
