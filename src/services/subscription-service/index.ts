@@ -74,6 +74,10 @@ export const fetchCreditAndSubscription = async (
       stripe_price_id: string;
       current_period_end: string;
       price: string;
+      cancel_at_period_end?: boolean;
+      scheduled_plan_change?: boolean;
+      scheduled_price_id?: string | null;
+      scheduled_effective_date?: string | null;
     }
   | undefined
 > => {
@@ -232,6 +236,32 @@ export const selectFreeSubscriptionPlan = async (signal?: AbortSignal) => {
       );
     }
     toast.success("Updated subscription");
+  } catch (error: unknown) {
+    handleAxiosError(error);
+  } finally {
+    toast.dismiss();
+  }
+};
+
+export const resumeSubscription = async (signal?: AbortSignal) => {
+  try {
+    toast.loading("Resuming subscription...");
+    const response: AxiosResponse = await axiosInstance.post(
+      APIS.subscription.resumeSubscription,
+      undefined,
+      {
+        signal,
+      },
+    );
+
+    if (response.status !== HttpStatusCode.Created) {
+      throw new Error(
+        response.data?.message || "Failed to resume subscription",
+      );
+    }
+
+    toast.success("Subscription resumed");
+    return response.data;
   } catch (error: unknown) {
     handleAxiosError(error);
   } finally {

@@ -4,6 +4,21 @@ import { Button } from "@/components/ui/Button";
 import { SubscriptionPlan } from "@/types/user-profile";
 import { CONTACT_EMAIL } from "@/shared/constants";
 
+// Format number with thousands separators
+const formatNumber = (value: string | number): string => {
+  // Check if value is actually a valid number before formatting
+  if (
+    !isNaN(Number(value)) &&
+    value !== null &&
+    value !== undefined &&
+    value.toString() !== ""
+  ) {
+    return Number(value).toLocaleString();
+  }
+  // Return the original value as string if it's not a valid number
+  return value?.toString() || "";
+};
+
 type Props = {
   plan: SubscriptionPlan;
   buttonLabel?: string;
@@ -33,10 +48,10 @@ export const SubscriptionPlanCard: FunctionComponent<
             <p>{`${plan.feature.lifetimeCredit} lifetime credits`}</p>
           )} */}
           {plan.feature.monthlyCredit && (
-            <p>{`Monthly credits: ${plan.feature.monthlyCredit}`}</p>
+            <p>{`Monthly credits: ${formatNumber(plan.feature.monthlyCredit)}`}</p>
           )}
           {plan.feature.storageLimit && (
-            <p>{`Storage: ${plan.feature.storageLimit} images`}</p>
+            <p>{`Storage: ${formatNumber(plan.feature.storageLimit)} images`}</p>
           )}
         </div>
       </div>
@@ -50,7 +65,34 @@ export const SubscriptionPlanCard: FunctionComponent<
           </span>
         )}
       </p>
-      {handleCheckout ? (
+      {buttonLabel === "Current plan" ? (
+        <Button
+          disabled
+          className={classNames(
+            "cursor-not-allowed text-sm font-medium opacity-70",
+          )}
+        >
+          Current plan
+        </Button>
+      ) : buttonLabel?.startsWith("Downgrades on") ? (
+        <Button
+          disabled
+          className={classNames(
+            "cursor-not-allowed bg-amber-500 text-sm font-medium text-white opacity-90 hover:bg-amber-500",
+          )}
+        >
+          {buttonLabel}
+        </Button>
+      ) : buttonLabel === "Resume" ? (
+        <Button
+          onClick={handleCheckout}
+          className={classNames(
+            "bg-blue-500 text-sm font-medium text-white hover:bg-blue-600",
+          )}
+        >
+          {buttonLabel}
+        </Button>
+      ) : handleCheckout ? (
         <Button
           disabled={isDisabled}
           onClick={handleCheckout}

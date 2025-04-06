@@ -77,6 +77,7 @@ export const APIS = {
     fetchInvoiceList: `${SUBSCRIPTION_PATH}/invoice`,
     selectFreePlan: `${SUBSCRIPTION_PATH}/free-plan`,
     changeSubscriptionPlan: `${SUBSCRIPTION_PATH}/change-plan`,
+    resumeSubscription: `${SUBSCRIPTION_PATH}/resume`,
   },
 };
 

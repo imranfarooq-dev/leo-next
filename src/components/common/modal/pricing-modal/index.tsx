@@ -123,20 +123,25 @@ export const PricingModal: FunctionComponent<PropsWithChildren> = () => {
               },
             }) as SubscriptionPlan,
         )
-        .reverse(),
+        .sort((a, b) => {
+          // Sort plans in the order of Standard -> Professional
+          if (a.label === "Standard" && b.label === "Professional") return -1;
+          if (a.label === "Professional" && b.label === "Standard") return 1;
+          return 0;
+        }),
     [plans],
   );
 
   const freePlanButtonLabel = useMemo(() => {
     if (status === SubscriptionStatus.Active) {
-      return "Downgrade Plan";
+      return "Downgrade plan";
     }
 
     if (free_plan_status === FreePlanStatus.Subscribed) {
       return "Current plan";
     }
 
-    return "Select Plan";
+    return "Select plan";
   }, [free_plan_status, status]);
 
   const subscriptionPlanLabel = useCallback(

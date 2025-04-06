@@ -15,6 +15,10 @@ interface SubscriptionState {
   stripe_price_id: string | null;
   current_period_end: string | null;
   price: string | null;
+  cancel_at_period_end: boolean;
+  scheduled_plan_change: boolean;
+  scheduled_price_id: string | null;
+  scheduled_effective_date: string | null;
   showCreditsWarningModal: boolean;
   showStorageWarningModal: boolean;
   showPricingModal: boolean;
@@ -30,6 +34,10 @@ interface SubscriptionState {
     stripe_price_id: string | null,
     current_period_end: string | null,
     price: string | null,
+    cancel_at_period_end?: boolean,
+    scheduled_plan_change?: boolean,
+    scheduled_price_id?: string | null,
+    scheduled_effective_date?: string | null,
   ) => void;
   setCreditsWarningModal: (showCreditsWarningModal: boolean) => void;
   setStorageWarningModal: (showStorageWarningModal: boolean) => void;
@@ -49,6 +57,10 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
   stripe_price_id: null,
   current_period_end: null,
   price: null,
+  cancel_at_period_end: false,
+  scheduled_plan_change: false,
+  scheduled_price_id: null,
+  scheduled_effective_date: null,
   showCreditsWarningModal: false,
   showStorageWarningModal: false,
   showPricingModal: false,
@@ -65,6 +77,10 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
     stripe_price_id: string | null,
     current_period_end: string | null,
     price: string | null,
+    cancel_at_period_end = false,
+    scheduled_plan_change = false,
+    scheduled_price_id = null,
+    scheduled_effective_date = null,
   ) =>
     set({
       image_limits,
@@ -76,6 +92,10 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
       stripe_price_id,
       current_period_end,
       price,
+      cancel_at_period_end,
+      scheduled_plan_change,
+      scheduled_price_id,
+      scheduled_effective_date,
     }),
 
   setCreditsWarningModal: (showCreditsWarningModal: boolean) =>
@@ -106,6 +126,10 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
         stripe_price_id: data.stripe_price_id,
         current_period_end: data.current_period_end,
         price: data.price,
+        cancel_at_period_end: data.cancel_at_period_end || false,
+        scheduled_plan_change: data.scheduled_plan_change || false,
+        scheduled_price_id: data.scheduled_price_id || null,
+        scheduled_effective_date: data.scheduled_effective_date || null,
         showInitialPricingModal:
           data.free_plan_status === FreePlanStatus.NeverSubscribed,
       });
