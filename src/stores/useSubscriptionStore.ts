@@ -131,7 +131,9 @@ export const useSubscriptionStore = create<SubscriptionState>((set) => ({
         scheduled_price_id: data.scheduled_price_id || null,
         scheduled_effective_date: data.scheduled_effective_date || null,
         showInitialPricingModal:
-          data.free_plan_status === FreePlanStatus.NeverSubscribed,
+          data.free_plan_status === FreePlanStatus.NeverSubscribed &&
+          data.status !== SubscriptionStatus.Active &&
+          data.status !== SubscriptionStatus.Trialing,
       });
       return true;
     } catch (error) {

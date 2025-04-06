@@ -110,22 +110,6 @@ export const CurrentSubscriptionSection: FunctionComponent<
           </p>
         </div>
 
-        {cancel_at_period_end && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-700">
-            Scheduled to downgrade to{" "}
-            <span className="font-semibold">Free</span> plan on{" "}
-            {formatDate(current_period_end!)}
-          </div>
-        )}
-
-        {scheduled_plan_change && scheduled_price_id && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-700">
-            Scheduled to downgrade to{" "}
-            <span className="font-semibold">{scheduledPlanName}</span> plan on{" "}
-            {formatDate(scheduled_effective_date!)}
-          </div>
-        )}
-
         <div className={classNames("grid grid-cols-2")}>
           <div className={classNames("flex flex-col gap-3 border-r pr-5")}>
             <SubscriptionList

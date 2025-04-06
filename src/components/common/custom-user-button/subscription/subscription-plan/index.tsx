@@ -11,7 +11,6 @@ import { SubscriptionPlan } from "@/types/user-profile";
 import {
   fetchCheckoutSession,
   changeSubscriptionPlan,
-  selectFreeSubscriptionPlan,
   resumeSubscription,
   cancelSubscription,
 } from "@/services/subscription-service";
@@ -27,7 +26,7 @@ import {
   SubscriptionActionType,
 } from "@/components/common/modal/subscription-confirmation-modal";
 
-type Props = { plans: StripeProduct[] };
+type Props = { plans: StripeProduct[]; showHeader?: boolean };
 
 // Format date as "3 May 2025"
 const formatDate = (dateString: string): string => {
@@ -41,7 +40,7 @@ const formatDate = (dateString: string): string => {
 
 export const SubscriptionPlanSection: FunctionComponent<
   PropsWithChildren<Props>
-> = ({ plans }) => {
+> = ({ plans, showHeader = true }) => {
   const {
     status,
     free_plan_status,
@@ -304,11 +303,15 @@ export const SubscriptionPlanSection: FunctionComponent<
 
   return (
     <div className={classNames("flex flex-col gap-4")}>
-      <p
-        className={classNames("text-normal font-semibold text-muted-secondary")}
-      >
-        Subscription plans
-      </p>
+      {showHeader && (
+        <p
+          className={classNames(
+            "text-normal font-semibold text-muted-secondary",
+          )}
+        >
+          Subscription plans
+        </p>
+      )}
       {status === SubscriptionStatus.Active && (
         <>
           {cancel_at_period_end && current_period_end && (

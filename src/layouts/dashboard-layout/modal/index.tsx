@@ -4,7 +4,7 @@ import { AddImageDocumentModal } from "@/components/common/modal/add-image-docum
 import { ConfirmationModal } from "@/components/common/modal/confirmation-modal";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { PricingModal } from "@/components/common/modal/pricing-modal";
-
+import { InitialPricingModal } from "@/components/common/modal/initial-pricing-modal";
 type Props = {};
 
 export const DashboardModal: FunctionComponent<
@@ -32,6 +32,7 @@ export const DashboardModal: FunctionComponent<
     <div>
       <DocumentModal />
       <AddImageDocumentModal />
+      <InitialPricingModal />
       <PricingModal />
       <ConfirmationModal
         showIcon={true}
@@ -40,7 +41,7 @@ export const DashboardModal: FunctionComponent<
           "Without storage you cannot upload images. Upgrade your plan to purchase more storage and continue working."
         }
         primaryButton={{
-          label: "Upgrade Plan",
+          label: "Upgrade plan",
           buttonVariant: "default",
           onClick: handleUpgradePlan,
         }}
@@ -55,7 +56,7 @@ export const DashboardModal: FunctionComponent<
           "Without credits you cannot transcribe files. Upgrade your plan and purchase more credits to continue working."
         }
         primaryButton={{
-          label: "Upgrade Plan",
+          label: "Upgrade plan",
           buttonVariant: "default",
           onClick: handleUpgradePlan,
         }}

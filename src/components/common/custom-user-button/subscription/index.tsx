@@ -50,10 +50,11 @@ export const SubscriptionContent: FunctionComponent<
   return (
     <div className={classNames("flex flex-col space-y-6")}>
       <CurrentSubscriptionSection plans={products.plan} />
+
+      <SubscriptionPlanSection plans={products.plan} />
       <AdditionalLifetimeCreditSection
         lifetimeCredits={products.lifetimeCredit}
       />
-      <SubscriptionPlanSection plans={products.plan} />
       {status === SubscriptionStatus.Active && <CancelSubscription />}
     </div>
   );
