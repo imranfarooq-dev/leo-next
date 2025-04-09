@@ -1,5 +1,13 @@
 import type * as PDFJS from "pdfjs-dist";
 
+/**
+ * Converts a base64 string to a File object with the specified filename.
+ *
+ * @param base64Data - The base64 encoded data of the file.
+ * @param fileName - The name to assign to the created file.
+ * @returns A File object representing the base64 data.
+ */
+
 function convertBase64ToFile(base64Data: string, fileName: string): File {
   const base64String = base64Data.split(",")[1];
   const byteCharacters = atob(base64String);
@@ -17,6 +25,14 @@ function convertBase64ToFile(base64Data: string, fileName: string): File {
 
   return file;
 }
+
+/**
+ * Converts an array of base64 encoded strings into an array of File objects.
+ *
+ * @param base64Array - The array of base64 encoded strings.
+ * @param pdfName - The name of the PDF file (used for naming the image files).
+ * @returns An array of File objects created from the base64 strings.
+ */
 
 function convertBase64ArrayToFileArray(
   base64Array: string[],
@@ -40,6 +56,13 @@ interface ExtractPDFImagesResult {
   loading: boolean;
   error: Error | null;
 }
+
+/**
+ * Extracts images from the provided PDF files and converts them to File objects.
+ *
+ * @param pdfFiles - An array of PDF files from which to extract images.
+ * @returns An object containing the extracted image files, loading status, and any errors encountered during extraction.
+ */
 
 const extractPDFImages = async (
   pdfFiles: File[],

@@ -40,7 +40,6 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
         );
         if (pdfFiles.length > 0) {
           const result = await extractPDFImages(pdfFiles);
-          console.log("resutl", result);
           if (result.error) {
             toast.error("Failed to extract images from pdf!");
           } else {
