@@ -9,6 +9,8 @@ import {
   ChangeEvent,
 } from "react";
 import { useDragAndDropFiles } from "@/hooks/useDragDropFiles";
+import extractPDFImages from "@/hooks/extractPDFImages ";
+import { toast } from "sonner";
 
 type Props = {
   onFileUpload: (files: File[]) => void;
@@ -27,11 +29,37 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
   } = useDragAndDropFiles();
 
   const handleInputFileChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
+    async (event: ChangeEvent<HTMLInputElement>) => {
       const files = event.target.files;
+
       if (files && files.length > 0) {
-        const fileArray = Array.from(files);
+        let pdfImages: File[] = [];
+
+        const pdfFiles = Array.from(files).filter((file) =>
+          file.type.includes("pdf"),
+        );
+        if (pdfFiles.length > 0) {
+          const result = await extractPDFImages(pdfFiles);
+          console.log("resutl", result);
+          if (result.error) {
+            toast.error("Failed to extract images from pdf!");
+          } else {
+            pdfImages = result.files;
+            if (result.files.length == 0) {
+              toast.warning("Images are not found in pdf");
+            }
+          }
+        }
+        const imagesFiles = Array.from(files).filter(
+          (file) => !file.type.includes("pdf"),
+        );
+
+        const combinedFiles = [...imagesFiles, ...pdfImages];
+
+        const fileArray = Array.from(combinedFiles);
+
         onFileUpload(fileArray);
+        event.target.value = "";
       }
     },
     [onFileUpload],
@@ -76,7 +104,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
         Supported file types:{" "}
         <span className={classNames("text-primary")}>
           {/* JPEG, JPG, PNG, HEIC, HEIF, PDF. */}
-          JPEG, JPG, PNG, HEIC, HEIF.
+          JPEG, JPG, PNG,PDF, HEIC, HEIF .
         </span>
         <br /> Image size up to{" "}
         <span className={classNames("text-primary")}>50MB.</span>
@@ -84,8 +112,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
       <input
         multiple
         type="file"
-        // accept="image/jpeg,image/jpg,image/png,image/heic,image/heif,application/pdf"
-        accept="image/jpeg,image/jpg,image/png,image/heic,image/heif"
+        accept="image/jpeg,image/jpg,image/png,image/heic,image/heif, application/pdf"
         style={{ display: "none" }}
         onChange={handleInputFileChange}
       />

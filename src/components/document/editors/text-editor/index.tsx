@@ -203,6 +203,12 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       } catch (error) {
         handleAxiosError(error);
       } finally {
+        const cursorPosition = editor.state.selection;
+        const anchorPosition = cursorPosition.$anchor.pos;
+        setTimeout(() => {
+          editor.chain().focus().setTextSelection(anchorPosition).run();
+        }, 0);
+
         abortControllerRef.current = null;
       }
     },
