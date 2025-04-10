@@ -102,8 +102,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
       <p className={classNames("text-xs font-normal leading-4 text-muted")}>
         Supported file types:{" "}
         <span className={classNames("text-primary")}>
-          {/* JPEG, JPG, PNG, HEIC, HEIF, PDF. */}
-          JPEG, JPG, PNG,PDF, HEIC, HEIF .
+          JPEG, JPG, PNG, PDF, HEIC, HEIF.
         </span>
         <br /> Image size up to{" "}
         <span className={classNames("text-primary")}>50MB.</span>

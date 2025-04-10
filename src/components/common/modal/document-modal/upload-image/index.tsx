@@ -99,7 +99,7 @@ export const UploadImageBody = () => {
   return (
     <div className={classNames("h-full gap-5 pb-6")}>
       <p className={classNames("text-left text-2xl font-bold")}>
-        Upload images or PDFs & transcribe
+        Upload images & transcribe
       </p>
       {addDocument?.images.length ? (
         <UploadedImagesList
