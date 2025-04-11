@@ -17,7 +17,7 @@ export const MetaDataSection: FunctionComponent<PropsWithChildren<Props>> = ({
   return (
     <div
       className={classNames(
-        "flex flex-1 flex-col py-5",
+        "flex w-full flex-1 flex-col py-5",
         position === "right" ? "pr-6" : "pl-6",
         className,
       )}

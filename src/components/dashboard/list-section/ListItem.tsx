@@ -37,6 +37,7 @@ import { updateListOrder as updateListOrderService } from "@/services/list-servi
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { useListStore } from "@/stores/useListStore";
 import { useTableStore } from "@/stores/useTableStore";
+import { ToolTip } from "@/components/ui/tooltip";
 
 type Props = {
   item: ListTree;
@@ -242,7 +243,7 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
         ref={divRef}
         onClick={handleListClick}
         className={classNames(
-          "group line-clamp-1 flex cursor-pointer items-center gap-1 p-2 text-sm font-normal text-muted-secondary",
+          "group line-clamp-1 flex cursor-pointer items-center justify-between gap-1 p-2 text-sm font-normal text-muted-secondary",
           "w-full border-l border-light-tertiary",
           {
             "font-semibold": isParentList,
@@ -266,16 +267,18 @@ export const ListItem: FunctionComponent<PropsWithChildren<Props>> = ({
             unoptimized={true}
           />
         </div>
-        <p
-          style={{
-            maxWidth: dimensions?.width
-              ? `${dimensions.width - (isParentList ? 114 : 90)}px`
-              : "100px",
-          }}
-          className={classNames("flex-1 truncate")}
-        >
-          {item.list_name}
-        </p>
+        <ToolTip containerClassName="min-w-0" label={item.list_name}>
+          <p
+            style={{
+              maxWidth: dimensions?.width
+                ? `${dimensions.width - (isParentList ? 114 : 90)}px`
+                : "100px",
+            }}
+            className={classNames("flex-1 truncate")}
+          >
+            {item.list_name}
+          </p>
+        </ToolTip>
         <div className={classNames("flex justify-end")}>
           <ListItemDropDown listId={item.id} />
 

@@ -44,6 +44,7 @@ import { useUploadQueueStore } from "@/stores/useUploadQueueStore";
 import { transcribe } from "@/services/ai-service";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
+import { ToolTip } from "@/components/ui/tooltip";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -418,14 +419,19 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
             </>
           )}
         </div>
-        <p // TODO(jaw): Fix me
-          className={classNames(
-            "w-2.5 flex-1 truncate text-sm font-normal",
-            isDragging ? "text-primary" : "text-muted-secondary",
-          )}
+        <ToolTip
+          className="text-wrap break-words"
+          label={image.image_name || " "}
         >
-          {image.image_name}
-        </p>
+          <p // TODO(jaw): Fix me
+            className={classNames(
+              "w-2.5 flex-1 truncate text-sm font-normal",
+              isDragging ? "text-primary" : "text-muted-secondary",
+            )}
+          >
+            {image.image_name}
+          </p>
+        </ToolTip>
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button

@@ -44,7 +44,7 @@ export const ImageSelector: FunctionComponent<PropsWithChildren<Props>> = ({
                 "flex cursor-pointer items-center justify-between",
               )}
             >
-              <p className={classNames("text-sm text-muted")}>
+              <p className={classNames("break-all  text-sm text-muted")}>
                 {selectedImageInfo?.image_name ?? "Select image"}
               </p>
               <Image
