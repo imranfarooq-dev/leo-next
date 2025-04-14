@@ -1,6 +1,7 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import Image from "next/image";
 import classNames from "classnames";
+import { ToolTip } from "@/components/ui/tooltip";
 
 type Props = {
   label: string;
@@ -25,13 +26,15 @@ export const TableTitle: FunctionComponent<PropsWithChildren<Props>> = ({
           />
         </div>
       )}
-      <p
-        className={classNames(
-          "overflow-hidden text-ellipsis whitespace-nowrap",
-        )}
-      >
-        {label}
-      </p>
+      <ToolTip containerClassName="min-w-0 " label={label}>
+        <p
+          className={classNames(
+            "overflow-hidden text-ellipsis whitespace-nowrap",
+          )}
+        >
+          {label}
+        </p>
+      </ToolTip>
     </div>
   );
 };

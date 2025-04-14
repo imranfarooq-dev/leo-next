@@ -175,7 +175,7 @@ export const MetaField: FunctionComponent<PropsWithChildren<Props>> = ({
         <Input
           ref={inputRef}
           containerStyle={classNames("flex-1")}
-          inputStyle={classNames(" transition border-transparent truncate", {
+          inputStyle={classNames(" transition border-transparent  ", {
             "hover:border-light-tertiary focus:border-light": editField,
             "focus:outline-none": !isLocalEditing,
           })}

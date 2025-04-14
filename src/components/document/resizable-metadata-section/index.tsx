@@ -64,7 +64,7 @@ export const ResizableMetaDataSection: FunctionComponent<
         ...(isTransitioning && { transition: "width 0.3s ease-in-out" }),
       }}
       className={classNames(
-        "relative flex h-[calc(100vh-95px)] w-110.5 border-r bg-white",
+        "relative flex h-[calc(100vh-95px)] w-110.5 overflow-hidden border-r bg-white",
       )}
     >
       {dimensions.isOpen && !isTransitioning && (

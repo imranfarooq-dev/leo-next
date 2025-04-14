@@ -122,7 +122,7 @@ export const UploadedImagesList: FunctionComponent<
               <input
                 multiple
                 type="file"
-                accept="image/jpeg,image/jpg,image/png,image/heic,image/heif"
+                accept="image/jpeg,image/jpg,image/png,image/heic,image/heif, application/pdf"
                 style={{ display: "none" }}
                 onChange={handleInputFileChange}
               />
