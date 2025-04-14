@@ -9,7 +9,7 @@ import {
   ChangeEvent,
 } from "react";
 import { useDragAndDropFiles } from "@/hooks/useDragDropFiles";
-import extractPDFImages from "@/utils/extractPDFImages ";
+import extractPDFImages from "@/utils/extractPDFImages";
 import { toast } from "sonner";
 
 type Props = {
