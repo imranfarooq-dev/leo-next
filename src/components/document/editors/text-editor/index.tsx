@@ -58,8 +58,6 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     url: string;
     position: { x: number; y: number };
   }>({ url: "", position: { x: 0, y: 0 } });
-  const [contentInitialized, setContentInitialized] = useState<boolean>(false);
-  const lastSavedContentRef = useRef<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const handleUpdateEditorRef =
@@ -205,6 +203,12 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       } catch (error) {
         handleAxiosError(error);
       } finally {
+        const cursorPosition = editor.state.selection;
+        const anchorPosition = cursorPosition.$anchor.pos;
+        setTimeout(() => {
+          editor.chain().focus().setTextSelection(anchorPosition).run();
+        }, 0);
+
         abortControllerRef.current = null;
       }
     },
@@ -336,8 +340,6 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
   useEffect(() => {
     if (!selectedImageId || !editor) return;
-    if (contentInitialized) return;
-
     const selectedImage: ImageType | undefined = currentDocument?.images.find(
       (image) => image.id === selectedImageId,
     );
@@ -345,29 +347,30 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
 
     if (isNote && selectedImage.notes_text) {
       editor.commands.setContent(selectedImage.notes_text);
-      lastSavedContentRef.current = selectedImage.notes_text;
       return;
-    } else if (isTranscribe) {
+    }
+
+    if (isTranscribe) {
       const { ai_transcription_text, current_transcription_text } =
         selectedImage;
-
       // Set current_transcription_text if available, otherwise fallback to ai_transcription_text
-
       editor.commands.setContent(
         current_transcription_text ?? ai_transcription_text ?? "",
       );
-      lastSavedContentRef.current =
-        current_transcription_text ?? ai_transcription_text ?? "";
       return;
-    } else {
-      editor.commands.setContent("");
-      lastSavedContentRef.current = "";
     }
-    setContentInitialized(true);
 
     // Fallback
     editor.commands.setContent("");
-  }, [editor, editorMode, isNote, isTranscribe, selectedImageId]);
+  }, [
+    editor,
+    editorMode,
+    isNote,
+    isTranscribe,
+    selectedImageId,
+    selectedTranscriptionText,
+    selectedAITranscriptionText,
+  ]);
 
   return (
     <div className={classNames("flex flex-1 flex-col overflow-hidden")}>
