@@ -64,6 +64,7 @@ export const APIS = {
   gotenberg: {
     exportImage: (imageId: string) => `${GOTENBERG_PATH}/${imageId}`,
     exportDocuments: `${GOTENBERG_PATH}/document/export`,
+    exportImages: `${GOTENBERG_PATH}/images/export`,
   },
   search: {
     searchDocumentAndList: SEARCH_PATH,

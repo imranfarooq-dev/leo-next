@@ -28,6 +28,8 @@ import { ConfirmationModal } from "@/components/common/modal/confirmation-modal"
 import { useTableStore } from "@/stores/useTableStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Popover } from "@/components/ui/Popover";
+import { useExportStore } from "@/stores/useExportStore";
+import ExportModal from "@/components/common/modal/export-model";
 
 type Props = {
   tableRef: MutableRefObject<Table<Document> | null>;
@@ -46,6 +48,8 @@ export const DocumentTableHeader: FunctionComponent<
   const { selectedDocuments } = useTableStore();
   const { documentSummaries, setImagesTranscribed, setImagesTranscribing } =
     useDocumentStore();
+
+  const { setExportModalOpen, isExportModalOpen } = useExportStore();
 
   const {
     lifetime_credits,
@@ -243,6 +247,8 @@ export const DocumentTableHeader: FunctionComponent<
     try {
       if (!tableRef.current) return;
 
+      setExportModalOpen(true);
+
       // Get selected rows and map them to documents
       const selectedRows: Document[] = tableRef.current
         .getSelectedRowModel()
@@ -251,13 +257,13 @@ export const DocumentTableHeader: FunctionComponent<
       const documentIds = selectedRows.map((document) => document.id);
 
       // Send request to the backend to generate multiple PDFs
-      const response = await handleDocumentExport(documentIds);
+      // const response = await handleDocumentExport(documentIds);
 
-      if (!response) return;
+      // if (!response) return;
 
-      const blob = new Blob([response.data], { type: "application/zip" });
+      // const blob = new Blob([response.data], { type: "application/zip" });
 
-      downloadZipFromResponse(blob);
+      // downloadZipFromResponse(blob);
     } catch (error) {
       console.error(error);
     }
@@ -366,6 +372,8 @@ export const DocumentTableHeader: FunctionComponent<
           isOpen={!!creditsConfirmationContent}
           handleClose={() => setCreditsConfirmationContent(null)}
         />
+
+        {isExportModalOpen && <ExportModal />}
       </div>
     </div>
   );
