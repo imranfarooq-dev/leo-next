@@ -65,8 +65,26 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleDroppedFiles = useCallback(
-    (files: File[]) => {
-      onFileUpload(files);
+    async (files: File[]) => {
+      let pdfImages: File[] = [];
+
+      const pdfFiles = files.filter((file) => file.type.includes("pdf"));
+      if (pdfFiles.length > 0) {
+        const result = await extractPDFImages(pdfFiles);
+        if (result.error) {
+          toast.error("Failed to extract images from pdf!");
+        } else {
+          pdfImages = result.files;
+          if (result.files.length === 0) {
+            toast.warning("Images are not found in pdf");
+          }
+        }
+      }
+
+      const imageFiles = files.filter((file) => !file.type.includes("pdf"));
+      const combinedFiles = [...imageFiles, ...pdfImages];
+
+      onFileUpload(combinedFiles);
     },
     [onFileUpload],
   );
@@ -110,7 +128,7 @@ export const FileDropzone: FunctionComponent<PropsWithChildren<Props>> = ({
       <input
         multiple
         type="file"
-        accept="image/jpeg,image/jpg,image/png,image/heic,image/heif, application/pdf"
+        accept="image/jpeg,image/jpg,image/png,image/heic,image/heif,application/pdf"
         style={{ display: "none" }}
         onChange={handleInputFileChange}
       />

@@ -45,6 +45,7 @@ import { transcribe } from "@/services/ai-service";
 import { TRANSCRIBE_COST } from "@/shared/constants";
 import { useSubscriptionStore } from "@/stores/useSubscriptionStore";
 import { ToolTip } from "@/components/ui/tooltip";
+import { SelectedImage, useExportStore } from "@/stores/useExportStore";
 
 type MenuItem = {
   icon: StaticImageData;
@@ -85,7 +86,10 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     setSelectedImageId,
     updateImages,
     setImagesTranscribing,
+    currentDocument,
   } = useDocumentStore();
+  const { setExportModalOpen, setSelectedImages } = useExportStore();
+
   const router = useRouter();
   const {
     lifetime_credits,
@@ -197,15 +201,8 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
       );
 
       if (!image) return;
-
-      const response = await handleExportImage(image.id);
-      const fileName = documentData.document_name;
-
-      if (!response) return;
-
-      const blob = new Blob([response.data], { type: "application/zip" });
-
-      downloadZipFromResponse(blob, fileName);
+      setSelectedImages([{ imgId: image.id }]);
+      setExportModalOpen(true);
     },
     [documentData],
   );

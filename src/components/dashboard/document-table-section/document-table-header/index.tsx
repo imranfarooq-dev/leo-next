@@ -46,8 +46,12 @@ export const DocumentTableHeader: FunctionComponent<
     useState<ReactNode | null>(null);
 
   const { selectedDocuments } = useTableStore();
-  const { documentSummaries, setImagesTranscribed, setImagesTranscribing } =
-    useDocumentStore();
+  const {
+    documentSummaries,
+    setImagesTranscribed,
+    setImagesTranscribing,
+    setCurrentDocument,
+  } = useDocumentStore();
 
   const { setExportModalOpen, isExportModalOpen } = useExportStore();
 
@@ -243,31 +247,10 @@ export const DocumentTableHeader: FunctionComponent<
     [monthly_credits, lifetime_credits],
   );
 
-  const handleExportSelectedDocument = useCallback(async () => {
-    try {
-      if (!tableRef.current) return;
-
-      setExportModalOpen(true);
-
-      // Get selected rows and map them to documents
-      const selectedRows: Document[] = tableRef.current
-        .getSelectedRowModel()
-        .rows.map((row) => row.original);
-
-      const documentIds = selectedRows.map((document) => document.id);
-
-      // Send request to the backend to generate multiple PDFs
-      // const response = await handleDocumentExport(documentIds);
-
-      // if (!response) return;
-
-      // const blob = new Blob([response.data], { type: "application/zip" });
-
-      // downloadZipFromResponse(blob);
-    } catch (error) {
-      console.error(error);
-    }
-  }, [tableRef]);
+  const handleExportSelectedDocument = () => {
+    setCurrentDocument(null);
+    setExportModalOpen(true);
+  };
 
   return (
     <div className={classNames("flex items-center justify-between pl-3")}>

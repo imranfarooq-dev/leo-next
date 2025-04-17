@@ -14,6 +14,8 @@ import { handleExportImage } from "@/services/gotenberg-service";
 import { downloadZipFromResponse } from "@/shared/utils";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { Image as ImageType } from "@/types/dashboard";
+import { useExportStore } from "@/stores/useExportStore";
+import ExportModal from "@/components/common/modal/export-model";
 type Props = {
   isLoading: boolean;
   handleTranscribe: () => void;
@@ -24,6 +26,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
   handleTranscribe,
 }) => {
   const { selectedImageId, currentDocument } = useDocumentStore();
+  const { setExportModalOpen, isExportModalOpen } = useExportStore();
 
   const isExportDisabled = useMemo(() => {
     const selectedImage: ImageType | undefined = currentDocument?.images.find(
@@ -49,14 +52,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
 
   const handleExportClick = useCallback(async () => {
     if (!selectedImageId || !currentDocument) return;
-
-    const response = await handleExportImage(selectedImageId);
-
-    if (!response) return;
-    const fileName = currentDocument.document_name;
-    const blob = new Blob([response.data], { type: "application/zip" });
-
-    downloadZipFromResponse(blob, fileName);
+    setExportModalOpen(true);
   }, [selectedImageId, currentDocument]);
 
   return (
@@ -81,6 +77,7 @@ export const EditorFooter: FunctionComponent<PropsWithChildren<Props>> = ({
         </Button>
         <VersionHistory />
       </div>
+      {isExportModalOpen && <ExportModal />}
     </div>
   );
 };

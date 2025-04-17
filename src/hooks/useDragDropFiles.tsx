@@ -17,7 +17,7 @@ const ALLOWED_FILE_TYPES = [
   "image/jpg",
   "image/heic",
   "image/heif",
-  // "application/pdf",
+  "application/pdf",
 ];
 
 export const useDragAndDropFiles = (): UseDragAndDropResult => {

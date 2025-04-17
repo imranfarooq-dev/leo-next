@@ -72,7 +72,7 @@ export const handleImagesExport = async (
   },
   signal?: AbortSignal,
 ) => {
-  toast.loading("Exporting images...", {
+  toast.loading("Exporting item(s)...", {
     dismissible: true,
   });
   try {

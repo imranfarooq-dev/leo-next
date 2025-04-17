@@ -1,13 +1,12 @@
-import { FC, useCallback, useMemo } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import classNames from "classnames";
-import { CheckCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 
 import Modal from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import MutedCross from "@/assets/icon/muted-cross.svg";
-
 import { useExportStore } from "@/stores/useExportStore";
 import { useTableStore } from "@/stores/useTableStore";
 import { useDocumentStore } from "@/stores/useDocumentStore";
@@ -25,73 +24,154 @@ const ExportModal: FC = () => {
     handleExport: exportSelected,
   } = useExportStore();
 
+  const { documentSummaries, currentDocument, selectedImageId } =
+    useDocumentStore();
   const { selectedDocuments } = useTableStore();
-  const { documentSummaries } = useDocumentStore();
 
-  const closeModal = useCallback(() => {
-    closeExportModel();
-  }, [closeExportModel]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [expandedDocs, setExpandedDocs] = useState<Record<string, boolean>>({});
+
+  const closeModal = useCallback(() => closeExportModel(), [closeExportModel]);
 
   const filteredItems = useMemo(
-    () => documentSummaries.filter((_, idx) => selectedDocuments[idx]),
-    [documentSummaries, selectedDocuments],
+    () =>
+      currentDocument
+        ? [currentDocument]
+        : documentSummaries.filter((_, i) => selectedDocuments[i]),
+    [documentSummaries, selectedDocuments, currentDocument],
   );
 
   const toggleImageSelection = useCallback(
-    (imgId: string) => {
+    (imgId: string) =>
       setSelectedImages((prev) =>
         prev.some((img) => img.imgId === imgId)
           ? prev.filter((img) => img.imgId !== imgId)
           : [...prev, { imgId }],
-      );
-    },
+      ),
     [setSelectedImages],
   );
 
-  const handleExport = useCallback(() => {
-    if (contentType === "images" && selectedImages.length === 0) {
-      toast.warning("Please select at least one image to export.");
-      return;
-    }
+  const toggleDocExpansion = useCallback(
+    (docId: string) =>
+      setExpandedDocs((prev) => ({ ...prev, [docId]: !prev[docId] })),
+    [],
+  );
 
-    if (filteredItems.length === 0) {
-      toast.warning("Please select at least one document to export.");
-      return;
-    }
+  useEffect(() => {
+    if (!isExportModalOpen || selectedImages.length) return;
+    const all =
+      selectedImageId && currentDocument
+        ? [{ imgId: selectedImageId }]
+        : filteredItems.flatMap((doc) =>
+            doc.images.map((img) => ({ imgId: img.id })),
+          );
+    setSelectedImages(all);
+  }, [
+    isExportModalOpen,
+    filteredItems,
+    selectedImageId,
+    currentDocument,
+    selectedImages.length,
+    setSelectedImages,
+  ]);
 
-    exportSelected();
+  const handleExport = useCallback(async () => {
+    if (contentType === "images" && !selectedImages.length)
+      return toast.warning("Please select at least one item to export.");
+    if (!filteredItems.length)
+      return toast.warning("Please select at least one document to export.");
+    setIsLoading(true);
+    try {
+      await exportSelected();
+    } catch (err) {
+      toast.error("Something went wrong during export.");
+    } finally {
+      setIsLoading(false);
+    }
   }, [contentType, selectedImages, filteredItems, exportSelected]);
 
-  const renderFormatButtons = () => {
+  const renderFormatButtons = useMemo(() => {
     const options =
       contentType === "images"
-        ? ["pdf", "jpeg"]
+        ? ["pdf", "zip"]
         : contentType === "transcripts"
           ? ["pdf", "word", "txt"]
-          : ["pdf", "word"];
-
-    return options.map((f) => (
+          : ["pdf", "word", "zip"];
+    return options.map((label) => (
       <Button
-        key={f}
-        variant={format === f ? "default" : "outline"}
-        onClick={() => setExportOptions(contentType, f as any)}
+        key={label}
+        className="capitalize"
+        variant={format === label ? "default" : "outline"}
+        onClick={() => setExportOptions(contentType, label as any)}
       >
-        {f.toUpperCase()}
+        {label}
       </Button>
     ));
-  };
+  }, [format, contentType, setExportOptions]);
+
+  const isImageSelected = useCallback(
+    (id: string) => selectedImages.some((i) => i.imgId === id),
+    [selectedImages],
+  );
+
+  const getDocSelectedCount = useCallback(
+    (id: string) => {
+      const doc = filteredItems.find((d) => d.id === id);
+      return (
+        doc?.images.filter((img) =>
+          selectedImages.some((s) => s.imgId === img.id),
+        ).length || 0
+      );
+    },
+    [filteredItems, selectedImages],
+  );
+
+  const Checkbox = ({
+    checked,
+    onChange,
+    label,
+  }: {
+    checked: boolean;
+    onChange: () => void;
+    label?: string;
+  }) => (
+    <label
+      className="flex cursor-pointer items-center gap-2"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className={classNames("size-4 cursor-pointer accent-primary")}
+      />
+      {label && <span className="text-sm">{label}</span>}
+    </label>
+  );
 
   return (
-    <Modal className="!overflow-auto" isOpen={isExportModalOpen}>
-      <div className="mx-auto flex max-h-[80vh] w-full max-w-4xl flex-col gap-6 overflow-auto">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
-            <p className="text-2xl font-bold">Export Data</p>
-            <span className="rounded-full bg-gray-100 px-2 py-1 text-sm">
+    <Modal className={classNames("!overflow-auto")} isOpen={isExportModalOpen}>
+      <div
+        className={classNames(
+          "mx-auto flex max-h-[80vh] w-full max-w-4xl flex-col gap-6 overflow-auto",
+        )}
+      >
+        <div className={classNames("flex items-start justify-between")}>
+          <div className={classNames("flex items-center gap-2")}>
+            <p className={classNames("text-2xl font-bold")}>Export data</p>
+            <span
+              className={classNames(
+                "rounded-full bg-gray-100 px-2 py-1 text-sm",
+              )}
+            >
               {selectedImages.length} images selected
             </span>
           </div>
-          <Button variant="text" className="!p-1" onClick={closeModal}>
+          <Button
+            variant="text"
+            className={classNames("!p-1")}
+            onClick={closeModal}
+          >
             <Image
               src={MutedCross}
               alt="Close"
@@ -102,112 +182,212 @@ const ExportModal: FC = () => {
           </Button>
         </div>
 
-        <div className="flex flex-col gap-4 overflow-hidden">
-          {/* Content Type Selection */}
-          <div className="flex flex-col gap-2">
-            <label className="font-medium">Select content to export:</label>
-            <div className="flex flex-wrap gap-3">
+        <div className={classNames("flex flex-col gap-4 overflow-hidden")}>
+          <div className={classNames("flex flex-col gap-2")}>
+            <label className={classNames("text-left font-medium")}>
+              Select content to export:
+            </label>
+            <div className={classNames("flex flex-wrap gap-3")}>
               {["images", "transcripts", "both"].map((type) => (
                 <Button
                   key={type}
                   variant={contentType === type ? "default" : "outline"}
-                  onClick={() => setExportOptions(type as any, format)}
+                  onClick={() => setExportOptions(type as any, "pdf")}
                 >
-                  Export {type.charAt(0).toUpperCase() + type.slice(1)}
+                  Export {type}
                 </Button>
               ))}
             </div>
           </div>
 
-          {/* Format Selection */}
-          <div className="flex flex-col gap-2">
-            <label className="font-medium">Select format:</label>
-            <div className="flex flex-wrap gap-3">{renderFormatButtons()}</div>
+          <div className={classNames("flex flex-col gap-2")}>
+            <label className={classNames("text-left font-medium")}>
+              Select format:
+            </label>
+            <div className={classNames("flex flex-wrap gap-3")}>
+              {renderFormatButtons}
+            </div>
           </div>
 
-          {/* Image Selection */}
-          <div className="mt-2 flex flex-1 flex-col gap-4 overflow-y-auto pb-4">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="font-medium">Select images to export:</h3>
-              {selectedImages.length > 0 && (
-                <Button variant="outline" onClick={() => setSelectedImages([])}>
-                  Clear Selection
-                </Button>
-              )}
-            </div>
+          <div
+            className={classNames(
+              "mt-2 flex flex-1 flex-col gap-4 overflow-y-auto pb-4",
+            )}
+          >
+            <h3 className={classNames("text-left font-medium")}>
+              Select documents and images to export:
+            </h3>
 
-            {filteredItems.length === 0 ? (
-              <div className="rounded-lg border border-dashed p-4 text-center">
+            {!filteredItems.length ? (
+              <div
+                className={classNames(
+                  "rounded-lg border border-dashed p-4 text-center",
+                )}
+              >
                 No documents selected. Please select documents from the table.
               </div>
             ) : (
-              filteredItems.map((doc, docIndex) => (
-                <div key={docIndex} className="rounded-lg border p-3">
-                  <h2 className="mb-2 text-lg font-semibold">
-                    {doc.document_name}
-                  </h2>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-                    {doc.images.map((img, idx) => {
-                      const isSelected = selectedImages.some(
-                        (s) => s.imgId === img.id,
-                      );
-                      return (
-                        <div
-                          key={idx}
+              filteredItems.map((doc) => {
+                const isExpanded = expandedDocs[doc.id];
+                const selectedCount = getDocSelectedCount(doc.id);
+
+                return (
+                  <div
+                    key={doc.id}
+                    className={classNames("rounded-lg border shadow-sm")}
+                  >
+                    <div
+                      className={classNames(
+                        "flex cursor-pointer items-center justify-between p-3 hover:bg-gray-50",
+                      )}
+                      onClick={() => toggleDocExpansion(doc.id)}
+                    >
+                      <div
+                        className={classNames("flex flex-1 items-center gap-3")}
+                      >
+                        <button
                           className={classNames(
-                            "group relative cursor-pointer rounded-lg border-2 p-1",
-                            isSelected
-                              ? "border-primary"
-                              : "border-transparent hover:border-gray-300",
+                            "flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-100",
+                            "transition-transform duration-300",
+                            isExpanded ? "rotate-180" : "rotate-0",
                           )}
-                          onClick={() => toggleImageSelection(img.id)}
                         >
-                          <ToolTip
-                            className="break-words break-all"
-                            label={img.image_name || ""}
+                          <ChevronDown size={16} />
+                        </button>
+                        <div className={classNames("flex-1")}>
+                          <h3
+                            className={classNames(
+                              "break-words break-all font-semibold",
+                            )}
                           >
-                            <div className="relative h-24 w-full">
-                              <Image
-                                src={img.thumbnail_url!}
-                                alt={img.image_name!}
-                                fill
-                                sizes="(max-width: 600px) 100vw, 50vw"
-                                className="rounded object-cover"
-                              />
-                              {isSelected && (
-                                <div className="absolute right-1 top-1 rounded-full bg-primary p-1">
-                                  <CheckCircle
-                                    size={16}
-                                    className="text-white"
-                                  />
-                                </div>
-                              )}
-                              <div className="absolute inset-0 bg-black bg-opacity-0 transition-opacity group-hover:bg-opacity-10" />
-                            </div>
-                          </ToolTip>
+                            {doc.document_name}
+                          </h3>
+                          <p className={classNames("text-sm text-gray-500")}>
+                            {selectedCount} of {doc.images.length} images
+                            selected
+                          </p>
                         </div>
-                      );
-                    })}
+                      </div>
+                    </div>
+
+                    <div
+                      className={classNames(
+                        "overflow-hidden transition-all duration-300 ease-in-out",
+                        isExpanded
+                          ? "max-h-[2000px] opacity-100"
+                          : "max-h-0 opacity-0",
+                      )}
+                    >
+                      <div className={classNames("border-t bg-gray-50")}>
+                        <div className={classNames("p-3")}>
+                          <div
+                            className={classNames(
+                              "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4",
+                            )}
+                          >
+                            {doc.images.map((img) => {
+                              const selected = isImageSelected(img.id);
+                              return (
+                                <div
+                                  key={img.id}
+                                  className={classNames(
+                                    "group relative cursor-pointer rounded-lg border bg-white p-1 shadow-sm",
+                                    selected
+                                      ? "ring-2 ring-primary"
+                                      : "hover:border-gray-300",
+                                  )}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleImageSelection(img.id);
+                                  }}
+                                >
+                                  <ToolTip
+                                    className={classNames(
+                                      "break-words break-all",
+                                    )}
+                                    label={img.image_name || ""}
+                                  >
+                                    <div
+                                      className={classNames(
+                                        "relative h-24 w-full",
+                                      )}
+                                    >
+                                      <Image
+                                        src={img.thumbnail_url!}
+                                        alt={img.image_name!}
+                                        fill
+                                        sizes="(max-width: 600px) 100vw, 50vw"
+                                        className={classNames(
+                                          "rounded object-cover",
+                                        )}
+                                      />
+                                      <div
+                                        className={classNames(
+                                          "absolute left-1 top-1 z-10",
+                                        )}
+                                      >
+                                        <Checkbox
+                                          checked={selected}
+                                          onChange={() =>
+                                            toggleImageSelection(img.id)
+                                          }
+                                        />
+                                      </div>
+                                      <div
+                                        className={classNames(
+                                          "absolute inset-0 bg-black bg-opacity-0 transition-opacity group-hover:bg-opacity-5",
+                                        )}
+                                      />
+                                    </div>
+                                  </ToolTip>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
-        </div>
-
-        <div className="mt-auto border-t pt-4">
-          <div className="flex items-center justify-between">
-            <span className="text-sm">
-              {selectedImages.length} images selected for export
-            </span>
-            <div className="flex gap-3">
-              <Button variant="outline" onClick={closeModal}>
-                Cancel
-              </Button>
-              <Button variant="default" onClick={handleExport}>
-                Export
-              </Button>
-            </div>
+          <div className={classNames("mt-4 flex justify-end")}>
+            <Button
+              disabled={isLoading || selectedImages.length < 1}
+              variant="default"
+              onClick={handleExport}
+            >
+              {isLoading ? (
+                <div className={classNames("flex items-center")}>
+                  <svg
+                    className={classNames(
+                      "-ml-1 mr-2 h-4 w-4 animate-spin text-white",
+                    )}
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className={classNames("opacity-25")}
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className={classNames("opacity-75")}
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Exporting...
+                </div>
+              ) : (
+                "Export"
+              )}
+            </Button>
           </div>
         </div>
       </div>

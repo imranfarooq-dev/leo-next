@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { create } from "zustand";
 
 type ExportContentType = "images" | "transcripts" | "both";
-type ExportFormat = "pdf" | "jpeg" | "word" | "txt";
+type ExportFormat = "pdf" | "zip" | "word" | "txt";
 
 export type SelectedImage = {
   imgId: string;
@@ -45,6 +45,7 @@ export const useExportStore = create<ExportState>((set, get) => ({
       }));
     } else {
       set({ selectedImages: images });
+      console.log("images", images);
     }
   },
   resetExportOptions: () =>
@@ -103,7 +104,7 @@ export const useExportStore = create<ExportState>((set, get) => ({
       link.click();
       link.remove();
       window.URL.revokeObjectURL(downloadUrl);
-      toast.success(`${format.toUpperCase()} downloaded successfully`);
+      toast.success(`item(s) exported`);
     } catch (err: any) {
       console.error("Export failed:", err);
       toast.error("Export failed: " + (err.message || "Unknown error"));
