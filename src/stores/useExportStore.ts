@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { create } from "zustand";
 
 type ExportContentType = "images" | "transcripts" | "both";
-type ExportFormat = "pdf" | "zip" | "word" | "txt";
+export type ExportFormat = "pdf" | "zip" | "word" | "txt";
 
 export type SelectedImage = {
   imgId: string;
@@ -45,7 +45,6 @@ export const useExportStore = create<ExportState>((set, get) => ({
       }));
     } else {
       set({ selectedImages: images });
-      console.log("images", images);
     }
   },
   resetExportOptions: () =>

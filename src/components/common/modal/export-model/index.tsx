@@ -56,6 +56,39 @@ const ExportModal: FC = () => {
       setExpandedDocs((prev) => ({ ...prev, [docId]: !prev[docId] })),
     [],
   );
+  const areAllImagesSelected = useCallback(
+    (docId: string) => {
+      const doc = filteredItems.find((d) => d.id === docId);
+      return doc?.images.every((img) =>
+        selectedImages.some((s) => s.imgId === img.id),
+      );
+    },
+    [filteredItems, selectedImages],
+  );
+
+  const toggleSelectAllInDoc = useCallback(
+    (docId: string) => {
+      const doc = filteredItems.find((d) => d.id === docId);
+      if (!doc) return;
+
+      const allSelected = areAllImagesSelected(docId);
+      if (allSelected) {
+        setSelectedImages((prev) =>
+          prev.filter(
+            (img) => !doc.images.some((dImg) => dImg.id === img.imgId),
+          ),
+        );
+      } else {
+        setSelectedImages((prev) => [
+          ...prev,
+          ...doc.images
+            .filter((img) => !prev.some((p) => p.imgId === img.id))
+            .map((img) => ({ imgId: img.id })),
+        ]);
+      }
+    },
+    [filteredItems, areAllImagesSelected, setSelectedImages],
+  );
 
   useEffect(() => {
     if (!isExportModalOpen || selectedImages.length) return;
@@ -66,14 +99,7 @@ const ExportModal: FC = () => {
             doc.images.map((img) => ({ imgId: img.id })),
           );
     setSelectedImages(all);
-  }, [
-    isExportModalOpen,
-    filteredItems,
-    selectedImageId,
-    currentDocument,
-    selectedImages.length,
-    setSelectedImages,
-  ]);
+  }, [isExportModalOpen, filteredItems, selectedImageId, currentDocument]);
 
   const handleExport = useCallback(async () => {
     if (contentType === "images" && !selectedImages.length)
@@ -100,7 +126,10 @@ const ExportModal: FC = () => {
     return options.map((label) => (
       <Button
         key={label}
-        className="capitalize"
+        className={classNames({
+          uppercase: format === "pdf" || format === "txt",
+          capitalize: !(format === "pdf" || format === "txt"),
+        })}
         variant={format === label ? "default" : "outline"}
         onClick={() => setExportOptions(contentType, label as any)}
       >
@@ -164,7 +193,8 @@ const ExportModal: FC = () => {
                 "rounded-full bg-gray-100 px-2 py-1 text-sm",
               )}
             >
-              {selectedImages.length} images selected
+              {selectedImages.length}{" "}
+              {selectedImages.length > 1 ? "images" : "image"} selected
             </span>
           </div>
           <Button
@@ -263,11 +293,16 @@ const ExportModal: FC = () => {
                             {doc.document_name}
                           </h3>
                           <p className={classNames("text-sm text-gray-500")}>
-                            {selectedCount} of {doc.images.length} images
+                            {selectedCount} of {doc.images.length}{" "}
+                            {selectedCount > 1 ? "images " : "image "}
                             selected
                           </p>
                         </div>
                       </div>
+                      <Checkbox
+                        checked={!!areAllImagesSelected(doc.id)}
+                        onChange={() => toggleSelectAllInDoc(doc.id)}
+                      />
                     </div>
 
                     <div
@@ -279,7 +314,7 @@ const ExportModal: FC = () => {
                       )}
                     >
                       <div className={classNames("border-t bg-gray-50")}>
-                        <div className={classNames("p-3")}>
+                        <div className={classNames("p-3 ")}>
                           <div
                             className={classNames(
                               "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4",

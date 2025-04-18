@@ -44,7 +44,7 @@ export const DocumentList: FunctionComponent<Props> = () => {
   return (
     <div
       className={classNames(
-        "col-span-1 flex h-fit flex-col gap-2 overflow-y-auto bg-white p-2",
+        "col-span-1 flex h-full flex-col gap-2 overflow-y-auto bg-white p-2",
       )}
     >
       {isLoading ? (
