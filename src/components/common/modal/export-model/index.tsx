@@ -127,8 +127,8 @@ const ExportModal: FC = () => {
       <Button
         key={label}
         className={classNames({
-          uppercase: format === "pdf" || format === "txt",
-          capitalize: !(format === "pdf" || format === "txt"),
+          uppercase: label === "pdf" || label === "txt",
+          capitalize: label !== "pdf" && label !== "txt",
         })}
         variant={format === label ? "default" : "outline"}
         onClick={() => setExportOptions(contentType, label as any)}
