@@ -7,6 +7,7 @@ export type ExportFormat = "pdf" | "zip" | "word" | "txt";
 
 export type SelectedImage = {
   imgId: string;
+  documentId?: string;
 };
 
 interface ExportState {
@@ -77,38 +78,54 @@ export const useExportStore = create<ExportState>((set, get) => ({
         format,
         imgId,
       });
+
       if (!response || !response.data) {
         toast.error("Export failed: No data received");
         return;
       }
+
+      // Get content type from the response headers
       let fileType = response.headers["content-type"];
-      if (!fileType) {
-        fileType =
-          format === "pdf"
-            ? "application/pdf"
-            : format === "word"
-              ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              : "application/zip";
+
+      // Determine the file extension based on the content type
+      let extension;
+      if (fileType.includes("pdf")) {
+        extension = "pdf";
+      } else if (fileType.includes("zip")) {
+        extension = "zip";
+      } else if (fileType.includes("text/plain")) {
+        extension = "txt";
+      } else if (
+        fileType.includes(
+          "vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+      ) {
+        extension = "docx";
+      } else {
+        // Default fallback
+        extension = format || "unknown";
       }
+
+      // Get filename from Content-Disposition header if available
+      let filename = `export.${extension}`;
+      const contentDisposition = response.headers["content-disposition"];
+      if (contentDisposition) {
+        const filenameMatch = contentDisposition.match(/filename="?([^"]*)"?/);
+        if (filenameMatch && filenameMatch[1]) {
+          filename = filenameMatch[1];
+        }
+      }
+
       const blob = new Blob([response.data], { type: fileType });
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-
-      const extension =
-        format === "pdf"
-          ? "pdf"
-          : format === "txt"
-            ? "txt"
-            : format === "word"
-              ? "docx"
-              : "zip";
-      link.download = `export.${extension}`;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(downloadUrl);
-      toast.success(`item(s) exported`);
+      toast.success(`Item(s) exported successfully`);
     } catch (err: any) {
       console.error("Export failed:", err);
       toast.error("Export failed: " + (err.message || "Unknown error"));

@@ -418,7 +418,7 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       <div
         onClick={async () => {
           await handleSaveClick();
-          toast.success("Changes saved.");
+          toast.success("Changes saved");
         }}
         className={classNames(
           "flex max-w-fit cursor-pointer items-center gap-2 self-end rounded-lg p-2 text-primary hover:bg-light-foreground",

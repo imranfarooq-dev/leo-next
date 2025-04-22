@@ -46,7 +46,15 @@ const ExportModal: FC = () => {
       setSelectedImages((prev) =>
         prev.some((img) => img.imgId === imgId)
           ? prev.filter((img) => img.imgId !== imgId)
-          : [...prev, { imgId }],
+          : [
+              ...prev,
+              {
+                imgId,
+                documentId: filteredItems.find((doc) =>
+                  doc.images.some((img) => img.id === imgId),
+                )?.id,
+              },
+            ],
       ),
     [setSelectedImages],
   );
@@ -83,7 +91,7 @@ const ExportModal: FC = () => {
           ...prev,
           ...doc.images
             .filter((img) => !prev.some((p) => p.imgId === img.id))
-            .map((img) => ({ imgId: img.id })),
+            .map((img) => ({ imgId: img.id, documentId: docId })),
         ]);
       }
     },
@@ -96,7 +104,7 @@ const ExportModal: FC = () => {
       selectedImageId && currentDocument
         ? [{ imgId: selectedImageId }]
         : filteredItems.flatMap((doc) =>
-            doc.images.map((img) => ({ imgId: img.id })),
+            doc.images.map((img) => ({ imgId: img.id, documentId: doc.id })),
           );
     setSelectedImages(all);
   }, [isExportModalOpen, filteredItems, selectedImageId, currentDocument]);
@@ -194,7 +202,7 @@ const ExportModal: FC = () => {
               )}
             >
               {selectedImages.length}{" "}
-              {selectedImages.length > 1 ? "images" : "image"} selected
+              {selectedImages.length == 1 ? "image" : "images"} selected
             </span>
           </div>
           <Button
@@ -223,8 +231,9 @@ const ExportModal: FC = () => {
                   key={type}
                   variant={contentType === type ? "default" : "outline"}
                   onClick={() => setExportOptions(type as any, "pdf")}
+                  className={classNames("capitalize")}
                 >
-                  Export {type}
+                  {type}
                 </Button>
               ))}
             </div>
