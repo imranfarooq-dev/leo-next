@@ -45,6 +45,8 @@ interface DocumentState {
   updateImage: (imageId: string, properties: Partial<Image>) => void;
   resetAddDocument: () => void;
   addNewDocument: (document: Document) => void;
+  handleSaveClick: () => Promise<void> | undefined;
+  setHandleSaveClick: (func: () => Promise<void>) => void;
 }
 
 export const useDocumentStore = create<DocumentState>()((set) => ({
@@ -392,4 +394,8 @@ export const useDocumentStore = create<DocumentState>()((set) => ({
     set((state) => ({
       documentSummaries: [document, ...state.documentSummaries],
     })),
+  handleSaveClick: () => undefined,
+  setHandleSaveClick: (func) => {
+    set({ handleSaveClick: func });
+  },
 }));

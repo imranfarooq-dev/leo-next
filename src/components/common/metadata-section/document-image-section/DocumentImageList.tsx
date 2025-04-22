@@ -89,6 +89,7 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
     currentDocument,
   } = useDocumentStore();
   const { setExportModalOpen, setSelectedImages } = useExportStore();
+  const { handleSaveClick } = useDocumentStore();
 
   const router = useRouter();
   const {
@@ -184,6 +185,9 @@ export const DocumentImageList: FunctionComponent<PropsWithChildren<Props>> = ({
   );
 
   const handleSelectImage = useCallback(() => {
+    if (handleSaveClick) {
+      handleSaveClick();
+    }
     setSelectedImageId(image.id.toString());
     router.push(`${ROUTES.document}/${documentData?.id}?imageId=${image.id}`);
   }, [image, router, documentData?.id, setSelectedImageId]);

@@ -43,6 +43,7 @@ import TextStyle from "@tiptap/extension-text-style";
 import { FontSize } from "@/shared/utils";
 import { useDocumentStore } from "@/stores/useDocumentStore";
 import { useEditorStore } from "@/stores/useEditorStore";
+import { toast } from "sonner";
 
 type Props = {
   isLoading: boolean;
@@ -62,8 +63,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
   const abortControllerRef = useRef<AbortController | null>(null);
   const handleUpdateEditorRef =
     useRef<(editor: Editor | null) => Promise<void>>();
+  const editorContainerRef = useRef<HTMLDivElement>(null);
+
   const { editorMode, setEditorMode } = useEditorStore();
-  const { selectedImageId, currentDocument, updateImage } = useDocumentStore();
+  const { selectedImageId, currentDocument, updateImage, setHandleSaveClick } =
+    useDocumentStore();
 
   const isTranscribe = useMemo(
     () => EditorMode.Transcript === editorMode,
@@ -77,6 +81,11 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     }, 5000),
     [],
   );
+  useEffect(() => {
+    if (editorContainerRef.current) {
+      editorContainerRef.current.scrollTop = 0;
+    }
+  }, []);
 
   const editor: Editor | null = useEditor({
     extensions: [
@@ -114,9 +123,10 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     editorProps: {
       attributes: {
         class: classNames(
+          "prose prose-p:w-[100%]",
           "prose prose-p:my-0 prose-ul:my-0 prose-li:my-0 prose-ol:my-0 !leading-normal prose-a:text-blue-500 prose-a:cursor-pointer prose-h1:m-0 prose-h2:m-0",
           "prose-table:border prose-thead:border prose-th:border prose-td:border prose-tr:border prose-td:p-0",
-          "text-sm text-muted-secondary group outline-none overflow-y-auto",
+          "text-sm text-muted-secondary group outline-none overflow-y-auto !overflow-visible w-full max-w-full",
         ),
       },
     },
@@ -255,6 +265,13 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
     await handleUpdateEditorRef.current(editor);
   }, [editor]);
 
+  useEffect(() => {
+    const unsavedChanges = checkUnsavedChanged();
+    if (unsavedChanges) {
+      setHandleSaveClick(handleSaveClick);
+    }
+  }, [selectedImageId, currentDocument]);
+
   const handleMouseOverLink = useCallback((event: Event) => {
     const target = event.target as HTMLAnchorElement;
     if (target.tagName !== anchorTag && !target.href) return;
@@ -381,7 +398,10 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
       />
       <div className={classNames("flex flex-1 flex-col gap-4 overflow-hidden")}>
         <EditorMenuBar editor={editor} />
-        <div className={classNames("flex flex-1 flex-col overflow-y-auto")}>
+        <div
+          ref={editorContainerRef}
+          className={classNames("flex  flex-1 flex-col overflow-y-auto")}
+        >
           {isLoading && isTranscribe ? (
             <TranscriptionLoader />
           ) : (
@@ -396,7 +416,10 @@ export const TextEditor: FunctionComponent<PropsWithChildren<Props>> = ({
         <div className={classNames("flex justify-end")}></div>
       </div>
       <div
-        onClick={handleSaveClick}
+        onClick={async () => {
+          await handleSaveClick();
+          toast.success("Changes saved.");
+        }}
         className={classNames(
           "flex max-w-fit cursor-pointer items-center gap-2 self-end rounded-lg p-2 text-primary hover:bg-light-foreground",
         )}
