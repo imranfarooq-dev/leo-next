@@ -111,14 +111,14 @@ const ExportModal: FC = () => {
 
   const handleExport = useCallback(async () => {
     if (contentType === "images" && !selectedImages.length)
-      return toast.warning("Please select at least one item to export.");
+      return toast.warning("Please select at least one item to export");
     if (!filteredItems.length)
-      return toast.warning("Please select at least one document to export.");
+      return toast.warning("Please select at least one document to export");
     setIsLoading(true);
     try {
       await exportSelected();
     } catch (err) {
-      toast.error("Something went wrong during export.");
+      toast.error("Something went wrong during export");
     } finally {
       setIsLoading(false);
     }

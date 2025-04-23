@@ -67,7 +67,7 @@ export const useExportStore = create<ExportState>((set, get) => ({
   handleExport: async () => {
     const { contentType, format, selectedImages, imgId } = get();
     if (selectedImages.length > 1000) {
-      toast.warning("You can export a maximum of 1000 items.");
+      toast.warning("You can export a maximum of 1000 items");
       return;
     }
 
