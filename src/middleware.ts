@@ -5,7 +5,12 @@ import {
 } from "@clerk/nextjs/server";
 import { NextRequest } from "next/server";
 
-const isPublicRoutes = createRouteMatcher(["/", "/auth(.*)", "/legal(.*)"]);
+const isPublicRoutes = createRouteMatcher([
+  "/",
+  "/auth(.*)",
+  "/legal(.*)",
+  "/api/health",
+]);
 
 export default clerkMiddleware(
   (auth: ClerkMiddlewareAuth, req: NextRequest) => {
