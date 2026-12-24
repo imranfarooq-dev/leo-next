@@ -1,5 +1,7 @@
 # leo-next
 
+[![CI](https://github.com/imranfarooq-dev/leo-next/actions/workflows/ci.yml/badge.svg)](https://github.com/imranfarooq-dev/leo-next/actions/workflows/ci.yml)
+
 The Leo frontend, built with Next.js and deployed on Vercel.
 
 ## Tech stack
