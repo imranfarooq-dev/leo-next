@@ -9,25 +9,29 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  packages: read
-
 jobs:
   deploy:
     runs-on: [self-hosted]
+    permissions:
+      contents: read
+      packages: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Configure docker config
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.docker"
+          printf '{"auths":{}}' > "$GITHUB_WORKSPACE/.docker/config.json"
+          echo "DOCKER_CONFIG=$GITHUB_WORKSPACE/.docker" >> "$GITHUB_ENV"
 
-      - name: Pull latest image
-        run: docker compose pull
+      - name: Prepare environment
+        run: test -f .env || cp .env.example .env
 
-      - name: Start stack
-        run: docker compose up -d
+      - name: Pull images
+        run: docker compose pull --ignore-pull-failures
 
-      - name: Prune old images
+      - name: Start services
+        run: docker compose up -d --remove-orphans
+
+      - name: Prune dangling images
         run: docker image prune -f
